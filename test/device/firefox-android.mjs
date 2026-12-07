@@ -285,6 +285,8 @@ export async function retireOpenedTabs() {
 			await Promise.race([pauseAll, sleep(10_000)]);
 			const blank = session.frames[0]?.evaluate(`setTimeout(() => location.replace('about:blank'), 0);`).catch(() => {});
 			await Promise.race([blank, sleep(5000)]);
+			// Firefox may hand the next URL to a tab that already shows it: let the blanking finish first
+			await sleep(1500);
 		} finally {
 			session.close();
 		}

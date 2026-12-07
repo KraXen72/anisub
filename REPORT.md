@@ -21,13 +21,15 @@ Approach A (asbplayer) was not benchmarked. Loading a Jimaku file by hand throug
 
 ## Sites
 
-Tested on a Galaxy A55 phone (Firefox Nightly 164, 411 × 891 CSS px) with the extension. The userscript was also tested on reanime. Each site was tested with one series; the spec's three series per site were not covered. "Fullscreen" means the player's own fullscreen button, then turning the phone to landscape.
+Tested on a Galaxy A55 phone (Firefox Nightly 164, 411 × 891 CSS px) with the extension. The userscript was also tested on reanime. Two series were tested on reanime and uniquestream and one on anipm; the spec's three series per site were not covered. "Fullscreen" means the player's own fullscreen button, then turning the phone to landscape.
 
 | Site | Player | Detected | Taps | Inline / fullscreen / rotated | English | Auto-sync |
 | --- | --- | --- | --- | --- | --- | --- |
 | reanime.cz | ArtPlayer in a cross-origin iframe; English drawn by libass on a canvas | HOTEL INHUMANS Season 2, ep 1, 2 and 3 (ep 3 reached through the site's own episode link) | 0 / 0 | y / y / y | hidden from the canvas, shown in AniSub's block | −0.06 s (ep 1), +9.89 s (ep 2) |
 | anipm.pk | the site's own player (settlar) in a cross-origin iframe; English as text tracks | Jujutsu Kaisen 2nd Season, ep 1 | 0 | y / y / y | in AniSub's block | +0.17 s |
 | anime.uniquestream.net | Shaka player in the page | HOTEL INHUMANS Season 2, ep 10 | 0 | y / y / y | in AniSub's block | +9.89 s |
+| reanime.cz | (as above) | So What's Wrong with Getting Reborn as a Goblin?, ep 2 | 0 | y / y / y | in AniSub's block | +1.21 s |
+| anime.uniquestream.net | (as above) | the same Goblin series, ep 10 | – | y / y / y | site's own | – (Jimaku has only eps 1–9; AniSub says "No Japanese subs for ep 10 on Jimaku") |
 | mkissa.to | several embed sources | (Cloudflare check) | – | – | – | – |
 
 Notes:
