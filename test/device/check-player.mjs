@@ -72,6 +72,8 @@ const MEASURE_SHEET = `
 /** Open the episode in portrait and wait until its player frame exists. */
 async function openEpisode() {
 	adb('shell', 'settings', 'put', 'system', 'accelerometer_rotation', '0');
+	// back to the phone's normal auto-rotate however this script ends
+	process.on('exit', () => adb('shell', 'settings', 'put', 'system', 'accelerometer_rotation', '1'));
 	adb('shell', 'settings', 'put', 'system', 'user_rotation', '0');
 	await openUrl(url);
 	for (let attempt = 0; attempt < 20; attempt++) {
@@ -145,8 +147,6 @@ try {
 	// leave nothing playing that could pop up as picture-in-picture later
 	await Promise.race([player.evaluate(PAUSE).catch(() => {}), sleep(5000)]);
 	session.close();
-	// back to the phone's normal auto-rotate
-	adb('shell', 'settings', 'put', 'system', 'accelerometer_rotation', '1');
 }
 // open debugger sockets and timers would keep Node running
 process.exit(0);
