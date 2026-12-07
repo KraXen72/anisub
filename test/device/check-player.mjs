@@ -4,6 +4,8 @@
  *
  *   node test/device/check-player.mjs <episode URL> <player frame URL part> <seconds> [out dir]
  *   node test/device/check-player.mjs "https://reanime.cz/watch/hotel-inhumans-season-2-33x8zs?ep=1" flixcloud 388
+ *
+ * REUSE_TAB=1 uses the tab already showing the URL instead of opening a new one.
  */
 import { mkdirSync } from 'node:fs';
 import { adb, attach, openUrl, PAUSE, requireFirefoxInFront, screenshot, tapElement } from './firefox-android.mjs';
@@ -19,6 +21,7 @@ const FULLSCREEN_BUTTONS = [
 	'.art-control-fullscreen',
 	'.vjs-fullscreen-control',
 	'.vjs-mob-fs',
+	'vm-fullscreen-control',
 	'.media-button--fullscreen',
 	'media-fullscreen-button',
 	'.shaka-fullscreen-button',
@@ -75,7 +78,8 @@ async function openEpisode() {
 	// back to the phone's normal auto-rotate however this script ends
 	process.on('exit', () => adb('shell', 'settings', 'put', 'system', 'accelerometer_rotation', '1'));
 	adb('shell', 'settings', 'put', 'system', 'user_rotation', '0');
-	await openUrl(url);
+	// REUSE_TAB=1 checks a tab that is already open, e.g. one past a Cloudflare check
+	if (!process.env.REUSE_TAB) await openUrl(url);
 	for (let attempt = 0; attempt < 20; attempt++) {
 		await sleep(1500);
 		// the new tab can take a moment to come to the front

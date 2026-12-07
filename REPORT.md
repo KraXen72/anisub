@@ -11,7 +11,7 @@ How B compares with the success criteria in the spec (§1):
 | Criterion | Result |
 | --- | --- |
 | Taps per episode | 0 once a series is set up; 0 for a new series on all three tested sites (the picker opens only when the match is unclear) |
-| Works on ≥ 70 % of sites, including fullscreen | 3 of 3 sites that could be opened; the fourth (mkissa.to) stops at a Cloudflare human check, see [Sites](#sites) |
+| Works on ≥ 70 % of sites, including fullscreen | 4 of 4 sites; mkissa.to sometimes shows a Cloudflare human check first, see [Sites](#sites) |
 | Sync ≤ 300 ms after one adjustment | Auto-sync lines the Japanese file up with the site's English lines. At every time sampled, the Japanese and English lines on screen said the same thing; the error in milliseconds was not measured. Manual steps are ¼ s, and the offset is remembered per series and site |
 | Nothing paid, no accounts | Only the Jimaku API key |
 | Furigana | On by default, over kanji only; can switch to romaji or off |
@@ -30,14 +30,15 @@ Tested on a Galaxy A55 phone (Firefox Nightly 164, 411 × 891 CSS px) with the e
 | anime.uniquestream.net | Shaka player in the page | HOTEL INHUMANS Season 2, ep 10 | 0 | y / y / y | in AniSub's block | +9.89 s |
 | reanime.cz | (as above) | So What's Wrong with Getting Reborn as a Goblin?, ep 2 | 0 | y / y / y | in AniSub's block | +1.21 s |
 | anime.uniquestream.net | (as above) | the same Goblin series, ep 10 | – | – | – | – (Jimaku has only eps 1–9; AniSub says "No Japanese subs for ep 10 on Jimaku") |
-| mkissa.to | several embed sources | (Cloudflare check) | – | – | – | – |
+| mkissa.to | Vime player in a cross-origin iframe (filelotion, the default source) | Mezametara Saikyou Soubi to Uchuusen-mochi…, ep 1 | 0 | y / y / y | burned into the picture; AniSub's block sits above it | none (no English text to compare); the screenshot at 03:28 shows matching lines |
 
 Notes:
 - With the player's controls showing, the subtitle block moves up just enough to clear them (89 px in landscape fullscreen), and moves back when they hide.
 - The 字 sheet fits a phone in landscape fullscreen without scrolling (380 × 414 px). Inline in portrait it scrolls.
 - The first furigana takes about 20 s per site: the 17 MB dictionary is downloaded once, then kept in that site's storage. The Japanese line shows straight away and the readings follow.
 - On desktop Brave, the same three sites loaded the right entry with no taps (`pnpm test:live`).
-- mkissa.to showed Cloudflare's "verify you are human" check on the phone, and it had not passed on its own after a minute. Automated desktop browsers get the same check. AniSub was not tested there.
+- mkissa.to shows Cloudflare's "verify you are human" check before the site. On the phone it was passed by hand, then the episode page worked normally. Automated desktop browsers get the same check, so `pnpm test:live` doesn't cover mkissa.
+- Without English text (mkissa's burned-in English), auto-sync has nothing to compare and leaves the timing as it is; **Sync to a spoken line** still works.
 
 ## What is custom and what is reused
 
