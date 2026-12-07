@@ -16,6 +16,9 @@ export function fileKind(name: string): FileKind {
 export function episodesInName(name: string): number[] {
 	const base = name
 		.replace(/\.[a-z0-9]+$/i, '')
+		// air dates and times, such as 2010-04-08 or [04-08_18-00-00]; they would read as episode ranges
+		.replace(/\b(?:19|20)\d{2}[-./]\d{1,2}[-./]\d{1,2}\b/g, ' ')
+		.replace(/\b\d{1,2}-\d{1,2}[_ ]\d{1,2}[-:]\d{2}(?:[-:]\d{2})?\b/g, ' ')
 		.replace(/\b(?:1080|720|480|2160|1440|360)p?\b|\bx26[45]\b|\b(?:10|8)-?bits?\b|\bh\.?26[45]\b/gi, ' ')
 		.replace(/\[[0-9A-F]{8}\]/g, ' ')
 		.replace(/\b(?:19|20)\d{2}\b/g, ' ');

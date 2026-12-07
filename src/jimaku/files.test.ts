@@ -30,6 +30,13 @@ test('reads episode numbers from common release names', () => {
 	assert.deepEqual(episodesInName('Show.E12.WEB.vtt'), [12]);
 });
 
+test('reads the episode number past air dates and times, which look like ranges', () => {
+	// Jimaku entry 1076 (Heroman): the TV recording's air date and time follow the episode number
+	assert.deepEqual(episodesInName('[Elitist_Fags]_Heroman_-_02_[04-08_18-00-00]_(TV_TOKYO_1440x1080_MPEG2_TS).ass'), [2]);
+	assert.deepEqual(episodesInName('Show - 05 (2010-04-08).srt'), [5]);
+	assert.deepEqual(episodesInName('Show 2010.04.08 #07.srt'), [7]);
+});
+
 test('prefers a single-episode .srt from a streaming source and never picks archives or multi-episode files', () => {
 	const ranked = rankFiles(FRIEREN_EP3, 3);
 	const usable = ranked.filter((choice) => choice.score >= 0).map((choice) => choice.file.name);
