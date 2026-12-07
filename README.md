@@ -1,8 +1,8 @@
 # AniSub
 
-AniSub shows Japanese subtitles with furigana on top of anime streaming sites. It is a userscript for Violentmonkey, built for Firefox on an Android tablet.
+AniSub shows Japanese subtitles with furigana on top of anime streaming sites. It is built for Firefox on an Android tablet, as a Violentmonkey userscript or as a Firefox extension; both run the same code.
 
-When an episode starts playing, AniSub works out the series and episode from the page, downloads the matching Japanese subtitle file from [Jimaku](https://jimaku.cc), and draws it at the top of the video, so the site's own English subtitles stay visible at the bottom. Readings appear over the kanji, and the text can be selected, so Yomitan can look words up.
+When an episode starts playing, AniSub works out the series and episode from the page, downloads the matching Japanese subtitle file from [Jimaku](https://jimaku.cc), and draws it at the bottom of the video. The site's own English line moves into the same block, above the Japanese. Readings appear over the kanji, and the text can be selected, so Yomitan can look words up.
 
 Once a series is set up, later episodes load with no taps, also on other sites. A small **字** button on the video opens a sheet to change the series, episode or file, fix the timing, and change how the subtitles look.
 
@@ -16,22 +16,37 @@ Once a series is set up, later episodes load with no taps, also on other sites. 
 | `pnpm install` | Install dependencies |
 | `pnpm dev` | Start Vite and open a dev userscript to install; it loads code from `src/` on each page load |
 | `pnpm build` | Type-check and write `dist/anisub.user.js` |
+| `pnpm build:extension` | Type-check and write the Firefox extension: `dist/extension/` and `dist/anisub-<version>.xpi` |
 | `pnpm test` | Run the unit tests |
-| `pnpm e2e` | Build, then run the browser tests against the local fixture sites (`HEADED=1` to watch) |
+| `pnpm e2e` | Build both variants, then run the browser tests against the local fixture sites (`HEADED=1` to watch) |
 | `pnpm serve` | Start the fixture sites alone: <http://127.0.0.1:8701/site/iframe?player=native&ep=3> |
-| `pnpm release` | Bump the version, build, tag, and publish a GitLab release with `anisub.user.js` |
+| `pnpm release` | Bump the version, test, build both variants, edit the notes, tag, and publish a GitHub release (`--help` for flags) |
+| `node test/device/firefox-android.mjs <command>` | Drive Firefox for Android on a USB-connected phone (see below) |
 
 The browser tests use Brave if it is installed, otherwise set `BROWSER_PATH` to any Chromium. They need `ffmpeg` once, to create the test clips: `node scripts/make-test-media.mjs`.
 
 `scripts/record-jimaku.ts` re-records the Jimaku search responses used by the matching tests; it needs `JIMAKU_API_KEY` in the environment (keep it in the gitignored `.env`).
 
-Set `ANISUB_UPDATE_URL` when building to the URL the script will be published at, so Violentmonkey can update it automatically.
+Set `ANISUB_UPDATE_URL` when building to the URL the script will be published at, so Violentmonkey can update it automatically. `pnpm release` points it at the latest GitHub release.
+
+### Testing on a phone
+
+`test/device/firefox-android.mjs` runs JavaScript in any frame of a Firefox tab over Firefox's remote debugging protocol, and taps, installs and takes screenshots through adb. Switch on **Remote debugging via USB** in Firefox's settings first. It only touches the screen while Firefox is in front, and only retires (pauses and blanks) tabs it opened itself.
+
+| Command | What it does |
+| --- | --- |
+| `… install <url>` | Install or update the userscript in Violentmonkey from a URL; to use your build, serve `dist/` on your computer and forward its port with `adb reverse` |
+| `… addon dist/anisub-<version>.xpi` | Load the extension until Firefox restarts |
+| `… eval "<js>" [frame]` | Run JavaScript in a tab (`FIREFOX_TAB=<url part>`) or one of its frames |
+| `node test/device/check-player.mjs <url> <frame> <seconds>` | Play an episode, go fullscreen in landscape, measure the subtitle block and the 字 sheet, save screenshots |
 
 ### Code layout
 
 | Path | What it does |
 | --- | --- |
-| `src/main.ts` | Entry point: fullscreen patch, top-frame page info, finding the video, menu commands |
+| `src/main.ts` | Userscript entry point: fullscreen patch, Violentmonkey menu commands |
+| `src/app.ts` | What both builds run in each frame: top-frame page info, finding the video, the key setup link |
+| `src/extension/` | The extension build: the userscript-manager API on WebExtension storage and a background script, the options page |
 | `src/controller.ts` | In the frame with the video: loads subtitles, timing, furigana; connects overlay and UI |
 | `src/detect/` | Series title and episode number from the page title, URL and episode list |
 | `src/frames.ts` | Passing the page info from the top page to the (often cross-origin) player frame |

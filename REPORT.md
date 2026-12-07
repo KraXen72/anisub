@@ -1,0 +1,92 @@
+# AniSub report
+
+## Decision
+
+Use **approach B**: Firefox for Android, uBlock Origin, and AniSub. AniSub comes as a Violentmonkey userscript or as a Firefox extension, and both run the same code.
+
+On the three sites tested end to end on a phone, a new series needed **0 taps**. AniSub detected the title and episode from the page and matched the Jimaku entry. The next episode, the same series on another site, and fullscreen with rotation also needed no taps. Furigana is on by default, and the site's English line shows above the Japanese in one block.
+
+How B compares with the success criteria in the spec (§1):
+
+| Criterion | Result |
+| --- | --- |
+| Taps per episode | 0 once a series is set up; 0 for a new series on all three tested sites (the picker opens only when the match is unclear) |
+| Works on ≥ 70 % of sites, including fullscreen | 3 of 3 sites that could be opened; the fourth (mkissa.to) stops at a Cloudflare human check, see [Sites](#sites) |
+| Sync ≤ 300 ms after one adjustment | Auto-sync lines the Japanese file up with the site's English lines. At every time sampled, the Japanese and English lines on screen said the same thing; the error in milliseconds was not measured. Manual steps are ¼ s, and the offset is remembered per series and site |
+| Nothing paid, no accounts | Only the Jimaku API key |
+| Furigana | On by default, over kanji only; can switch to romaji or off |
+| Yomitan | Works on the subtitle text in desktop Brave and looks up the word, not its reading; not yet tried on Android |
+
+Approach A (asbplayer) was not benchmarked. Loading a Jimaku file by hand through asbplayer takes several taps and a file picker every episode, and B already reached 0 taps.
+
+## Sites
+
+Tested on a Galaxy A55 phone (Firefox Nightly 164, 411 × 891 CSS px) with the extension. The userscript was also tested on reanime. Each site was tested with one series; the spec's three series per site were not covered. "Fullscreen" means the player's own fullscreen button, then turning the phone to landscape.
+
+| Site | Player | Detected | Taps | Inline / fullscreen / rotated | English | Auto-sync |
+| --- | --- | --- | --- | --- | --- | --- |
+| reanime.cz | ArtPlayer in a cross-origin iframe; English drawn by libass on a canvas | HOTEL INHUMANS Season 2, ep 1 and ep 2 | 0 / 0 | y / y / y | hidden from the canvas, shown in AniSub's block | −0.06 s (ep 1), +9.89 s (ep 2) |
+| anipm.pk | the site's own player (settlar) in a cross-origin iframe; English as text tracks | Jujutsu Kaisen 2nd Season, ep 1 | 0 | y / y / y | in AniSub's block | +0.17 s |
+| anime.uniquestream.net | Shaka player in the page | HOTEL INHUMANS Season 2, ep 10 | 0 | y / y / y | in AniSub's block | +9.89 s |
+| mkissa.to | several embed sources | (Cloudflare check) | – | – | – | – |
+
+Notes:
+- With the player's controls showing, the subtitle block moves up just enough to clear them (89 px in landscape fullscreen), and moves back when they hide.
+- The 字 sheet fits a phone in landscape fullscreen without scrolling (380 × 414 px). Inline in portrait it scrolls.
+- The first furigana takes about 20 s per site: the 17 MB dictionary is downloaded once, then kept in that site's storage. The Japanese line shows straight away and the readings follow.
+- On desktop Brave, the same three sites loaded the right entry with no taps (`pnpm test:live`).
+- mkissa.to showed Cloudflare's "verify you are human" check on the phone, and it had not passed on its own after a minute. Automated desktop browsers get the same check. AniSub was not tested there.
+
+## What is custom and what is reused
+
+The spec asked to assemble existing tools first (§1.1). The survey found nothing that does the whole job on Android:
+
+| Project | Used? | Why |
+| --- | --- | --- |
+| asbplayer (Android build) | No | Loads a subtitle file by hand every episode; this is approach A |
+| Auto Jimaku Subs | No | Desktop only |
+| AnySub | No | Shows only furigana already written in the file, is keyboard-driven, and always asks the user to choose among candidates |
+| furifont | No | A 6.4 MB font with a fixed word list; kuromoji gives readings that fit the context |
+| dualsubs, submerge (the requester's) | Overlay ideas | Read for the overlay and subtitle-merging approach |
+
+Libraries do the solved parts:
+- kuromoji with the IPADIC dictionary, for readings.
+- WanaKana, for romaji.
+- ass-compiler and @plussub/srt-vtt-parser, for subtitle files.
+- fflate, for zip files.
+
+AniSub's own code is the glue:
+- title and episode detection
+- Jimaku matching and file choice
+- passing page info between frames
+- the overlay and the fullscreen patch
+- auto-sync
+- the 字 sheet
+
+## Verified facts
+
+- **Jimaku API:**
+  - Search results have `id`, `name`, `english_name`, `japanese_name` and `anilist_id`.
+  - Files have `name`, `url`, `size` and `last_modified`.
+  - Downloads come from `jimaku.cc/entry/<id>/download/…` and need no key.
+  - The rate limit is 25 requests per window.
+- **Add-ons on Android:** Violentmonkey, uBlock Origin, asbplayer (Android) and Yomitan are all on addons.mozilla.org for Android. Auto Jimaku Subs is desktop only.
+- **Yomitan** scans `<ruby>` text and looks up the base word: 魔法使い, 旅, 続ける (`scripts/check-yomitan.ts`, desktop).
+
+## Known limits
+
+- **Wrong readings.** The analyzer sometimes reads names and rare words wrongly.
+- **Controls detection.** AniSub treats the player's controls as visible while the video is paused or for 3 s after a touch. A player that keeps its controls up longer can overlap the subtitles briefly.
+- **Signing.** The extension has to be signed by Mozilla before release Firefox installs it permanently. `pnpm release` signs it when AMO API keys are set. Until then, use the userscript, which Violentmonkey also keeps up to date.
+- **Separate storage.** The extension and the userscript don't share saved series and keys. With both installed, the extension runs and the userscript stays idle.
+
+## How it was tested
+
+| Level | What |
+| --- | --- |
+| Unit tests (`pnpm test`, 119) | Parsing, title cleaning and matching against recorded Jimaku responses, timing, the extension's storage layer |
+| Browser tests (`pnpm e2e`, 37) | Fixture sites with native, ArtPlayer and other players in cross-origin iframes, against a Jimaku mock; both builds; phone and tablet screen sizes for the 字 sheet |
+| Live sites (`pnpm test:live`) | The real sites in desktop Brave |
+| Phone (`test/device/`) | Firefox for Android driven over adb and Firefox's remote debugging protocol: real touches for fullscreen and the 字 button, measurements of the subtitle block and screenshots |
+
+No Android emulator was used (spec level L2). The real phone covered the same ground: touch input, real fullscreen, rotation and Firefox's extension behaviour. A tablet was simulated by the browser tests at 1280 × 800 and 800 × 1280. The checklist in [SETUP-GUIDE.md](./SETUP-GUIDE.md#part-3-check-on-the-real-tablet-about-5-minutes) is for the real tablet.
