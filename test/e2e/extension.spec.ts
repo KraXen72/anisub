@@ -1,0 +1,58 @@
+import { expect, test, type Page } from '@playwright/test';
+import { seriesKey } from '../../src/jimaku/match.ts';
+import { installAniSub, localDictionary } from '../harness/anisub.ts';
+import { clipCue, FRIEREN_ID, jimakuMock } from '../harness/jimaku-mock.ts';
+
+// The Firefox-extension build (dist/extension/content.js) on the fixture sites, with a stand-in `browser` API.
+
+const SITE = 'http://127.0.0.1:8701';
+const FRIEREN_KEY = seriesKey('Sousou no Frieren');
+
+async function playUntilLine(page: Page, seconds: number) {
+	const embed = () => page.frames().find((candidate) => candidate.url().includes('/embed'));
+	await expect.poll(() => Boolean(embed())).toBe(true);
+	const frame = embed()!;
+	await frame.waitForFunction(() => (document.querySelector('video')?.readyState ?? 0) >= 1);
+	await frame.evaluate((time) => {
+		const video = document.querySelector('video')!;
+		video.pause();
+		video.currentTime = time;
+	}, seconds);
+}
+
+test('extension build: loads the episode subs with furigana and saves the series choice', async ({ page, context }) => {
+	const harness = await installAniSub(context, {
+		builds: ['extension'],
+		values: { apiKey: 'test-key' },
+		mocks: [jimakuMock(), localDictionary],
+	});
+	await page.goto(`${SITE}/site/iframe?player=native&ep=3`);
+	await playUntilLine(page, 6);
+	const scope = page.frameLocator('#embed');
+
+	await expect(scope.locator('.anisub-line')).toHaveCount(1);
+	await expect(scope.locator('.anisub-line rt').first()).toHaveText(/\p{Script=Hiragana}+/u, { timeout: 30_000 });
+	await expect.poll(() => harness.values.get(`series:${FRIEREN_KEY}`)).toMatchObject({ entryId: FRIEREN_ID });
+
+	// a setting changed in the sheet is saved to extension storage
+	const ui = scope.locator('.anisub-root > div:last-child');
+	await ui.locator('.button').click();
+	await ui.locator('.sheet').getByRole('button', { name: 'Move up' }).click();
+	await expect.poll(() => harness.values.get('settings')).toMatchObject({ raise: 2 });
+});
+
+test('with both the extension and the userscript installed, only the extension shows subtitles', async ({ page, context }) => {
+	await installAniSub(context, {
+		builds: ['userscript', 'extension'],
+		values: { apiKey: 'test-key' },
+		mocks: [jimakuMock(), localDictionary],
+	});
+	await page.goto(`${SITE}/site/iframe?player=native&ep=3`);
+	await playUntilLine(page, 6);
+	const scope = page.frameLocator('#embed');
+
+	await expect(scope.locator('.anisub-line')).toHaveCount(1);
+	expect(await scope.locator('.anisub-line').first().textContent()).toContain(clipCue(3, 0).text.slice(0, 2));
+	await expect(scope.locator('.anisub-root')).toHaveCount(1);
+	await expect(scope.locator('.anisub-lines')).toHaveCount(1);
+});

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>AniSub settings</title>
+		<style>
+			:root { color-scheme: dark; }
+			body { margin: 0; padding: 16px; background: #1c1b1a; color: #cecdc3; font: 16px/1.45 system-ui, sans-serif; }
+			h2 { margin: 20px 0 8px; font-size: 15px; color: #878580; font-weight: 600; }
+			input[type='text'] { box-sizing: border-box; width: 100%; padding: 10px; border: 1px solid #403e3c; border-radius: 8px; background: #100f0f; color: inherit; font: inherit; }
+			label.toggle { display: flex; gap: 10px; align-items: center; min-height: 44px; }
+			input[type='checkbox'] { width: 22px; height: 22px; accent-color: #24837b; }
+			button { min-height: 44px; padding: 0 16px; border: 1px solid #403e3c; border-radius: 8px; background: #282726; color: inherit; font: inherit; }
+			button.primary { background: #24837b; border-color: #24837b; color: #fff; }
+			.row { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
+			.status { color: #3aa99f; }
+			p { margin: 6px 0; color: #878580; font-size: 15px; }
+		</style>
+	</head>
+	<body>
+		<h2>Jimaku API key</h2>
+		<p>From jimaku.cc → Account. Without it, AniSub can't download subtitles.</p>
+		<input id="key" type="text" autocomplete="off" spellcheck="false" />
+		<div class="row">
+			<button id="save-key" class="primary">Save key</button>
+			<span id="key-status" class="status"></span>
+		</div>
+
+		<h2>Options</h2>
+		<div id="toggles"></div>
+
+		<h2>Saved choices</h2>
+		<div class="row">
+			<button id="forget">Forget saved series, files and timing</button>
+			<span id="forget-status" class="status"></span>
+		</div>
+
+		<script src="options.js"></script>
+	</body>
+</html>

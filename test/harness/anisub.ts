@@ -6,6 +6,9 @@
  *   Each frame gets a snapshot before the script starts; writes go to Node and are pushed to every frame,
  *   firing GM_addValueChangeListener callbacks.
  * - GM_xmlhttpRequest runs in Node (no CORS). `mock` can answer requests, e.g. to stand in for Jimaku.
+ *
+ * `builds: ['extension']` runs the Firefox-extension build instead, with a stand-in for the `browser` API on the
+ * same Node storage and requests; listing both builds runs both, as for someone who installed both.
  */
 import { readFileSync } from 'node:fs';
 import type { BrowserContext, Frame } from '@playwright/test';
@@ -20,6 +23,7 @@ export type AniSubHarness = {
 };
 
 const SCRIPT_PATH = new URL('../../dist/anisub.user.js', import.meta.url);
+const EXTENSION_PATH = new URL('../../dist/extension/content.js', import.meta.url);
 const DICTIONARY = new URL('../../node_modules/kuromoji/dict/', import.meta.url);
 
 /** Serve the furigana dictionary from node_modules instead of the CDN, so tests are fast and offline. */
@@ -31,7 +35,7 @@ export const localDictionary: Mock = (url) => {
 
 export async function installAniSub(
 	context: BrowserContext,
-	options: { values?: Record<string, unknown>; mocks?: Mock[] } = {},
+	options: { values?: Record<string, unknown>; mocks?: Mock[]; builds?: ('userscript' | 'extension')[] } = {},
 ): Promise<AniSubHarness> {
 	const values = new Map<string, unknown>(Object.entries(options.values ?? {}));
 	const requests: string[] = [];
@@ -85,8 +89,10 @@ export async function installAniSub(
 		throw new Error(`unknown GM operation ${operation}`);
 	});
 
-	const script = readFileSync(SCRIPT_PATH, 'utf8');
-	await context.addInitScript({ content: wrap(script) });
+	for (const build of options.builds ?? ['userscript']) {
+		const content = build === 'userscript' ? wrap(readFileSync(SCRIPT_PATH, 'utf8')) : wrapExtension(readFileSync(EXTENSION_PATH, 'utf8'));
+		await context.addInitScript({ content });
+	}
 	return { values, requests };
 }
 
@@ -105,7 +111,9 @@ function wrap(script: string): string {
 	const values = await window.__anisubGM('snapshot');
 	const listeners = new Map();
 	window.__anisubMenu = [];
+	const previousChanged = window.__anisubChanged;
 	window.__anisubChanged = (key, oldValue, newValue) => {
+		previousChanged?.(key, oldValue, newValue);
 		if (newValue === undefined) delete values[key]; else values[key] = newValue;
 		for (const callback of listeners.get(key) ?? []) callback(key, oldValue, newValue, true);
 	};
@@ -134,6 +142,42 @@ function wrap(script: string): string {
 		}, () => details.onerror?.({}));
 	};
 	const unsafeWindow = window;
+	${script}
+})();`;
+}
+
+/** Give the extension's content script a `browser` object backed by the same Node bindings as the GM shim. */
+function wrapExtension(script: string): string {
+	return `(() => {
+	if (!window.__anisubGM) return;
+	const changeListeners = [];
+	const previousChanged = window.__anisubChanged;
+	window.__anisubChanged = (key, oldValue, newValue) => {
+		previousChanged?.(key, oldValue, newValue);
+		for (const listener of changeListeners) listener({ [key]: { oldValue, newValue } }, 'local');
+	};
+	const browser = {
+		storage: {
+			local: {
+				get: () => window.__anisubGM('snapshot'),
+				set: async (items) => { for (const [key, value] of Object.entries(items)) await window.__anisubGM('set', key, value); },
+				remove: (key) => window.__anisubGM('delete', key),
+			},
+			onChanged: { addListener: (listener) => changeListeners.push(listener) },
+		},
+		runtime: {
+			sendMessage: async (message) => {
+				const result = await window.__anisubGM('xhr', message.url, message.headers);
+				if (result.error) return { error: 'request failed' };
+				const bytes = Uint8Array.from(atob(result.base64), (char) => char.charCodeAt(0));
+				let body = bytes.buffer;
+				if (message.responseType === 'json') {
+					try { body = JSON.parse(new TextDecoder().decode(bytes)); } catch { body = null; }
+				}
+				return { status: result.status, headers: result.headers, body };
+			},
+		},
+	};
 	${script}
 })();`;
 }
