@@ -29,7 +29,7 @@ Tested on a Galaxy A55 phone (Firefox Nightly 164, 411 × 891 CSS px) with the e
 | anipm.pk | the site's own player (settlar) in a cross-origin iframe; English as text tracks | Jujutsu Kaisen 2nd Season, ep 1 | 0 | y / y / y | in AniSub's block | +0.17 s |
 | anime.uniquestream.net | Shaka player in the page | HOTEL INHUMANS Season 2, ep 10 | 0 | y / y / y | in AniSub's block | +9.89 s |
 | reanime.cz | (as above) | So What's Wrong with Getting Reborn as a Goblin?, ep 2 | 0 | y / y / y | in AniSub's block | +1.21 s |
-| anime.uniquestream.net | (as above) | the same Goblin series, ep 10 | – | y / y / y | site's own | – (Jimaku has only eps 1–9; AniSub says "No Japanese subs for ep 10 on Jimaku") |
+| anime.uniquestream.net | (as above) | the same Goblin series, ep 10 | – | – | – | – (Jimaku has only eps 1–9; AniSub says "No Japanese subs for ep 10 on Jimaku") |
 | mkissa.to | several embed sources | (Cloudflare check) | – | – | – | – |
 
 Notes:
