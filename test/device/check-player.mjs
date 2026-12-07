@@ -6,7 +6,7 @@
  *   node test/device/check-player.mjs "https://reanime.cz/watch/hotel-inhumans-season-2-33x8zs?ep=1" flixcloud 388
  */
 import { mkdirSync } from 'node:fs';
-import { adb, attach, openUrl, requireFirefoxInFront, screenshot, stopPlayback, tapElement } from './firefox-android.mjs';
+import { adb, attach, openUrl, PAUSE, requireFirefoxInFront, screenshot, tapElement } from './firefox-android.mjs';
 
 const [url, framePart, seconds = '0', outDir = '_artifacts/phone'] = process.argv.slice(2);
 mkdirSync(outDir, { recursive: true });
@@ -15,7 +15,16 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const PLAY = `await document.querySelector('video').play();`;
 
 const UI_BUTTON = "js:document.querySelector('.anisub-root > div:last-child').shadowRoot.querySelector('.button')";
-const FULLSCREEN_BUTTONS = ['.art-control-fullscreen', '.vjs-fullscreen-control', '.plyr__control[data-plyr=fullscreen]', '.jw-icon-fullscreen'];
+const FULLSCREEN_BUTTONS = [
+	'.art-control-fullscreen',
+	'.vjs-fullscreen-control',
+	'.vjs-mob-fs',
+	'.media-button--fullscreen',
+	'media-fullscreen-button',
+	'.shaka-fullscreen-button',
+	'.plyr__control[data-plyr=fullscreen]',
+	'.jw-icon-fullscreen',
+];
 
 /** Where the subtitle lines sit and whether each Japanese line stayed on one line. */
 const MEASURE_LINES = `
@@ -33,6 +42,9 @@ const MEASURE_LINES = `
 	return {
 		time: Math.round(video.currentTime * 10) / 10,
 		fullscreen: Boolean(document.fullscreenElement),
+		overlays: document.querySelectorAll('.anisub-root').length,
+		extensionPresent: document.documentElement.hasAttribute('data-anisub-extension'),
+		message: document.querySelector('.anisub-status')?.textContent || undefined,
 		classes: block.className,
 		blockBottomAbovePicture: Math.round(picture.bottom - box.bottom),
 		controlsOverlap: block.parentElement.style.getPropertyValue('--anisub-controls'),
@@ -64,12 +76,35 @@ async function openEpisode() {
 	await openUrl(url);
 	for (let attempt = 0; attempt < 20; attempt++) {
 		await sleep(1500);
-		requireFirefoxInFront();
-		const candidate = await attach(new URL(url).pathname);
+		// the new tab can take a moment to come to the front
+		if (attempt > 2) requireFirefoxInFront();
+		const candidate = await attach(new URL(url).pathname).catch(() => undefined);
+		if (!candidate) continue;
 		if (candidate.frames.some((target) => target.url.includes(framePart))) return candidate;
 		candidate.close();
 	}
 	throw new Error(`no frame with ${framePart} in its URL after opening ${url}`);
+}
+
+/**
+ * Tap the player's fullscreen button until the page is fullscreen. The button only shows with the player's
+ * controls, and a tap on the video may hide them instead of showing them, so this alternates both taps.
+ */
+async function enterFullscreen() {
+	const isFullscreen = () => session.frame().evaluate('return Boolean(document.fullscreenElement)');
+	for (let attempt = 0; attempt < 4 && !(await isFullscreen()); attempt++) {
+		// players often keep a hidden desktop button next to the mobile one: take the first that is on screen
+		const button = await player.evaluate(`return ${JSON.stringify(FULLSCREEN_BUTTONS)}.find((selector) => {
+			const element = document.querySelector(selector);
+			const box = element?.getBoundingClientRect();
+			return box && box.width > 0 && getComputedStyle(element).visibility !== 'hidden' && getComputedStyle(element).opacity !== '0';
+		}) ?? null`);
+		if (button) await tapElement(player, button);
+		else await tapElement(player, 'video');
+		await sleep(1200);
+		await player.evaluate(PLAY);
+	}
+	return isFullscreen();
 }
 
 const session = await openEpisode();
@@ -83,11 +118,7 @@ try {
 	// in portrait the player is on screen: a real tap shows its controls, and the fullscreen button needs a user gesture
 	await session.frame().evaluate(`[...document.querySelectorAll('iframe')].find((frame) => frame.src.includes(${JSON.stringify(framePart)}))?.scrollIntoView({ block: 'center' })`);
 	await sleep(600);
-	await tapElement(player, 'video');
-	await sleep(400);
-	const fullscreenButton = await player.evaluate(`return ${JSON.stringify(FULLSCREEN_BUTTONS)}.find((selector) => document.querySelector(selector)) ?? null`);
-	if (fullscreenButton) await tapElement(player, fullscreenButton);
-	await sleep(1000);
+	console.log('fullscreen:', await enterFullscreen());
 	adb('shell', 'settings', 'put', 'system', 'user_rotation', '1');
 	await sleep(5000);
 	await player.evaluate(PLAY);
@@ -109,9 +140,11 @@ try {
 	console.log('sheet:', JSON.stringify(await player.evaluate(MEASURE_SHEET)));
 	console.log(screenshot(`${outDir}/check-sheet.png`));
 } finally {
-	session.close();
+	// close the sheet, so later taps on the video reach the player
+	await player.evaluate(`document.querySelector('.anisub-root > div:last-child')?.shadowRoot.querySelector('.sheet:not([hidden]) [aria-label=Close]')?.click();`).catch(() => {});
 	// leave nothing playing that could pop up as picture-in-picture later
-	await stopPlayback();
+	await Promise.race([player.evaluate(PAUSE).catch(() => {}), sleep(5000)]);
+	session.close();
 	// back to the phone's normal auto-rotate
 	adb('shell', 'settings', 'put', 'system', 'accelerometer_rotation', '1');
 }

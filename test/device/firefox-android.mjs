@@ -19,7 +19,9 @@
  * Nightly (org.mozilla.firefox for release).
  */
 import { execFileSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { connect } from 'node:net';
 
 const PACKAGE = process.env.FIREFOX_PACKAGE ?? 'org.mozilla.fenix';
@@ -198,15 +200,21 @@ class Target {
 	}
 }
 
-/** The selected tab (or the first one whose URL contains `urlPart`) and all its frames. */
+/** The selected tab (or the newest one whose URL contains `urlPart`) and all its frames. */
 export async function attach(urlPart) {
 	const connection = await Connection.open();
 	const { tabs } = await connection.request({ to: 'root', type: 'listTabs' });
 	// the selected tab if it fits, else the newest matching one (tabs are listed oldest first)
 	const matching = urlPart ? tabs.filter((candidate) => candidate.url.includes(urlPart)) : tabs;
 	const tab = matching.find((candidate) => candidate.selected) ?? (urlPart ? matching.at(-1) : undefined);
-	if (!tab) throw new Error(`no tab ${urlPart ? `with "${urlPart}" in its URL` : 'selected'}`);
+	if (!tab) {
+		connection.close();
+		throw new Error(`no tab ${urlPart ? `with "${urlPart}" in its URL` : 'selected'}`);
+	}
+	return attachTab(connection, tab);
+}
 
+async function attachTab(connection, tab) {
 	const watcher = await connection.request({ to: tab.actor, type: 'getWatcher', isServerTargetSwitchingEnabled: true });
 	const frames = [];
 	const collect = (packet) => {
@@ -237,39 +245,54 @@ export async function listTabs() {
 	return tabs.map(({ url, title, selected }) => ({ url, title, selected }));
 }
 
-/**
- * Open a URL in Firefox (in a new tab). Pauses videos and leaves fullscreen in the current tab first:
- * leaving a playing fullscreen video makes Firefox shrink it into a picture-in-picture window.
- */
+// pages this harness opened, so it can retire their tabs later without touching the phone owner's own tabs
+const OPENED_FILE = join(tmpdir(), 'anisub-device-opened-pages.json');
+const pageOf = (url) => URL.canParse(url) ? new URL(url).origin + new URL(url).pathname : url;
+const openedPages = () => (existsSync(OPENED_FILE) ? JSON.parse(readFileSync(OPENED_FILE, 'utf8')) : []);
+
+/** Open a URL in Firefox, in a new tab, after retiring the tabs the harness opened before. */
 export async function openUrl(url) {
-	await stopPlayback();
+	await retireOpenedTabs();
 	adb('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', url, PACKAGE);
+	writeFileSync(OPENED_FILE, JSON.stringify([...new Set([...openedPages(), pageOf(url)])]));
 }
 
-/** Pause every video and leave fullscreen in all frames of the selected tab. */
-export async function stopPlayback() {
-	let session;
-	try {
-		session = await attach();
-	} catch {
-		return; // no selected tab to stop
-	}
-	const webFrames = session.frames.filter((frame) => /^https?:/.test(frame.url));
-	const pauseAll = Promise.all(
-		webFrames.map((frame) =>
-			frame
-				.evaluate(`for (const video of document.querySelectorAll('video')) video.pause();
-					if (document.fullscreenElement) await document.exitFullscreen();`)
-				.catch(() => {}),
-		),
-	);
-	try {
-		await Promise.race([pauseAll, sleep(10_000)]);
-	} finally {
-		session.close();
+/**
+ * Pause the videos in tabs this harness opened, leave fullscreen, and blank those tabs. A video still
+ * playing fullscreen when Firefox leaves its tab turns into picture-in-picture, and an old tab of the same
+ * page would otherwise be found by attach() instead of the new one.
+ */
+export async function retireOpenedTabs() {
+	const pages = openedPages();
+	if (pages.length === 0) return;
+	const listing = await Connection.open();
+	const { tabs } = await listing.request({ to: 'root', type: 'listTabs' });
+	listing.close();
+	const retiring = tabs.map((tab, index) => ({ tab, index })).filter(({ tab }) => pages.includes(pageOf(tab.url)));
+
+	for (const { index } of retiring) {
+		// actors belong to the connection that listed them, so each tab is listed again on its own connection
+		const connection = await Connection.open();
+		const { tabs: current } = await connection.request({ to: 'root', type: 'listTabs' });
+		if (!current[index] || !pages.includes(pageOf(current[index].url))) {
+			connection.close();
+			continue;
+		}
+		const session = await attachTab(connection, current[index]);
+		try {
+			const webFrames = session.frames.filter((frame) => /^https?:/.test(frame.url));
+			const pauseAll = Promise.all(webFrames.map((frame) => frame.evaluate(PAUSE).catch(() => {})));
+			await Promise.race([pauseAll, sleep(10_000)]);
+			const blank = session.frames[0]?.evaluate(`setTimeout(() => location.replace('about:blank'), 0);`).catch(() => {});
+			await Promise.race([blank, sleep(5000)]);
+		} finally {
+			session.close();
+		}
 	}
 }
 
+export const PAUSE = `for (const video of document.querySelectorAll('video')) video.pause();
+	if (document.fullscreenElement) await document.exitFullscreen();`;
 /** Install or update a userscript with Violentmonkey: open its URL, then confirm Violentmonkey's install page. */
 export async function installUserscript(url) {
 	await openUrl(url);
@@ -297,9 +320,21 @@ export async function installTemporaryAddon(xpiFile) {
 	try {
 		const { addonsActor } = await connection.request({ to: 'root', type: 'getRoot' });
 		const { addon } = await connection.request({ to: addonsActor, type: 'installTemporaryAddon', addonPath: devicePath });
+		await dismissAddedNotice();
 		return addon.id;
 	} finally {
 		connection.close();
+	}
+}
+
+/** Firefox shows "<name> was added" with an OK button after an install, over every tab until dismissed. */
+async function dismissAddedNotice() {
+	for (let attempt = 0; attempt < 8; attempt++) {
+		await sleep(1000);
+		const screen = adb('shell', 'uiautomator', 'dump', '/sdcard/anisub-ui.xml') && adb('shell', 'cat', '/sdcard/anisub-ui.xml');
+		if (!/ was added"/.test(screen)) continue;
+		tapText('^OK$');
+		return;
 	}
 }
 
