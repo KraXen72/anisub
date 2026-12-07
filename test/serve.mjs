@@ -7,7 +7,7 @@
  *                                player: native | videojs | plyr | artplayer | hls
  *                                fs: container | video   (what the player's fullscreen button fullscreens)
  *                                track=1                 add a softsub English track (2 s earlier than the JP file)
- *                                signs=1                 the player downloads a signs-only English file, then the full one,
+ *                                signs=1                 the player downloads a signs-only English file, then 5 s later the full one,
  *                                                        and draws them itself (no text track), as libass players do
  *   /site/spa?ep=3               single-page site whose "Next episode" button swaps episodes without reloading
  *   /site/preroll?ep=3           embed plays a 15 s ad before the episode
@@ -71,7 +71,7 @@ document.getElementById('fs')?.addEventListener('click', () => {
 		return page('Player', `<div class="player" id="player"><video id="video" muted playsinline autoplay src="/media/ad.mp4"></video></div>
 <script>const v=document.getElementById('video');v.addEventListener('ended',()=>{v.src='${source}';v.controls=true;v.play()},{once:true});</script>`);
 	}
-	const signsScript = query.get('signs') ? `<script>fetch('/media/en_signs.vtt').then(() => fetch('/media/en.vtt'));</script>` : '';
+	const signsScript = query.get('signs') ? `<script>fetch('/media/en_signs.vtt'); setTimeout(() => fetch('/media/en.vtt'), 5000);</script>` : '';
 	if (player === 'native') return page('Player', nativeVideo + fullscreenScript + signsScript);
 	if (player === 'hls') {
 		return page('Player', `<div class="player" id="player"><video id="video" controls muted playsinline>${track}</video>

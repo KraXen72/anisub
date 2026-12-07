@@ -28,6 +28,8 @@ type Site = {
 	/** What AniSub should detect and load. */
 	jimakuEntry: string;
 	episode: number;
+	/** The site has its own English subtitles, which AniSub shows above the Japanese. */
+	english?: boolean;
 };
 
 // Recorded December 2026; replace entries whose tests start skipping.
@@ -37,12 +39,21 @@ const SITES: Site[] = [
 		url: 'https://reanime.cz/watch/hotel-inhumans-season-2-33x8zs?ep=1',
 		jimakuEntry: 'Hotel Inhumans 2nd Season',
 		episode: 1,
+		english: true,
+	},
+	{
+		name: 'reanime.cz, a second series (the player loads a signs-only English file next to the full one)',
+		url: 'https://reanime.cz/watch/oshi-no-ko-season-2-xpr32w?ep=1',
+		jimakuEntry: '[Oshi no Ko] 2nd Season',
+		episode: 1,
+		english: true,
 	},
 	{
 		name: 'anipm.pk (media-chrome player in a cross-origin iframe, English text tracks)',
 		url: 'https://anipm.pk/anime/jujutsu-kaisen-2nd-season-6542-vizctt?ep=e1.k3ILst5QD4RCs7ZAdbUvxWRVivb9VFXskb0E0xROyI2QjA',
 		jimakuEntry: 'Jujutsu Kaisen 2nd Season',
 		episode: 1,
+		english: true,
 	},
 	{
 		name: 'anime.uniquestream.net (Shaka player in the page, season shown only as a label)',
@@ -128,6 +139,11 @@ for (const site of SITES) {
 
 		const line = await findShownLine(frame);
 		expect(line, 'a Japanese line appears somewhere in the episode').toMatch(/[\u3040-\u30ff\u4e00-\u9fff]/);
+		if (site.english) {
+			// dialogue, not a sign such as "(16)" from a signs-only file
+			const english = await frame.evaluate(() => document.querySelector('.anisub-english')?.textContent ?? '');
+			expect(english.split(/\s+/).length, `site English next to the Japanese line: "${english}"`).toBeGreaterThanOrEqual(3);
+		}
 
 		// the overlay sits over the video
 		const aligned = await frame.evaluate(() => {

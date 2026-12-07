@@ -13,7 +13,7 @@ import type { Settings, Store } from './store.ts';
 import { decodeSubtitle } from './subtitles/decode.ts';
 import { parseSubtitle, type Cue } from './subtitles/parse.ts';
 import { activeCueIndices, estimateOffset, lastStartedIndex, offsetFromTap, subtitleTime } from './timing.ts';
-import { loadSiteSubtitles, SiteSubtitleHider } from './site-subtitles.ts';
+import { englishSubtitleUrls, loadSiteSubtitles, SiteSubtitleHider } from './site-subtitles.ts';
 import { Ui, type Status, type UiActions, type UiState } from './ui.ts';
 import { alignToJapanese } from './align.ts';
 
@@ -244,20 +244,29 @@ export class Controller {
 	/**
 	 * Read the site's subtitle lines, show them above the Japanese, and line up the Japanese file with them.
 	 * The timing estimate is only applied when she hasn't set an offset for this series on this site, and it is
-	 * not saved, so each episode gets its own. Players often load subtitles after the video starts, so this retries.
+	 * not saved, so each episode gets its own.
+	 *
+	 * Players often load subtitles after the video starts, so this reads again a few times. Some load a signs-only
+	 * file before the full one, so a later read that finds new files replaces the lines when it has more of them.
 	 */
 	private async readSiteSubtitles(cues: Cue[]) {
+		let filesRead: string | undefined;
+		let linesRead = 0;
 		for (const delayMs of [0, 4000, 10_000, 25_000]) {
 			await new Promise((resolve) => setTimeout(resolve, delayMs));
 			if (this.cues !== cues || this.destroyed) return;
 
+			const files = englishSubtitleUrls().join(' ');
+			if (files === filesRead) continue;
 			const siteCues = await loadSiteSubtitles(this.video, gmHttp).catch(() => []);
-			if (siteCues.length === 0 || this.cues !== cues) continue;
+			if (siteCues.length <= linesRead || this.cues !== cues) continue;
+
+			filesRead = files;
+			linesRead = siteCues.length;
 			this.englishCues = siteCues;
 			this.updateEnglish();
 			this.autoSync(cues, siteCues);
 			this.renderNow(true);
-			return;
 		}
 	}
 
