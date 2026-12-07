@@ -29,7 +29,7 @@ AniSub comes in two forms. Pick one.
 
 Violentmonkey checks that link for new versions by itself.
 
-**B. Firefox extension (one install, no Violentmonkey):** download the `.xpi` file from the latest release and open it with Firefox, then tap **Add**. Firefox only installs extensions that Mozilla has signed, so this works once the release has a signed `.xpi` (see the release notes). The extension has the same features. Its settings are under **Add-ons manager → AniSub → Settings**, where Violentmonkey has a menu.
+**B. Firefox extension (one install, no Violentmonkey):** this needs AniSub to be listed on addons.mozilla.org first. Then she finds **AniSub** in the same Add-ons manager list and taps **+**, like the others. Opening the `.xpi` file from the release page doesn't work on Android: Firefox only downloads it. The extension has the same features. Its settings are under **Add-ons manager → AniSub → Settings**, where Violentmonkey has a menu.
 
 If both are installed, AniSub runs once: the extension takes over and the userscript stays out of the way.
 

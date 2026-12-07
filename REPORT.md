@@ -77,7 +77,7 @@ AniSub's own code is the glue:
 
 - **Wrong readings.** The analyzer sometimes reads names and rare words wrongly.
 - **Controls detection.** AniSub treats the player's controls as visible while the video is paused or for 3 s after a touch. A player that keeps its controls up longer can overlap the subtitles briefly.
-- **Signing.** The extension has to be signed by Mozilla before release Firefox installs it permanently. `pnpm release` signs it when AMO API keys are set. Until then, use the userscript, which Violentmonkey also keeps up to date.
+- **Getting the extension onto her tablet.** Opening the `.xpi` from a website in Firefox for Android only offers a download (checked on the phone), so the dependable route is a public listing on addons.mozilla.org, which Mozilla reviews. The submission form will also ask which data the extension sends elsewhere: page titles go to Jimaku as search terms. `pnpm release` can sign it as an unlisted add-on when AMO API keys are set, which covers desktop Firefox. Until it is listed, use the userscript, which Violentmonkey also keeps up to date.
 - **Separate storage.** The extension and the userscript don't share saved series and keys. With both installed, the extension runs and the userscript stays idle.
 
 ## How it was tested
