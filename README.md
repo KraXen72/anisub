@@ -35,7 +35,8 @@ Set `ANISUB_UPDATE_URL` when building to the URL the script will be published at
 
 | Command | What it does |
 | --- | --- |
-| `… install <url>` | Install or update the userscript in Violentmonkey from a URL; to use your build, serve `dist/` on your computer and forward its port with `adb reverse` |
+| `node test/device/serve-dist.mjs` | Serve `dist/` to the phone at `http://localhost:8800/` (through `adb reverse`) |
+| `… install <url>` | Install or update the userscript in Violentmonkey, e.g. `http://localhost:8800/anisub.user.js?v=2` (change `v` for each new build) |
 | `… addon dist/anisub-<version>.xpi` | Load the extension until Firefox restarts |
 | `… eval "<js>" [frame]` | Run JavaScript in a tab (`FIREFOX_TAB=<url part>`) or one of its frames |
 | `node test/device/check-player.mjs <url> <frame> <seconds>` | Play an episode, go fullscreen in landscape, measure the subtitle block and the 字 sheet, save screenshots |
