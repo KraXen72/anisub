@@ -233,6 +233,31 @@ test('tapping the video outside the subtitle text still reaches the player', asy
 	await expect.poll(() => frame.evaluate(() => document.querySelector('video')!.paused)).toBe(false);
 });
 
+test('a control bar half the video tall: the line moves above it while the controls show', async ({ page, context }) => {
+	await setup(context);
+	await page.goto(`${SITE}/site/iframe?player=videojs&ep=3`);
+	const frame = await playerFrame(page);
+	const scope = frameLocator(page, true);
+	await seek(frame, 6);
+	await expect.poll(() => lineText(scope)).toBe(clipCue(3, 0).text);
+
+	// two rows of controls, as Vime draws them on phones; pausing shows the controls
+	await frame.evaluate(() => {
+		const bar = document.createElement('div');
+		bar.id = 'tall-controls';
+		bar.style.cssText = 'position:absolute;left:0;right:0;bottom:0;height:50%;';
+		document.querySelector('.video-js')!.append(bar);
+		document.querySelector('video')!.pause();
+	});
+
+	const gap = () =>
+		frame.evaluate(() => {
+			const barTop = document.querySelector('#tall-controls')!.getBoundingClientRect().top;
+			return barTop - document.querySelector('.anisub-lines')!.getBoundingClientRect().bottom;
+		});
+	await expect.poll(gap).toBeGreaterThanOrEqual(0);
+});
+
 function ui(scope: FrameLocator | Page) {
 	return scope.locator('.anisub-root > div:last-child');
 }

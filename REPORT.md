@@ -33,7 +33,7 @@ Tested on a Galaxy A55 phone (Firefox Nightly 164, 411 × 891 CSS px) with the e
 | mkissa.to | Vime player in a cross-origin iframe (filelotion, the default source) | Mezametara Saikyou Soubi to Uchuusen-mochi…, ep 1 and ep 2 (through the site's Ep. 2 button) | 0 / 0 | y / y / y | burned into the picture; AniSub's block sits above it | none (no English text to compare); the screenshot at 03:28 shows matching lines |
 
 Notes:
-- With the player's controls showing, the subtitle block moves up just enough to clear them (89 px in landscape fullscreen), and moves back when they hide.
+- With the player's controls showing, the subtitle block moves up just enough to clear them (89 px in landscape fullscreen), and moves back when they hide. AniSub reserves 20 % of the video's height for controls, or more when it finds the player's visible control bar reaching higher: mkissa's player stacks its buttons above the seek bar on a phone in portrait.
 - The 字 sheet fits a phone in landscape fullscreen without scrolling (380 × 414 px). Inline in portrait it scrolls.
 - Tapping a subtitle word during playback (mkissa) kept the video playing, and the player didn't react to the tap.
 - Turning **Subs** off (reanime) removed AniSub's lines and showed the site's own English canvas again; turning it on hid the canvas again.

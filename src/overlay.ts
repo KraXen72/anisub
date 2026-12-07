@@ -1,5 +1,6 @@
 import type { Segment } from './furigana/align.ts';
 import { addStyle } from './fullscreen.ts';
+import { controlsTop } from './player-controls.ts';
 
 // Overlay CSS lives in the page (light DOM) so dictionary extensions like Yomitan can scan the text.
 // Class names are prefixed and every property the site might override is set explicitly.
@@ -90,6 +91,8 @@ export class Overlay {
 	private shownKey = '';
 	private lastRect = '';
 	private frame = 0;
+	private controlsShown = false;
+	private controlsMeasuredAt = 0;
 
 	/** Called after each layout pass with the video's on-screen box. */
 	onLayout: (rect: DOMRect) => void = () => {};
@@ -179,7 +182,9 @@ export class Overlay {
 
 	/** While the player's controls are probably on screen, lift bottom subtitles above the control bar and seek bar. */
 	setControlsShown(shown: boolean) {
+		this.controlsShown = shown;
 		this.lines.classList.toggle('anisub-above-controls', shown);
+		this.reserveControlsSpace();
 	}
 
 	/** Make the next showLines call rebuild the lines, e.g. after furigana or the offset changed. */
@@ -225,6 +230,8 @@ export class Overlay {
 	private loop = () => {
 		this.frame = requestAnimationFrame(this.loop);
 		if (!this.video.paused) this.layout();
+		// players fade their controls in, and some change their layout while shown
+		if (this.controlsShown && performance.now() - this.controlsMeasuredAt > CONTROLS_REMEASURE_MS) this.reserveControlsSpace();
 	};
 
 	/** Put the overlay over the video picture, inside the fullscreen element when there is one. */
@@ -249,10 +256,25 @@ export class Overlay {
 		style.setProperty('height', `${rect.height}px`, 'important');
 		const fontSize = Math.max(14, rect.height * 0.05 * this.options.fontScale);
 		style.setProperty('font-size', `${fontSize}px`, 'important');
-		style.setProperty('--anisub-controls', `${controlsOverlap(box, rect)}px`);
 		style.setProperty('--anisub-raise', `${(rect.height * this.options.raise) / 100}px`);
+		this.reserveControlsSpace();
 		this.fitLines();
 		this.onLayout(rect);
+	}
+
+	/**
+	 * Set how far bottom subtitles move up while the player's controls show (--anisub-controls): the usual height of a
+	 * control bar, or more when the player's visible control bar reaches higher.
+	 */
+	private reserveControlsSpace() {
+		this.controlsMeasuredAt = performance.now();
+		const box = this.video.getBoundingClientRect();
+		const picture = pictureRect(this.video, box);
+		const usual = controlsOverlap(box, picture);
+
+		const top = this.controlsShown ? controlsTop(this.video, box, this.root) : undefined;
+		const measured = top === undefined ? 0 : Math.min(picture.bottom - top + CONTROLS_GAP_PX, picture.height * CONTROLS_MAX_SHARE);
+		this.root.style.setProperty('--anisub-controls', `${Math.round(Math.max(usual, measured))}px`);
 	}
 
 	/**
@@ -272,6 +294,9 @@ export class Overlay {
 const CONTROLS_SHARE = 0.2;
 const CONTROLS_MIN_PX = 52;
 const CONTROLS_GAP_PX = 6;
+// a measured control bar never pushes the subtitles above this share of the picture
+const CONTROLS_MAX_SHARE = 0.6;
+const CONTROLS_REMEASURE_MS = 500;
 
 /**
  * How far the player's controls reach up into the picture, in px. In a letterboxed picture (portrait fullscreen)

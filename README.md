@@ -55,6 +55,7 @@ Set `ANISUB_UPDATE_URL` when building to the URL the script will be published at
 | `src/subtitles/` | Decoding and parsing SRT, WebVTT and ASS |
 | `src/furigana/` | Readings from kuromoji, aligned over kanji only |
 | `src/overlay.ts`, `src/ui.ts` | Drawing the lines over the video; the 字 button and bottom sheet |
+| `src/player-controls.ts` | Finding the top of the player's visible control bar, so the lines can sit above it |
 | `src/fullscreen.ts` | Makes "fullscreen the `<video>`" fullscreen its parent, so the subtitles stay visible |
 | `src/store.ts` | What is remembered per series, per series and site, and globally |
 | `test/` | Fixture sites, a userscript-manager stand-in for Playwright, a Jimaku mock, browser tests |
