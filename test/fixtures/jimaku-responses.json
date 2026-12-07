@@ -1,0 +1,1517 @@
+{
+	"https://jimaku.cc/api/entries/search?anime=true&query=HOTEL%20INHUMANS%20Season%202": [
+		{
+			"id": 12662,
+			"name": "Hotel Inhumans 2nd Season",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-12-07T11:43:41Z",
+			"creator_id": 640,
+			"anilist_id": 199426,
+			"english_name": "HOTEL INHUMANS Season 2",
+			"japanese_name": "ホテル・インヒューマンズ 第2期"
+		}
+	],
+	"https://jimaku.cc/api/entries/search?anime=true&query=So%20What's%20Wrong%20with%20Getting%20Reborn%20as%20a%20Goblin%3F": [
+		{
+			"id": 12694,
+			"name": "Tensei Goblin Dakedo Shitsumon Aru?",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-12-07T14:50:09Z",
+			"creator_id": 640,
+			"anilist_id": 209219,
+			"english_name": "So What's Wrong with Getting Reborn as a Goblin?",
+			"japanese_name": "転生ゴブリンだけど質問ある？"
+		}
+	],
+	"https://jimaku.cc/api/entries/search?anime=true&query=HOTEL%20INHUMANS": [
+		{
+			"id": 9896,
+			"name": "Hotel Inhumans",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2025-10-17T00:17:22Z",
+			"creator_id": 1211,
+			"anilist_id": 184034,
+			"english_name": "Hotel Inhumans",
+			"japanese_name": "ホテル・インヒューマンズ"
+		},
+		{
+			"id": 12662,
+			"name": "Hotel Inhumans 2nd Season",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-12-07T11:43:41Z",
+			"creator_id": 640,
+			"anilist_id": 199426,
+			"english_name": "HOTEL INHUMANS Season 2",
+			"japanese_name": "ホテル・インヒューマンズ 第2期"
+		}
+	],
+	"https://jimaku.cc/api/entries/search?anime=true&query=Kaiju%20No.%208": [
+		{
+			"id": 2866,
+			"name": "Kaijuu 8-gou",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2025-10-18T23:46:05Z",
+			"anilist_id": 153288,
+			"english_name": "Kaiju No.8",
+			"japanese_name": "怪獣８号"
+		},
+		{
+			"id": 9877,
+			"name": "Kaijuu 8-gou: Hoshina no Kyuujitsu",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-02-22T07:39:08Z",
+			"creator_id": 15,
+			"anilist_id": 179999,
+			"english_name": "Kaiju No.8: Hoshina's Day Off",
+			"japanese_name": "怪獣8号 保科の休日"
+		},
+		{
+			"id": 9876,
+			"name": "Kaijuu 8-gou 2nd Season",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2025-10-03T23:45:03Z",
+			"creator_id": 15,
+			"anilist_id": 178754,
+			"notes": "No. overall: 13-23\r\n\r\nNo. in season: 1-11\r\n\r\nNetflix files originally numbered E14-24",
+			"english_name": "Kaiju No. 8 Season 2",
+			"japanese_name": "怪獣８号 第２期"
+		}
+	],
+	"https://jimaku.cc/api/entries/search?anilist_id=145064": [
+		{
+			"id": 1893,
+			"name": "Jujutsu Kaisen 2nd Season",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-09-21T07:21:06Z",
+			"anilist_id": 145064,
+			"notes": "No. overall: 25-47\r\n\r\nNo. in season: 1-23",
+			"english_name": "JUJUTSU KAISEN Season 2",
+			"japanese_name": "呪術廻戦 第2期"
+		}
+	],
+	"https://jimaku.cc/api/entries/search?anime=true&query=Kusuriya%20no%20Hitorigoto%203rd%20Season": [
+		{
+			"id": 12643,
+			"name": "Kusuriya no Hitorigoto 3rd Season",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-12-07T00:51:25Z",
+			"creator_id": 15,
+			"anilist_id": 195516,
+			"english_name": "The Apothecary Diaries Season 3",
+			"japanese_name": "薬屋のひとりごと 第3期"
+		}
+	],
+	"https://jimaku.cc/api/entries/search?anime=true&query=JUJUTSU%20KAISEN": [
+		{
+			"id": 712,
+			"name": "Jujutsu Kaisen",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2025-03-18T05:19:58Z",
+			"anilist_id": 113415,
+			"notes": "No. overall: 1-24",
+			"english_name": "JUJUTSU KAISEN",
+			"japanese_name": "呪術廻戦"
+		},
+		{
+			"id": 329,
+			"name": "Jujutsu Kaisen 0",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2024-05-11T10:25:45Z",
+			"anilist_id": 131573,
+			"english_name": "JUJUTSU KAISEN 0",
+			"japanese_name": "呪術廻戦 0"
+		},
+		{
+			"id": 1893,
+			"name": "Jujutsu Kaisen 2nd Season",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-09-21T07:21:06Z",
+			"anilist_id": 145064,
+			"notes": "No. overall: 25-47\r\n\r\nNo. in season: 1-23",
+			"english_name": "JUJUTSU KAISEN Season 2",
+			"japanese_name": "呪術廻戦 第2期"
+		},
+		{
+			"id": 12032,
+			"name": "Jujutsu Kaisen: Kaigyoku・Gyokusetsu",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2026-07-12T05:42:52Z",
+			"creator_id": 15,
+			"anilist_id": 192809,
+			"english_name": "JUJUTSU KAISEN: Hidden Inventory / Premature Death – The Movie",
+			"japanese_name": "呪術廻戦 懐玉・玉折"
+		},
+		{
+			"id": 11338,
+			"name": "Jujutsu Kaisen: Shimetsu Kaiyuu - Zenpen",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-06-24T14:50:12Z",
+			"creator_id": 205,
+			"anilist_id": 172463,
+			"english_name": "JUJUTSU KAISEN Season 3: The Culling Game Part 1",
+			"japanese_name": "呪術廻戦 死滅回游 前編"
+		}
+	],
+	"https://jimaku.cc/api/entries/search?anime=true&query=Mezametara%20Saikyou%20Soubi%20to%20Uchuusen-mochi%20datta%20node%2C%20Ikkodate%20Mezashite%20Youhei%20to%20shite%20Jiyuu%20ni%20Ikitai": [
+		{
+			"id": 12695,
+			"name": "Mezametara Saikyou Soubi to Uchuusen-mochi datta node, Ikkodate Mezashite Youhei to shite Jiyuu ni Ikitai",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-12-04T13:48:49Z",
+			"creator_id": 640,
+			"anilist_id": 186541,
+			"english_name": "Reborn as a Space Mercenary: I Woke Up Piloting the Strongest Starship!",
+			"japanese_name": "目覚めたら最強装備と宇宙船持ちだったので、一戸建て目指して傭兵として自由に生きたい"
+		}
+	],
+	"https://jimaku.cc/api/entries/search?anime=true&query=Sousou%20no%20Frieren%202nd%20Season": [
+		{
+			"id": 11446,
+			"name": "Sousou no Frieren 2nd Season",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-06-24T12:51:13Z",
+			"creator_id": 434,
+			"anilist_id": 182255,
+			"english_name": "Frieren: Beyond Journey’s End Season 2",
+			"japanese_name": "葬送のフリーレン 第2期"
+		}
+	],
+	"https://jimaku.cc/api/entries/search?anime=true&query=Sousou%20no%20Frieren": [
+		{
+			"id": 729,
+			"name": "Sousou no Frieren",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-02-14T00:37:40Z",
+			"anilist_id": 154587,
+			"english_name": "Frieren: Beyond Journey’s End",
+			"japanese_name": "葬送のフリーレン"
+		},
+		{
+			"id": 11446,
+			"name": "Sousou no Frieren 2nd Season",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-06-24T12:51:13Z",
+			"creator_id": 434,
+			"anilist_id": 182255,
+			"english_name": "Frieren: Beyond Journey’s End Season 2",
+			"japanese_name": "葬送のフリーレン 第2期"
+		}
+	],
+	"https://jimaku.cc/api/entries/search?anime=true&query=Frieren%3A%20Beyond%20Journey's%20End": [],
+	"https://jimaku.cc/api/entries/search?anime=true&query=%E8%91%AC%E9%80%81%E3%81%AE%E3%83%95%E3%83%AA%E3%83%BC%E3%83%AC%E3%83%B3": [
+		{
+			"id": 729,
+			"name": "Sousou no Frieren",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-02-14T00:37:40Z",
+			"anilist_id": 154587,
+			"english_name": "Frieren: Beyond Journey’s End",
+			"japanese_name": "葬送のフリーレン"
+		},
+		{
+			"id": 11446,
+			"name": "Sousou no Frieren 2nd Season",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-06-24T12:51:13Z",
+			"creator_id": 434,
+			"anilist_id": 182255,
+			"english_name": "Frieren: Beyond Journey’s End Season 2",
+			"japanese_name": "葬送のフリーレン 第2期"
+		}
+	],
+	"https://jimaku.cc/api/entries/search?anime=true&query=One%20Piece": [
+		{
+			"id": 3425,
+			"name": "ONE PIECE \"3D2Y\": Ace no shi wo Koete! Luffy Nakama to no Chikai",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2024-04-20T04:49:12Z",
+			"creator_id": 37,
+			"anilist_id": 20835,
+			"english_name": "One Piece 3D2Y: Overcome Ace’s Death! Luffy’s Vow to his Friends",
+			"japanese_name": "ONE PIECE “3D2Y” エースの死を越えて! ルフィ仲間との誓い"
+		},
+		{
+			"id": 3413,
+			"name": "ONE PIECE 3D: Mugiwara Chase",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2025-09-23T02:13:21Z",
+			"creator_id": 37,
+			"anilist_id": 9999,
+			"english_name": "One Piece 3D: Mugiwara Chase",
+			"japanese_name": "ONE PIECE 3D 麦わらチェイス"
+		},
+		{
+			"id": 3409,
+			"name": "ONE PIECE FILM: GOLD",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2026-03-13T13:13:31Z",
+			"creator_id": 37,
+			"anilist_id": 21335,
+			"english_name": "One Piece Film: Gold",
+			"japanese_name": "ONE PIECE FILM GOLD"
+		},
+		{
+			"id": 3411,
+			"name": "ONE PIECE FILM: RED",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2026-09-04T22:52:55Z",
+			"creator_id": 37,
+			"anilist_id": 141902,
+			"english_name": "One Piece Film: Red",
+			"japanese_name": "ONE PIECE FILM RED"
+		},
+		{
+			"id": 3423,
+			"name": "ONE PIECE FILM: STRONG WORLD",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2025-09-23T02:15:47Z",
+			"creator_id": 37,
+			"anilist_id": 4155,
+			"english_name": "One Piece Film: Strong World",
+			"japanese_name": "ONE PIECE FILM STRONG WORLD"
+		},
+		{
+			"id": 3420,
+			"name": "ONE PIECE FILM: Z",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2025-04-23T04:37:55Z",
+			"creator_id": 37,
+			"anilist_id": 12859,
+			"english_name": "One Piece Film: Z",
+			"japanese_name": "ONE PIECE FILM Z"
+		},
+		{
+			"id": 3410,
+			"name": "ONE PIECE STAMPEDE",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2025-02-25T00:42:21Z",
+			"creator_id": 37,
+			"anilist_id": 105143,
+			"english_name": "One Piece: Stampede",
+			"japanese_name": "ONE PIECE STAMPEDE"
+		},
+		{
+			"id": 3415,
+			"name": "ONE PIECE THE MOVIE: Karakuri-jou no Mecha Kyohei",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2025-09-23T02:21:12Z",
+			"creator_id": 37,
+			"anilist_id": 465,
+			"english_name": "One Piece: Mega Mecha Soldier of Karakuri Castle",
+			"japanese_name": "ONE PIECE THE MOVIE カラクリ城のメカ巨兵"
+		},
+		{
+			"id": 3427,
+			"name": "ONE PIECE THE MOVIE: Omatsuri Danshaku to Himitsu no Shima",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2024-11-23T04:00:46Z",
+			"creator_id": 37,
+			"anilist_id": 464,
+			"english_name": "One Piece: Baron Omatsuri and the Secret Island",
+			"japanese_name": "ONE PIECE THE MOVIE オマツリ男爵と秘密の島"
+		},
+		{
+			"id": 3424,
+			"name": "ONE PIECE: Chinjuu-jima no Chopper Oukoku",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2024-11-23T04:04:31Z",
+			"creator_id": 37,
+			"anilist_id": 461,
+			"english_name": "One Piece: Chopper’s Kingdom on the Island of Strange Animals",
+			"japanese_name": "ONE PIECE 珍獣島のチョッパー王国"
+		},
+		{
+			"id": 3418,
+			"name": "ONE PIECE: Episode of Alabasta - Sabaku no Oujo to Kaizoku-tachi",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2025-04-23T04:40:37Z",
+			"creator_id": 37,
+			"anilist_id": 2107,
+			"english_name": "One Piece: The Desert Princess and the Pirates, Adventures in Alabasta",
+			"japanese_name": "ONE PIECE エピソードオブアラバスタ 砂漠の王女と海賊たち"
+		},
+		{
+			"id": 7782,
+			"name": "ONE PIECE: Gyojin Tou-hen",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2025-04-01T11:56:35Z",
+			"creator_id": 555,
+			"anilist_id": 183423,
+			"english_name": "One Piece Log: Fish-Man Island Saga",
+			"japanese_name": "SPECIAL EDITED VERSION『ONE PIECE』魚人島編"
+		},
+		{
+			"id": 3421,
+			"name": "ONE PIECE: Nejimaki-jima no Bouken",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2025-09-23T02:33:06Z",
+			"creator_id": 37,
+			"anilist_id": 460,
+			"english_name": "One Piece: Clockwork Island Adventure",
+			"japanese_name": "ONE PIECE ねじまき島の冒険"
+		},
+		{
+			"id": 3426,
+			"name": "ONE PIECE: Norowareta Seiken",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2024-11-23T04:03:28Z",
+			"creator_id": 37,
+			"anilist_id": 463,
+			"english_name": "One Piece: The Curse of the Sacred Sword",
+			"japanese_name": "ONE PIECE 呪われた聖剣"
+		},
+		{
+			"id": 1563,
+			"name": "ONE PIECE",
+			"flags": {
+				"anime": true,
+				"unverified": true,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-12-05T13:14:56Z",
+			"anilist_id": 21,
+			"notes": "Episode guide: https://en.wikipedia.org/wiki/One_Piece_(1999_TV_series)\r\n\r\nFilenames of the format One Piece XXXX.srt come from [Kitsunekko](https://kitsunekko.net/dirlist.php?dir=subtitles/japanese/One_Piece/&sort=date&order=desc), which are auto recorded/uploaded on the broadcast date and likely will not have the correct episode number.\r\n",
+			"english_name": "ONE PIECE",
+			"japanese_name": "ONE PIECE"
+		},
+		{
+			"id": 3422,
+			"name": "ONE PIECE (Movie)",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2025-09-23T02:11:33Z",
+			"creator_id": 37,
+			"anilist_id": 459,
+			"english_name": "ONE PIECE: The Movie",
+			"japanese_name": "ONE PIECE (Movie)"
+		},
+		{
+			"id": 7735,
+			"name": "ONE PIECE FAN LETTER",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2025-08-09T20:48:47Z",
+			"creator_id": 39,
+			"anilist_id": 182469,
+			"english_name": "ONE PIECE FAN LETTER",
+			"japanese_name": "ONE PIECE FAN LETTER"
+		},
+		{
+			"id": 12209,
+			"name": "ONE PIECE HEROINES",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-07-09T08:22:14Z",
+			"creator_id": 640,
+			"anilist_id": 197178,
+			"english_name": "ONE PIECE HEROINES",
+			"japanese_name": "ONE PIECE HEROINES"
+		},
+		{
+			"id": 3416,
+			"name": "ONE PIECE THE MOVIE: Dead End no Bouken",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2025-02-25T00:53:23Z",
+			"creator_id": 37,
+			"anilist_id": 462,
+			"english_name": "One Piece The Movie: The Dead End Adventure",
+			"japanese_name": "ONE PIECE THE MOVIE デッドエンドの冒険"
+		},
+		{
+			"id": 3417,
+			"name": "ONE PIECE THE MOVIE: Episode of Chopper Plus - Fuyu ni Saku, Kiseki no Sakura",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2025-09-23T02:20:22Z",
+			"creator_id": 37,
+			"anilist_id": 3848,
+			"english_name": "One Piece: Episode Of Chopper +: The Miracle Winter Cherry Blossom",
+			"japanese_name": "ONE PIECE THE MOVIE エピソードオブチョッパー+ 冬に咲く、奇跡の桜"
+		},
+		{
+			"id": 3419,
+			"name": "ONE PIECE: Episode of Alabasta - Sabaku no Oujo to Kaizoku-tachi",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2024-04-20T04:36:56Z",
+			"creator_id": 37,
+			"anilist_id": 106572,
+			"japanese_name": "ONE PIECE エピソードオブアラバスタ 砂漠の王女と海賊たち"
+		},
+		{
+			"id": 3428,
+			"name": "ONE PIECE: Episode of Luffy - Hand Island no Bouken",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2024-04-20T04:58:40Z",
+			"creator_id": 37,
+			"anilist_id": 16239,
+			"english_name": "One Piece: Episode of Luffy - Hand Island Adventure",
+			"japanese_name": "ONE PIECE エピソードオブルフィ 〜ハンドアイランドの冒険〜"
+		},
+		{
+			"id": 3429,
+			"name": "ONE PIECE: Episode of Merry - Mou Hitori no Nakama no Monogatari",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2024-04-20T04:59:30Z",
+			"creator_id": 37,
+			"anilist_id": 19123,
+			"english_name": "One Piece: Episode of Merry - The Tale of One More Friend",
+			"japanese_name": "ONE PIECE エピソードオブメリー 〜もうひとりの仲間の物語〜"
+		},
+		{
+			"id": 3430,
+			"name": "ONE PIECE: Episode of Nami - Koukaishi no Namida to Nakama no Kizuna",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2024-04-20T05:00:19Z",
+			"creator_id": 37,
+			"anilist_id": 15323,
+			"japanese_name": "ONE PIECE エピソードオブナミ 〜航海士の涙と仲間の絆〜"
+		},
+		{
+			"id": 3431,
+			"name": "ONE PIECE: Episode of Sabo - 3-Kyoudai no Kizuna Kiseki no Saikai to Uketsugareru Ishi",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2024-04-20T05:01:00Z",
+			"creator_id": 37,
+			"anilist_id": 21230,
+			"english_name": "One Piece - Episode of Sabo: Bond of Three Brothers - A Miraculous Reunion and an Inherited Will",
+			"japanese_name": "ONE PIECE エピソードオブサボ ~3兄弟の絆 奇跡の再会と受け継がれる意志~"
+		},
+		{
+			"id": 6371,
+			"name": "Dragon Ball: Majinjou no Nemuri Hime",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2024-09-26T21:50:28Z",
+			"creator_id": 37,
+			"anilist_id": 891,
+			"english_name": "Dragon Ball: Sleeping Princess in Devil's Castle",
+			"japanese_name": "ドラゴンボール 魔神城のねむり姫"
+		},
+		{
+			"id": 11474,
+			"name": "Meitantei Conan Episode \"ONE\" Chiisakunatta Meitantei",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-01-21T20:45:21Z",
+			"creator_id": 15,
+			"anilist_id": 98604,
+			"english_name": "Case Closed: Episode One - The Great Detective Turned Small",
+			"japanese_name": "名探偵コナン エピソード\"ONE\" 小さくなった名探偵"
+		}
+	],
+	"https://jimaku.cc/api/entries/search?anime=true&query=Dandadan%202nd%20Season": [
+		{
+			"id": 9816,
+			"name": "Dandadan 2nd Season",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-08-09T01:32:00Z",
+			"creator_id": 24,
+			"anilist_id": 185660,
+			"english_name": "DAN DA DAN Season 2",
+			"japanese_name": "ダンダダン 第2期"
+		},
+		{
+			"id": 9914,
+			"name": "Tensei Shitara Dai Nana Ouji Dattanode, Kimamani Majutsu wo Kiwamemasu 2nd Season",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-01-29T22:40:49Z",
+			"creator_id": 1211,
+			"anilist_id": 178090,
+			"english_name": "I Was Reincarnated as the 7th Prince so I Can Take My Time Perfecting My Magical Ability Season 2",
+			"japanese_name": "転生したら第七王子だったので、気ままに魔術を極めます 第2期"
+		}
+	],
+	"https://jimaku.cc/api/entries/search?anime=true&query=Re%3AZERO%20-Starting%20Life%20in%20Another%20World-%20Season%203": [
+		{
+			"id": 7615,
+			"name": "Re:Zero kara Hajimeru Isekai Seikatsu 3rd Season",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-06-02T23:50:52Z",
+			"creator_id": 15,
+			"anilist_id": 163134,
+			"notes": "No. overall: 51-66\r\n\r\nNo. in season: 1-16",
+			"english_name": "Re:ZERO -Starting Life in Another World- Season 3",
+			"japanese_name": "Re:ゼロから始める異世界生活 3rd season"
+		}
+	],
+	"https://jimaku.cc/api/entries/search?anime=true&query=Ore%20dake%20Level%20Up%20na%20Ken%20Season%202%3A%20Arise%20from%20the%20Shadow": [],
+	"https://jimaku.cc/api/entries/search?anime=true&query=Ore%20dake%20Level%20Up%20na%20Ken%20%3A%20Arise%20from%20the%20Shadow": [
+		{
+			"id": 8455,
+			"name": "Ore dake Level Up na Ken: Season 2 - Arise from the Shadow",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2025-02-25T23:11:11Z",
+			"creator_id": 15,
+			"anilist_id": 176496,
+			"notes": "No. overall: 13-25\r\n\r\nNo. in season: 1-13",
+			"english_name": "Solo Leveling Season 2 -Arise from the Shadow-",
+			"japanese_name": "俺だけレベルアップな件 Season 2 -Arise from the Shadow-"
+		}
+	],
+	"https://jimaku.cc/api/entries/search?anime=true&query=Spy%20x%20Family%20Part%202": [],
+	"https://jimaku.cc/api/entries/search?anime=true&query=Bocchi%20the%20Rock!": [
+		{
+			"id": 1648,
+			"name": "Bocchi the Rock!",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-10-19T21:32:33Z",
+			"anilist_id": 130003,
+			"english_name": "BOCCHI THE ROCK!",
+			"japanese_name": "ぼっち・ざ・ろっく！"
+		},
+		{
+			"id": 8612,
+			"name": "Bocchi the Rock! Re:",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2025-04-26T02:43:53Z",
+			"creator_id": 39,
+			"anilist_id": 165253,
+			"english_name": "BOCCHI THE ROCK! Recap Part 1",
+			"japanese_name": "ぼっち・ざ・ろっく！Re:"
+		},
+		{
+			"id": 8613,
+			"name": "Bocchi the Rock! Re:Re:",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2025-04-26T02:43:59Z",
+			"creator_id": 39,
+			"anilist_id": 171099,
+			"english_name": "BOCCHI THE ROCK! Recap Part 2",
+			"japanese_name": "ぼっち・ざ・ろっく！ Re:Re: "
+		}
+	],
+	"https://jimaku.cc/api/entries/search?anime=true&query=sousou%20no%20frieren": [
+		{
+			"id": 729,
+			"name": "Sousou no Frieren",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-02-14T00:37:40Z",
+			"anilist_id": 154587,
+			"english_name": "Frieren: Beyond Journey’s End",
+			"japanese_name": "葬送のフリーレン"
+		},
+		{
+			"id": 11446,
+			"name": "Sousou no Frieren 2nd Season",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-06-24T12:51:13Z",
+			"creator_id": 434,
+			"anilist_id": 182255,
+			"english_name": "Frieren: Beyond Journey’s End Season 2",
+			"japanese_name": "葬送のフリーレン 第2期"
+		}
+	],
+	"https://jimaku.cc/api/entries/search?anime=true&query=Kimetsu%20no%20Yaiba%3A%20Hashira%20Geiko-hen": [
+		{
+			"id": 4038,
+			"name": "Kimetsu no Yaiba: Hashira Geiko-hen",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2025-07-24T01:44:53Z",
+			"creator_id": 24,
+			"anilist_id": 166240,
+			"english_name": "Demon Slayer: Kimetsu no Yaiba Hashira Training Arc",
+			"japanese_name": "鬼滅の刃 柱稽古編"
+		}
+	],
+	"https://jimaku.cc/api/entries/search?anime=true&query=Dr.%20Stone%3A%20Science%20Future": [
+		{
+			"id": 8473,
+			"name": "Dr. STONE: SCIENCE FUTURE",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-06-14T16:44:09Z",
+			"creator_id": 15,
+			"anilist_id": 172019,
+			"notes": "No. overall: 58-69\r\n\r\nNo. in season: 1-12",
+			"english_name": "Dr. STONE SCIENCE FUTURE",
+			"japanese_name": "Dr.STONE SCIENCE FUTURE"
+		},
+		{
+			"id": 11779,
+			"name": "Dr. STONE: SCIENCE FUTURE Part 3",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-07-03T02:44:26Z",
+			"creator_id": 15,
+			"anilist_id": 199221,
+			"notes": "No. overall: 82-94\r\n\r\nNo. in season: 25-37",
+			"english_name": "Dr. STONE SCIENCE FUTURE Cour 3",
+			"japanese_name": "Dr.STONE SCIENCE FUTURE 3クール"
+		}
+	],
+	"https://jimaku.cc/api/entries/search?anime=true&query=Mob%20Psycho%20100%20III": [
+		{
+			"id": 307,
+			"name": "Mob Psycho 100 III",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2025-03-18T04:10:18Z",
+			"anilist_id": 140439,
+			"english_name": "Mob Psycho 100 III",
+			"japanese_name": "モブサイコ100 Ⅲ"
+		},
+		{
+			"id": 4036,
+			"name": "Mob Psycho 100: Daiikkai Rei toka Soudansho Ian Ryokou - Kokoro Mitasu Iyashi no Tabi",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2024-11-25T19:53:32Z",
+			"creator_id": 15,
+			"anilist_id": 109819,
+			"english_name": "Mob Psycho 100 II: The First Spirits and Such Company Trip ~A Journey that Mends the Heart and Heals the Soul~",
+			"japanese_name": "モブサイコ100 第一回霊とか相談所慰安旅行~ココロ満たす癒やしの旅~"
+		},
+		{
+			"id": 7303,
+			"name": "Mob Psycho 100 REIGEN: Shirarezaru Kiseki Reinouryokusha",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2024-11-25T19:52:45Z",
+			"creator_id": 175,
+			"anilist_id": 100353,
+			"english_name": "Mob Psycho 100 REIGEN The Miraculous Unknown Psychic",
+			"japanese_name": "モブサイコ100 REIGEN ～知られざる奇跡の霊能力者～"
+		}
+	],
+	"https://jimaku.cc/api/entries/search?anime=true&query=86%20EIGHTY-SIX": [
+		{
+			"id": 940,
+			"name": "86: Eighty Six",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2024-06-02T23:44:52Z",
+			"anilist_id": 116589,
+			"english_name": "86 EIGHTY-SIX",
+			"japanese_name": "86－エイティシックス－"
+		},
+		{
+			"id": 3996,
+			"name": "86: Eighty Six Part 2",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2024-05-02T04:58:21Z",
+			"creator_id": 15,
+			"anilist_id": 131586,
+			"english_name": "86 EIGHTY-SIX Part 2",
+			"japanese_name": "86－エイティシックス－ 第2クール"
+		}
+	],
+	"https://jimaku.cc/api/entries/search?anime=true&query=Kaiju%20No.%208%20Season%202": [
+		{
+			"id": 9876,
+			"name": "Kaijuu 8-gou 2nd Season",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2025-10-03T23:45:03Z",
+			"creator_id": 15,
+			"anilist_id": 178754,
+			"notes": "No. overall: 13-23\r\n\r\nNo. in season: 1-11\r\n\r\nNetflix files originally numbered E14-24",
+			"english_name": "Kaiju No. 8 Season 2",
+			"japanese_name": "怪獣８号 第２期"
+		}
+	],
+	"https://jimaku.cc/api/entries/search?anime=true&query=%E6%8E%A8%E3%81%97%E3%81%AE%E5%AD%90%203rd%20Season": [],
+	"https://jimaku.cc/api/entries/search?anime=true&query=%E6%8E%A8%E3%81%97%E3%81%AE%E5%AD%90": [
+		{
+			"id": 715,
+			"name": "[Oshi no Ko]",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2025-07-26T08:02:48Z",
+			"anilist_id": 150672,
+			"english_name": "Oshi No Ko",
+			"japanese_name": "【推しの子】"
+		},
+		{
+			"id": 5935,
+			"name": "[Oshi no Ko] 2nd Season",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2025-04-08T01:32:03Z",
+			"creator_id": 24,
+			"anilist_id": 166531,
+			"english_name": "Oshi no Ko Season 2",
+			"japanese_name": "【推しの子】第2期"
+		},
+		{
+			"id": 11429,
+			"name": "[Oshi no Ko] 3rd Season",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-06-24T14:26:07Z",
+			"creator_id": 1211,
+			"anilist_id": 182587,
+			"english_name": "【OSHI NO KO】Season 3",
+			"japanese_name": "【推しの子】第3期"
+		}
+	],
+	"https://jimaku.cc/api/entries/search?anime=true&query=Attack%20on%20Titan": [
+		{
+			"id": 1435,
+			"name": "Shingeki no Kyojin",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-01-08T23:29:04Z",
+			"anilist_id": 16498,
+			"notes": "No. overall: 1-25",
+			"english_name": "Attack on Titan",
+			"japanese_name": "進撃の巨人"
+		},
+		{
+			"id": 3458,
+			"name": "Shingeki no Kyojin 2",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-01-08T23:32:26Z",
+			"creator_id": 37,
+			"anilist_id": 20958,
+			"notes": "No. overall: 26-37",
+			"english_name": "Attack on Titan Season 2",
+			"japanese_name": "進撃の巨人２"
+		},
+		{
+			"id": 3456,
+			"name": "Shingeki no Kyojin 3",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-01-08T23:33:38Z",
+			"creator_id": 37,
+			"anilist_id": 99147,
+			"notes": "No. overall: 38-49",
+			"english_name": "Attack on Titan Season 3",
+			"japanese_name": "進撃の巨人３"
+		},
+		{
+			"id": 3457,
+			"name": "Shingeki no Kyojin 3 Part 2",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-01-08T23:37:30Z",
+			"creator_id": 37,
+			"anilist_id": 104578,
+			"notes": "No. overall: 50-59\r\n\r\nNo. in season: 13-22",
+			"english_name": "Attack on Titan Season 3 Part 2",
+			"japanese_name": "進撃の巨人３ Part.2"
+		},
+		{
+			"id": 3462,
+			"name": "Shingeki no Kyojin Kouhen: Jiyuu no Tsubasa",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2026-01-08T23:54:41Z",
+			"creator_id": 37,
+			"anilist_id": 20692,
+			"english_name": "Attack on Titan Part II: Wings of Freedom",
+			"japanese_name": "劇場版「進撃の巨人」後編～自由の翼～"
+		},
+		{
+			"id": 11263,
+			"name": "Shingeki no Kyojin Movie: Kanketsu-hen - The Last Attack",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2026-04-10T04:41:46Z",
+			"creator_id": 1,
+			"notes": "Compilation movie that isn't on AniList. [More Information on MAL](https://myanimelist.net/anime/59571/Shingeki_no_Kyojin_Movie__Kanketsu-hen_-_The_Last_Attack)",
+			"english_name": "Attack on Titan the Movie: The Last Attack",
+			"japanese_name": "劇場版 進撃の巨人 完結編 THE LAST ATTACK"
+		},
+		{
+			"id": 1597,
+			"name": "Shingeki no Kyojin OVA",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-02-27T12:37:55Z",
+			"anilist_id": 18397,
+			"english_name": "Attack on Titan OVA",
+			"japanese_name": "進撃の巨人 OVA"
+		},
+		{
+			"id": 3461,
+			"name": "Shingeki no Kyojin Zenpen: Guren no Yumiya",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2026-01-08T23:55:19Z",
+			"creator_id": 37,
+			"anilist_id": 20691,
+			"english_name": "Attack on Titan Part I: Crimson Bow and Arrow",
+			"japanese_name": "劇場版「進撃の巨人」前編～紅蓮の弓矢～"
+		},
+		{
+			"id": 3465,
+			"name": "Shingeki no Kyojin: Chimi Kyara Gekijou - Tondeke! Kunren Heidan",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-01-09T00:15:13Z",
+			"creator_id": 37,
+			"anilist_id": 19391,
+			"english_name": "Attack on Titan Picture Drama",
+			"japanese_name": "「進撃の巨人」ちみキャラ劇場\"とんでけ! 訓練兵団\""
+		},
+		{
+			"id": 3459,
+			"name": "Shingeki no Kyojin: The Final Season",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-01-08T23:40:50Z",
+			"creator_id": 37,
+			"anilist_id": 110277,
+			"notes": "No. overall: 60-75\r\n\r\nNo. in season: 1-16",
+			"english_name": "Attack on Titan Final Season",
+			"japanese_name": "進撃の巨人 The Final Season"
+		},
+		{
+			"id": 3464,
+			"name": "Shingeki no Kyojin: The Final Season - Kanketsu-hen Kouhen",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-01-08T23:48:27Z",
+			"creator_id": 37,
+			"anilist_id": 162314,
+			"notes": "Special version: SP-2\r\n\r\nEpisode version:\r\n- No. overall: 91-94\r\n- No. in season: 32-35\r\n",
+			"english_name": "Attack on Titan Final Season THE FINAL CHAPTERS Special 2",
+			"japanese_name": "進撃の巨人 The Final Season完結編 後編"
+		},
+		{
+			"id": 3463,
+			"name": "Shingeki no Kyojin: The Final Season - Kanketsu-hen Zenpen",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-01-08T23:45:15Z",
+			"creator_id": 37,
+			"anilist_id": 146984,
+			"notes": "Special version: SP-1\r\n\r\nEpisode version:\r\n- No. overall: 88-90\r\n- No. in season: 29-31",
+			"english_name": "Attack on Titan Final Season THE FINAL CHAPTERS Special 1",
+			"japanese_name": "進撃の巨人 The Final Season完結編 前編"
+		},
+		{
+			"id": 3460,
+			"name": "Shingeki no Kyojin: The Final Season Part 2",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-01-08T23:41:26Z",
+			"creator_id": 37,
+			"anilist_id": 131681,
+			"notes": "No. overall: 76-87\r\n\r\nNo. in season: 17-28",
+			"english_name": "Attack on Titan Final Season Part 2",
+			"japanese_name": "進撃の巨人 The Final Season Part 2"
+		},
+		{
+			"id": 1470,
+			"name": "Shingeki! Kyojin Chuugakkou",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2017-08-18T00:51:28Z",
+			"anilist_id": 21281,
+			"english_name": "Attack on Titan: Junior High",
+			"japanese_name": "進撃！巨人中学校"
+		},
+		{
+			"id": 3467,
+			"name": "Shingeki no Kyojin Gaiden: Kuinaki Sentaku",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2024-04-20T08:22:32Z",
+			"creator_id": 37,
+			"anilist_id": 20811,
+			"english_name": "Attack on Titan: No Regrets",
+			"japanese_name": "進撃の巨人 外伝 悔いなき選択"
+		}
+	],
+	"https://jimaku.cc/api/entries/search?anime=true&query=Frieren%20Beyond%20Journeys%20End": [
+		{
+			"id": 729,
+			"name": "Sousou no Frieren",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-02-14T00:37:40Z",
+			"anilist_id": 154587,
+			"english_name": "Frieren: Beyond Journey’s End",
+			"japanese_name": "葬送のフリーレン"
+		},
+		{
+			"id": 11446,
+			"name": "Sousou no Frieren 2nd Season",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-06-24T12:51:13Z",
+			"creator_id": 434,
+			"anilist_id": 182255,
+			"english_name": "Frieren: Beyond Journey’s End Season 2",
+			"japanese_name": "葬送のフリーレン 第2期"
+		}
+	],
+	"https://jimaku.cc/api/entries/search?anime=true&query=Ore%20dake%20Level%20Up%20na%20Ken%20Season%202%20Arise%20from%20the%20Shadow": [
+		{
+			"id": 8455,
+			"name": "Ore dake Level Up na Ken: Season 2 - Arise from the Shadow",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2025-02-25T23:11:11Z",
+			"creator_id": 15,
+			"anilist_id": 176496,
+			"notes": "No. overall: 13-25\r\n\r\nNo. in season: 1-13",
+			"english_name": "Solo Leveling Season 2 -Arise from the Shadow-",
+			"japanese_name": "俺だけレベルアップな件 Season 2 -Arise from the Shadow-"
+		}
+	],
+	"https://jimaku.cc/api/entries/search?anime=true&query=Spy%20x%20Family": [
+		{
+			"id": 1251,
+			"name": "SPY×FAMILY",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-02-06T06:26:18Z",
+			"anilist_id": 140960,
+			"notes": "No. overall: 1-12",
+			"english_name": "SPY x FAMILY",
+			"japanese_name": "SPY×FAMILY"
+		},
+		{
+			"id": 6522,
+			"name": "SPY×FAMILY CODE: White",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2026-02-06T06:32:46Z",
+			"creator_id": 205,
+			"anilist_id": 158928,
+			"english_name": "SPY x FAMILY CODE: White",
+			"japanese_name": "SPY×FAMILY CODE: White"
+		},
+		{
+			"id": 282,
+			"name": "SPY×FAMILY Part 2",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-07-06T00:36:54Z",
+			"anilist_id": 142838,
+			"notes": "No. overall: 13-25",
+			"english_name": "SPY x FAMILY Cour 2",
+			"japanese_name": "SPY×FAMILY 第2クール"
+		},
+		{
+			"id": 800,
+			"name": "SPY×FAMILY Season 2",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-02-06T06:28:25Z",
+			"anilist_id": 158927,
+			"notes": "No. overall: 26-37\r\n\r\nNo. in season: 1-12",
+			"english_name": "SPY x FAMILY Season 2",
+			"japanese_name": "SPY×FAMILY Season 2"
+		},
+		{
+			"id": 10512,
+			"name": "SPY×FAMILY Season 3",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-01-29T22:32:21Z",
+			"creator_id": 24,
+			"anilist_id": 177937,
+			"notes": "No. overall: 38-50\r\n\r\nNo. in season: 1-13",
+			"english_name": "SPY x FAMILY Season 3",
+			"japanese_name": "SPY×FAMILY Season 3"
+		}
+	]
+}
