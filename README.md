@@ -18,32 +18,23 @@ Japanese subtitles with furigana on top of anime streaming sites, next to the si
 
 ## Install
 
-You need a free Jimaku API key. Sign in at [jimaku.cc](https://jimaku.cc), open **Account** and create one.
+### On an Android tablet or phone
 
-### On an Android tablet or phone (Firefox)
-
-**If someone sent you a setup link:**
-
-1. Open the link in **Firefox**.
-2. Tap **Add AniSub to Firefox**.
+1. Install **Firefox** from the Play Store and open it.
+2. In Firefox, open [AniSub on addons.mozilla.org](https://addons.mozilla.org/firefox/addon/anisub/).
 3. Tap **Add to Firefox**, then **Add**.
-4. Go back to the setup page with the back button.
-5. Tap **Finish setup**. The page says **All set**.
+4. Open **⋮ → Add-ons → Add-ons manager → AniSub → Settings**.
+5. Enter your Jimaku API key and tap **Save key**. If you don't have one, register at [jimaku.cc](https://jimaku.cc), open **Account** and create one.
 
-**If you're setting it up for someone (or for yourself):**
+Firefox keeps AniSub up to date.
 
-1. Open the [setup page](https://kraxen72.github.io/anisub/).
-2. Paste your Jimaku key into the box.
-3. Tap **Copy link** or **Share…** and send the link to the tablet, in a message or email.
-4. On the tablet, follow the steps above.
-
-AniSub updates itself through Firefox.
+**Tip:** to skip typing the key on the tablet, paste it on the [setup page](https://kraxen72.github.io/anisub/) on another device and send yourself the link it makes. Opening that link on the tablet walks through steps 2–5 and saves the key with one tap.
 
 ### On a computer
 
 | Browser | How |
 | --- | --- |
-| Firefox | Add [AniSub from addons.mozilla.org](https://addons.mozilla.org/firefox/addon/anisub/), then open the setup link, or type the key in **Add-ons → AniSub → Settings**. |
+| Firefox | Add [AniSub from addons.mozilla.org](https://addons.mozilla.org/firefox/addon/anisub/), then enter your Jimaku API key in **Add-ons → AniSub → Settings**. |
 | Brave, Chrome, Edge | Download `anisub-…-chromium.zip` from the [latest release](https://github.com/KraXen72/anisub/releases/latest) and unzip it. Open `brave://extensions` (or `chrome://extensions`), switch on **Developer mode**, click **Load unpacked** and pick the folder. Set the key in the extension's **Details → Extension options**. New versions are installed the same way. |
 | Any browser with Violentmonkey | Open [anisub.user.js](https://github.com/KraXen72/anisub/releases/latest/download/anisub.user.js) and click **Install**. Violentmonkey keeps it up to date. Set the key from Violentmonkey's menu: **AniSub: set Jimaku API key**. |
 
