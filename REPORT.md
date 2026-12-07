@@ -21,16 +21,19 @@ Approach A (asbplayer) was not benchmarked. Loading a Jimaku file by hand throug
 
 ## Sites
 
-Tested on a Galaxy A55 phone (Firefox Nightly 164, 411 × 891 CSS px) with the extension. The userscript was also tested on reanime. Two series were tested on reanime and uniquestream and one on anipm; the spec's three series per site were not covered. "Fullscreen" means the player's own fullscreen button, then turning the phone to landscape.
+Tested on a Galaxy A55 phone (Firefox Nightly 164, 411 × 891 CSS px) with the extension. The userscript was also tested on reanime. Three series were tested on anipm, two on reanime, uniquestream and mkissa. "Fullscreen" means the player's own fullscreen button, then turning the phone to landscape.
 
 | Site | Player | Detected | Taps | Inline / fullscreen / rotated | English | Auto-sync |
 | --- | --- | --- | --- | --- | --- | --- |
 | reanime.cz | ArtPlayer in a cross-origin iframe; English drawn by libass on a canvas | HOTEL INHUMANS Season 2, ep 1, 2 and 3 (ep 3 reached through the site's own episode link) | 0 / 0 | y / y / y | hidden from the canvas, shown in AniSub's block | −0.06 s (ep 1), +9.89 s (ep 2) |
 | anipm.pk | the site's own player (settlar) in a cross-origin iframe; English as text tracks | Jujutsu Kaisen 2nd Season, ep 1 | 0 | y / y / y | in AniSub's block | +0.17 s |
+| anipm.pk | (as above) | Kusuriya no Hitorigoto 3rd Season, ep 1 | 0 | y / y / y | – | +0.11 s |
+| anipm.pk | (as above) | JUJUTSU KAISEN, ep 1 | 0 | y / y / y | in AniSub's block | +0.20 s |
 | anime.uniquestream.net | Shaka player in the page | HOTEL INHUMANS Season 2, ep 10 | 0 | y / y / y | in AniSub's block | +9.89 s |
 | reanime.cz | (as above) | So What's Wrong with Getting Reborn as a Goblin?, ep 2 | 0 | y / y / y | in AniSub's block | +1.21 s |
 | anime.uniquestream.net | (as above) | the same Goblin series, ep 10 | – | – | – | – (Jimaku has only eps 1–9; AniSub says "No Japanese subs for ep 10 on Jimaku") |
 | mkissa.to | Vime player in a cross-origin iframe (filelotion, the default source) | Mezametara Saikyou Soubi to Uchuusen-mochi…, ep 1 and ep 2 (through the site's Ep. 2 button) | 0 / 0 | y / y / y | burned into the picture; AniSub's block sits above it | none (no English text to compare); the screenshot at 03:28 shows matching lines |
+| mkissa.to | (as above) | Heroman, ep 2 | 0 | – | burned in | none; the lines are out of step (see notes) |
 
 Notes:
 - With the player's controls showing, the subtitle block moves up just enough to clear them (89 px in landscape fullscreen), and moves back when they hide. AniSub reserves 20 % of the video's height for controls, or more when it finds the player's visible control bar reaching higher: mkissa's player stacks its buttons above the seek bar on a phone in portrait.
@@ -40,6 +43,8 @@ Notes:
 - The first furigana takes about 20 s per site: the 17 MB dictionary is downloaded once, then kept in that site's storage. The Japanese line shows straight away and the readings follow.
 - On desktop Brave, the same three sites loaded the right entry with no taps (`pnpm test:live`).
 - mkissa.to shows Cloudflare's "verify you are human" check before the site. On the phone it was passed by hand, then the episode page worked normally. Automated desktop browsers get the same check, so `pnpm test:live` doesn't cover mkissa.
+- Heroman on mkissa first showed "No Japanese subs". Jimaku's episode filter misses its files, whose names carry the air date (`Heroman_-_02_[04-08_18-00-00]`), and AniSub read that date as episodes 4–8. Both are fixed: AniSub ignores dates in file names and, when the filter finds nothing usable, matches the episode in the entry's full file list. Episode 1 has no file on Jimaku.
+- Heroman's only Japanese files are TV broadcast recordings. At 06:50 the Japanese line didn't match the burned-in English, so these need **Sync to a spoken line**, and possibly again after each ad break.
 - Without English text (mkissa's burned-in English), auto-sync has nothing to compare and leaves the timing as it is; **Sync to a spoken line** still works.
 
 ## What is custom and what is reused
