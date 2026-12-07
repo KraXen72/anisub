@@ -40,6 +40,7 @@ export class Controller {
 	private settings: Settings;
 	private readonly hider: SiteSubtitleHider;
 	private offsetMs = 0;
+	private lastEnglishKey = '';
 	private status: Status = 'loading';
 	private message = '';
 	private needsKey = false;
@@ -283,9 +284,17 @@ export class Controller {
 		const showEnglish = this.settings.english && this.englishCues.length > 0;
 		const english = showEnglish ? activeCueIndices(this.englishCues, videoTime) : [];
 
+		const englishKey = english.join(',');
+		if (english.length > 0 && englishKey !== this.lastEnglishKey) {
+			// give the player a moment to draw its own copy of the line, then hide it
+			const text = this.englishCues[english[0]].text;
+			setTimeout(() => this.hider.hideElementsShowing(text), 300);
+		}
+		this.lastEnglishKey = englishKey;
+
 		if (force) this.overlay.invalidate();
 		this.overlay.showLines(
-			`${active.join(',')}|${english.join(',')}`,
+			`${active.join(',')}|${englishKey}`,
 			active.map((index) => this.segments[index]),
 			english.map((index) => this.englishCues[index].text),
 		);

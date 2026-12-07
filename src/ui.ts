@@ -41,7 +41,7 @@ const CSS = `
 * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans JP", sans-serif; }
 .layer { position: absolute; inset: 0; pointer-events: none; }
 .button {
-	pointer-events: auto; position: absolute; top: 10px; right: 10px; width: 48px; height: 48px;
+	pointer-events: auto; position: absolute; top: 10px; left: 10px; width: 48px; height: 48px;
 	border-radius: 50%; border: 2px solid rgba(255,255,255,0.85); background: rgba(16,16,16,0.72); color: #fff;
 	font: 700 24px/44px "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif; text-align: center;
 	cursor: pointer; padding: 0; transition: opacity 0.25s; -webkit-tap-highlight-color: transparent;

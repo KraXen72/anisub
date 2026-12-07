@@ -88,9 +88,50 @@ export class SiteSubtitleHider {
 	private readonly video: HTMLVideoElement;
 	private hiddenCanvases: HTMLCanvasElement[] = [];
 	private active = false;
+	private readonly learnedStyle = document.createElement('style');
+	private readonly learnedSelectors = new Set<string>();
+	private searchesLeft = 12;
 
 	constructor(video: HTMLVideoElement) {
 		this.video = video;
+	}
+
+	/**
+	 * Players with their own caption markup (custom classes AniSub doesn't know) are found by looking for an
+	 * element that shows exactly the English line AniSub is showing; its class is then hidden for good.
+	 * Runs for the first few lines only, so a page without such markup isn't searched forever.
+	 */
+	hideElementsShowing(text: string) {
+		if (!this.active || this.searchesLeft <= 0) return;
+		this.searchesLeft--;
+
+		const wanted = compact(text);
+		if (wanted.length < 4) return;
+		const walker = document.createTreeWalker(document.body ?? document.documentElement, NodeFilter.SHOW_TEXT);
+		for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+			const start = compact(node.textContent ?? '').slice(0, 12);
+			const parent = node.parentElement;
+			if (!start || !parent || !wanted.startsWith(start) || parent.closest('.anisub-root')) continue;
+
+			// the outermost element that holds just this line is the caption box
+			let box: HTMLElement = parent;
+			while (box.parentElement && compact(box.parentElement.textContent ?? '') === wanted) box = box.parentElement;
+			if (compact(box.textContent ?? '') !== wanted) continue;
+			this.learn(box);
+			return;
+		}
+	}
+
+	private learn(box: HTMLElement) {
+		const className = [...box.classList].find((name) => !name.startsWith('anisub'));
+		const selector = className ? `.${CSS.escape(className)}` : undefined;
+		if (!selector) {
+			box.style.setProperty('visibility', 'hidden', 'important');
+			return;
+		}
+		this.learnedSelectors.add(selector);
+		this.learnedStyle.textContent = `.${HIDE_CLASS} :is(${[...this.learnedSelectors].join(', ')}) { visibility: hidden !important; }`;
+		if (!this.learnedStyle.isConnected) (document.head ?? document.documentElement).append(this.learnedStyle);
 	}
 
 	hide() {
@@ -130,3 +171,6 @@ export class SiteSubtitleHider {
 		}
 	}
 }
+
+/** Text without any whitespace, so line breaks rendered as <br> or spaces compare equal. */
+const compact = (text: string) => text.replace(/\s+/g, '');

@@ -109,6 +109,8 @@ export function stripMarkup(text: string): string {
 		.replace(/<[^>]+>/g, '')
 		.replace(/\\[Nn]/g, '\n')
 		.replace(/\\h/g, ' ')
+		// TV closed captions mark a sentence that continues in the next cue with an arrow
+		.replace(/[➨➡→]\s*$/gm, '')
 		.replace(/&amp;/g, '&')
 		.replace(/&lt;/g, '<')
 		.replace(/&gt;/g, '>')
