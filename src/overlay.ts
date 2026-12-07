@@ -193,7 +193,7 @@ export class Overlay {
 		if (!this.video.paused) this.layout();
 	};
 
-	/** Put the overlay over the video's box, inside the fullscreen element when there is one. */
+	/** Put the overlay over the video picture, inside the fullscreen element when there is one. */
 	layout() {
 		const container = this.container();
 		if (!container) {
@@ -202,11 +202,12 @@ export class Overlay {
 		}
 		if (this.root.parentNode !== container) container.append(this.root);
 
-		const rect = this.video.getBoundingClientRect();
-		const key = `${rect.left},${rect.top},${rect.width},${rect.height}`;
+		const box = this.video.getBoundingClientRect();
+		const key = `${box.left},${box.top},${box.width},${box.height},${this.video.videoWidth}`;
 		if (key === this.lastRect) return;
 		this.lastRect = key;
 
+		const rect = pictureRect(this.video, box);
 		const style = this.root.style;
 		style.setProperty('left', `${rect.left}px`, 'important');
 		style.setProperty('top', `${rect.top}px`, 'important');
@@ -228,4 +229,18 @@ export class Overlay {
 		if (fullscreen.contains(this.video)) return fullscreen;
 		return document.body ?? document.documentElement;
 	}
+}
+
+/**
+ * The part of the video element the picture fills. In fullscreen on a screen with a different shape the picture
+ * is letterboxed; subtitles belong on the picture, not in the black bars.
+ */
+function pictureRect(video: HTMLVideoElement, box: DOMRect): DOMRect {
+	const { videoWidth, videoHeight } = video;
+	if (!videoWidth || !videoHeight || getComputedStyle(video).objectFit !== 'contain') return box;
+
+	const scale = Math.min(box.width / videoWidth, box.height / videoHeight);
+	const width = videoWidth * scale;
+	const height = videoHeight * scale;
+	return new DOMRect(box.left + (box.width - width) / 2, box.top + (box.height - height) / 2, width, height);
 }

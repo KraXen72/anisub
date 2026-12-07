@@ -123,16 +123,26 @@ for (const player of ['videojs', 'plyr', 'artplayer', 'hls'] as const) {
 	});
 }
 
+/** The overlay covers the visible picture (the video box minus letterbox bars) and the line is inside it. */
 async function expectOverlayOverVideo(frame: Frame) {
 	await expect
 		.poll(() =>
 			frame.evaluate(() => {
-				const video = document.querySelector('video')!.getBoundingClientRect();
+				const element = document.querySelector('video')!;
+				const box = element.getBoundingClientRect();
+				const scale = Math.min(box.width / element.videoWidth, box.height / element.videoHeight);
+				const picture = {
+					left: box.left + (box.width - element.videoWidth * scale) / 2,
+					top: box.top + (box.height - element.videoHeight * scale) / 2,
+					width: element.videoWidth * scale,
+					height: element.videoHeight * scale,
+				};
 				const overlay = document.querySelector('.anisub-root')!.getBoundingClientRect();
 				const line = document.querySelector('.anisub-line')?.getBoundingClientRect();
 				const near = (a: number, b: number) => Math.abs(a - b) < 2;
-				const aligned = near(video.left, overlay.left) && near(video.top, overlay.top) && near(video.width, overlay.width) && near(video.height, overlay.height);
-				const lineInside = Boolean(line) && line!.top >= video.top && line!.bottom <= video.bottom;
+				const aligned =
+					near(picture.left, overlay.left) && near(picture.top, overlay.top) && near(picture.width, overlay.width) && near(picture.height, overlay.height);
+				const lineInside = Boolean(line) && line!.top >= picture.top && line!.bottom <= picture.top + picture.height;
 				return aligned && lineInside;
 			}),
 		)
