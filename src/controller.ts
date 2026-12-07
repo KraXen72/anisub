@@ -15,6 +15,7 @@ import { parseSubtitle, type Cue } from './subtitles/parse.ts';
 import { activeCueIndices, estimateOffset, lastStartedIndex, offsetFromTap, subtitleTime } from './timing.ts';
 import { loadSiteSubtitles, SiteSubtitleHider } from './site-subtitles.ts';
 import { Ui, type Status, type UiActions, type UiState } from './ui.ts';
+import { alignToJapanese } from './align.ts';
 
 // Share of the site's lines that must have a Japanese line starting within 400 ms after shifting.
 const AUTO_SYNC_MIN_CONFIDENCE = 0.4;
@@ -41,6 +42,7 @@ export class Controller {
 	private readonly hider: SiteSubtitleHider;
 	private offsetMs = 0;
 	private lastEnglishKey = '';
+	private alignedEnglish: { english: Cue[]; japanese: Cue[]; offsetMs: number; cues: Cue[] } | undefined;
 	private status: Status = 'loading';
 	private message = '';
 	private needsKey = false;
@@ -282,22 +284,39 @@ export class Controller {
 		const videoTime = this.video.currentTime * 1000;
 		const active = activeCueIndices(this.cues, subtitleTime(this.video.currentTime, this.offsetMs));
 		const showEnglish = this.settings.english && this.englishCues.length > 0;
-		const english = showEnglish ? activeCueIndices(this.englishCues, videoTime) : [];
+		const siteLines = showEnglish ? activeCueIndices(this.englishCues, videoTime) : [];
 
-		const englishKey = english.join(',');
-		if (english.length > 0 && englishKey !== this.lastEnglishKey) {
+		const siteKey = siteLines.join(',');
+		if (siteLines.length > 0 && siteKey !== this.lastEnglishKey) {
 			// give the player a moment to draw its own copy of the line, then hide it
-			const text = this.englishCues[english[0]].text;
+			const text = this.englishCues[siteLines[0]].text;
 			setTimeout(() => this.hider.hideElementsShowing(text), 300);
 		}
-		this.lastEnglishKey = englishKey;
+		this.lastEnglishKey = siteKey;
 
+		const englishCues = showEnglish ? this.englishForDisplay() : [];
+		const english = activeCueIndices(englishCues, videoTime);
 		if (force) this.overlay.invalidate();
 		this.overlay.showLines(
-			`${active.join(',')}|${englishKey}`,
+			`${active.join(',')}|${english.join(',')}`,
 			active.map((index) => this.segments[index]),
-			english.map((index) => this.englishCues[index].text),
+			english.map((index) => englishCues[index].text),
 		);
+	}
+
+	/** The site's English lines, re-split to change together with the Japanese ones when that option is on. */
+	private englishForDisplay(): Cue[] {
+		if (!this.settings.alignEnglish) return this.englishCues;
+		const cached = this.alignedEnglish;
+		if (cached && cached.english === this.englishCues && cached.japanese === this.cues && cached.offsetMs === this.offsetMs) {
+			return cached.cues;
+		}
+
+		// the Japanese cues are in subtitle time; the English ones in video time
+		const japaneseInVideoTime = this.cues.map((cue) => ({ ...cue, start: cue.start - this.offsetMs, end: cue.end - this.offsetMs }));
+		const cues = alignToJapanese(this.englishCues, japaneseInVideoTime);
+		this.alignedEnglish = { english: this.englishCues, japanese: this.cues, offsetMs: this.offsetMs, cues };
+		return cues;
 	}
 
 	private setStatus(status: Status, message: string) {

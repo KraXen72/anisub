@@ -14,6 +14,7 @@ installFullscreenPatch();
 if (window.top === window) {
 	servePageInfo();
 	registerMenu();
+	saveKeyFromSetupLink();
 }
 
 let controller: Controller | undefined;
@@ -75,4 +76,25 @@ function registerMenu() {
 		if (!window.confirm('Forget all saved series choices, file choices and timing adjustments?')) return;
 		store.forgetSeriesData();
 	});
+}
+
+/**
+ * Typing a 60-character key on a tablet is error-prone, so the key can also be set by opening
+ * `https://jimaku.cc/#anisub-key=<key>` once (e.g. from a message). Only jimaku.cc pages are trusted with this.
+ */
+function saveKeyFromSetupLink() {
+	const match = /^#anisub-key=([\w-]{20,})$/.exec(location.hash);
+	if (location.hostname !== 'jimaku.cc' || !match) return;
+
+	store.setApiKey(match[1]);
+	history.replaceState(null, '', location.pathname + location.search);
+	const show = () => {
+		const banner = document.createElement('div');
+		banner.textContent = 'AniSub: Jimaku API key saved ✓ You can close this tab.';
+		banner.style.cssText =
+			'position:fixed;top:0;left:0;right:0;z-index:2147483647;padding:16px;background:#24837b;color:#fff;font:600 18px/1.4 system-ui,sans-serif;text-align:center';
+		document.body.append(banner);
+	};
+	if (document.body) show();
+	else document.addEventListener('DOMContentLoaded', show, { once: true });
 }

@@ -9,22 +9,24 @@ const CSS = `
 	margin: 0 !important; padding: 0 !important; border: 0 !important; box-sizing: border-box !important;
 	display: block !important; overflow: visible !important; contain: layout;
 }
+/* centred by auto margins: with left: 50% the block could only use half the width before wrapping */
 .anisub-lines {
-	position: absolute; left: 50%; transform: translateX(-50%); width: max-content; max-width: 92%;
-	display: flex; flex-direction: column; align-items: center; gap: 0.1em;
-	padding: 0.15em 0.5em; border-radius: 0.3em; box-sizing: border-box;
+	position: absolute; left: 0; right: 0; margin: 0 auto; width: fit-content; max-width: 94%;
+	display: flex; flex-direction: column; align-items: center; gap: 0.05em;
+	padding: 0.1em 0.5em; border-radius: 0.3em; box-sizing: border-box;
 	font-family: "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic UI", Meiryo, sans-serif;
-	font-weight: 600; line-height: 1.25; letter-spacing: 0.02em; text-align: center; color: #fff;
+	font-weight: 600; line-height: 1.2; letter-spacing: 0.02em; text-align: center; color: #fff;
 }
 .anisub-lines:empty, .anisub-lines[hidden] { display: none !important; }
 .anisub-lines.anisub-background { background: rgba(0, 0, 0, 0.62); }
-.anisub-lines.anisub-top { top: 4%; }
-/* high enough to stay clear of the player's control bar, where the site's own subtitles usually sit */
-.anisub-lines.anisub-bottom { bottom: 12%; }
+.anisub-lines.anisub-top { top: 3%; }
+/* low, but above the player's control bar on small inline players */
+.anisub-lines.anisub-bottom { bottom: max(5%, 44px); }
 /* without the site's English lines in the block, sit above where burned-in subtitles usually are */
-.anisub-lines.anisub-bottom.anisub-above-hardsubs { bottom: 22%; }
+.anisub-lines.anisub-bottom.anisub-above-hardsubs { bottom: max(18%, 80px); }
+/* lines flow as one paragraph and wrap only at the block's width, keeping the block wide and short */
 .anisub-line, .anisub-english {
-	pointer-events: auto; user-select: text; -webkit-user-select: text; cursor: text; white-space: pre-wrap;
+	pointer-events: auto; user-select: text; -webkit-user-select: text; cursor: text; white-space: normal;
 	text-shadow: 0 0 0.12em #000, 0 0 0.12em #000, 0.04em 0.04em 0.1em #000;
 }
 .anisub-line { -webkit-text-stroke: 0.025em rgba(0, 0, 0, 0.7); }

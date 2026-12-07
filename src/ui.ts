@@ -300,6 +300,7 @@ export class Ui {
 				action('Romaji', () => this.actions.updateSettings({ romaji: !settings.romaji, furigana: true }), settings.romaji),
 				action('Background', () => this.actions.updateSettings({ background: !settings.background }), settings.background),
 				action('English', () => this.actions.updateSettings({ english: !settings.english }), settings.english),
+				action('EN follows JP', () => this.actions.updateSettings({ alignEnglish: !settings.alignEnglish }), settings.alignEnglish),
 				action('Subs on', () => this.actions.updateSettings({ enabled: !settings.enabled }), settings.enabled),
 			),
 		]; // fmt: skip

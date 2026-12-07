@@ -110,7 +110,7 @@ export class JimakuClient {
 		const headers: Record<string, string> = { 'X-Client-Id': CLIENT_ID };
 		if (authorized) {
 			const key = this.apiKey().trim();
-			if (!key) throw new JimakuError('no-key', 'Jimaku API key missing: set it in the Violentmonkey menu (AniSub settings)');
+			if (!key) throw new JimakuError('no-key', 'Jimaku API key missing: tap 字 to enter it');
 			headers.Authorization = key;
 		}
 
@@ -127,7 +127,7 @@ export class JimakuClient {
 			return this.send(url, responseType, authorized, true);
 		}
 		if (response.status === 401 || response.status === 403) {
-			throw new JimakuError('bad-key', 'Jimaku API key rejected: check it in the Violentmonkey menu (AniSub settings)');
+			throw new JimakuError('bad-key', 'Jimaku API key rejected: tap 字 to enter it again');
 		}
 		if (response.status === 429) throw new JimakuError('rate-limited', 'Jimaku is rate-limiting requests: try again in a minute');
 		if (response.status === 0) throw new JimakuError('offline', 'Can’t reach jimaku.cc: check the internet connection');

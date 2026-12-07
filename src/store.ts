@@ -24,6 +24,8 @@ export type Settings = {
 	autoSync: boolean;
 	/** Show the site's English line inside AniSub's block, above the Japanese, instead of the site's own rendering. */
 	english: boolean;
+	/** Re-split the English lines so they change together with the Japanese ones. */
+	alignEnglish: boolean;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -36,6 +38,7 @@ export const DEFAULT_SETTINGS: Settings = {
 	dropSigns: true,
 	autoSync: true,
 	english: true,
+	alignEnglish: true,
 };
 
 /** Which Jimaku entry a series uses; shared across sites. */
