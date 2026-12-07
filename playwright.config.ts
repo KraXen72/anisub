@@ -9,7 +9,12 @@ const browser = {
 	headless: !process.env.HEADED,
 	launchOptions: {
 		executablePath,
-		args: ['--mute-audio', '--autoplay-policy=no-user-gesture-required'],
+		args: [
+			'--mute-audio',
+			'--autoplay-policy=no-user-gesture-required',
+			// WINDOW_POSITION=x,y opens headed windows there, e.g. on a second monitor
+			...(process.env.WINDOW_POSITION ? [`--window-position=${process.env.WINDOW_POSITION}`] : []),
+		],
 	},
 };
 

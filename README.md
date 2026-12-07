@@ -19,11 +19,12 @@ Once a series is set up, later episodes load with no taps, also on other sites. 
 | `pnpm build:extension` | Type-check and write the Firefox extension: `dist/extension/` and `dist/anisub-<version>.xpi` |
 | `pnpm test` | Run the unit tests |
 | `pnpm e2e` | Build both variants, then run the browser tests against the local fixture sites (`HEADED=1` to watch) |
+| `pnpm test:live` | Build, then run AniSub on the real streaming sites with the real Jimaku API, in a visible browser (needs `JIMAKU_API_KEY`) |
 | `pnpm serve` | Start the fixture sites alone: <http://127.0.0.1:8701/site/iframe?player=native&ep=3> |
 | `pnpm release` | Bump the version, test, build both variants, edit the notes, tag, and publish a GitHub release (`--help` for flags) |
 | `node test/device/firefox-android.mjs <command>` | Drive Firefox for Android on a USB-connected phone (see below) |
 
-The browser tests use Brave if it is installed, otherwise set `BROWSER_PATH` to any Chromium. They need `ffmpeg` once, to create the test clips: `node scripts/make-test-media.mjs`.
+The browser tests use Brave if it is installed, otherwise set `BROWSER_PATH` to any Chromium. `WINDOW_POSITION=x,y` opens their visible windows at that screen position, for example on a second monitor. They need `ffmpeg` once, to create the test clips: `node scripts/make-test-media.mjs`.
 
 `scripts/record-jimaku.ts` re-records the Jimaku search responses used by the matching tests; it needs `JIMAKU_API_KEY` in the environment (keep it in the gitignored `.env`).
 

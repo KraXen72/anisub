@@ -141,8 +141,10 @@ for (const site of SITES) {
 		expect(line, 'a Japanese line appears somewhere in the episode').toMatch(/[\u3040-\u30ff\u4e00-\u9fff]/);
 		if (site.english) {
 			// dialogue, not a sign such as "(16)" from a signs-only file
-			const english = await frame.evaluate(() => document.querySelector('.anisub-english')?.textContent ?? '');
-			expect(english.split(/\s+/).length, `site English next to the Japanese line: "${english}"`).toBeGreaterThanOrEqual(3);
+			// play() stays pending while the video buffers, so don't wait for it
+			await frame.evaluate(() => void [...document.querySelectorAll('video')].find((video) => video.duration > 60)!.play().catch(() => {}));
+			const english = () => frame.evaluate(() => document.querySelector('.anisub-english')?.textContent ?? '');
+			await expect.poll(english, { message: 'site English lines of at least three words', timeout: 40_000 }).toMatch(/\S+\s+\S+\s+\S+/);
 		}
 
 		// the overlay sits over the video

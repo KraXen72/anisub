@@ -41,7 +41,8 @@ Notes:
 - Tapping a subtitle word during playback (mkissa) kept the video playing, and the player didn't react to the tap.
 - Turning **Subs** off (reanime) removed AniSub's lines and showed the site's own English canvas again; turning it on hid the canvas again.
 - The first furigana takes about 20 s per site: the 17 MB dictionary is downloaded once, then kept in that site's storage. The Japanese line shows straight away and the readings follow.
-- On desktop Brave, the same three sites loaded the right entry with no taps (`pnpm test:live`).
+- On desktop Brave, reanime (two series), anipm and uniquestream loaded the right entry with no taps, and the English next to the Japanese was dialogue (`pnpm test:live`).
+- reanime's player loads a signs-only English file first and the full one when playback starts. AniSub keeps reading for about 40 s and switches to the file with the most dialogue. On the phone, that site's renderer took over a minute on Oshi no Ko's heavily typeset English (11,000 lines) and the video stalled; in desktop Brave it played normally.
 - mkissa.to shows Cloudflare's "verify you are human" check before the site. On the phone it was passed by hand, then the episode page worked normally. Automated desktop browsers get the same check, so `pnpm test:live` doesn't cover mkissa.
 - Heroman on mkissa first showed "No Japanese subs". Jimaku's episode filter misses its files, whose names carry the air date (`Heroman_-_02_[04-08_18-00-00]`), and AniSub read that date as episodes 4–8. Both are fixed: AniSub ignores dates in file names and, when the filter finds nothing usable, matches the episode in the entry's full file list. Episode 1 has no file on Jimaku.
 - Heroman's only Japanese files are TV broadcast recordings. At 06:50 the Japanese line didn't match the burned-in English and the site shows no English text for auto-sync, so these need **Sync to a spoken line**.
