@@ -8,6 +8,8 @@
  *   node test/device/firefox-android.mjs open <url>              open a URL in Firefox
  *   node test/device/firefox-android.mjs eval "<js>" [frame]     run JS (may use await) in the selected tab,
  *                                                                or in its frame whose URL contains [frame]
+ *   node test/device/firefox-android.mjs eval-file <file.js> [frame]  the same, with the script read from a file
+ *                                                                (no shell quoting to get wrong)
  *   node test/device/firefox-android.mjs frames                  list the selected tab's frames
  *   node test/device/firefox-android.mjs tap-element "<css>" [frame]  tap an element with a real touch
  *   node test/device/firefox-android.mjs tap-text "<regex>"      tap native UI text (Firefox menus, dialogs)
@@ -247,20 +249,57 @@ export async function listTabs() {
 
 // pages this harness opened, so it can retire their tabs later without touching the phone owner's own tabs
 const OPENED_FILE = join(tmpdir(), 'anisub-device-opened-pages.json');
+// a retired harness tab shows this page, so it can be told apart from the owner's blank tabs
+const RETIRED_URL = 'about:blank#anisub-harness';
 const pageOf = (url) => URL.canParse(url) ? new URL(url).origin + new URL(url).pathname : url;
 const openedPages = () => (existsSync(OPENED_FILE) ? JSON.parse(readFileSync(OPENED_FILE, 'utf8')) : []);
+const isHarnessTab = (tab, pages = openedPages()) => tab.url === RETIRED_URL || pages.includes(pageOf(tab.url));
 
-/** Open a URL in Firefox, in a new tab, after retiring the tabs the harness opened before. */
+/**
+ * Open a URL in Firefox. When a tab the harness opened is the one on screen, the URL loads there; otherwise
+ * Firefox opens a new tab. Neither the debugger nor a page can close a tab, so reusing one keeps tabs from piling up.
+ */
 export async function openUrl(url) {
+	const reused = await navigateVisibleHarnessTab(url);
 	await retireOpenedTabs();
-	adb('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', url, PACKAGE);
+	if (!reused) adb('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', url, PACKAGE);
 	writeFileSync(OPENED_FILE, JSON.stringify([...new Set([...openedPages(), pageOf(url)])]));
 }
 
+/** Load `url` in the harness tab that is on screen, if there is one; returns whether it did. */
+async function navigateVisibleHarnessTab(url) {
+	if (!isFirefoxInFront()) return false;
+	const pages = openedPages();
+	const connection = await Connection.open();
+	try {
+		const { tabs } = await connection.request({ to: 'root', type: 'listTabs' });
+		for (const tab of tabs.filter((candidate) => isHarnessTab(candidate, pages))) {
+			const session = await attachTab(connection, tab);
+			const top = session.frames[0];
+			const visible = await Promise.race([top?.evaluate(`return document.visibilityState === 'visible'`).catch(() => false), sleep(5000)]);
+			if (!visible) continue;
+			await pauseFrames(session);
+			await top.evaluate(`setTimeout(() => location.assign(${JSON.stringify(url)}), 0);`);
+			return true;
+		}
+		return false;
+	} finally {
+		connection.close();
+	}
+}
+
+/** Pause every video in the tab's web frames and leave fullscreen, waiting at most 10 s. */
+async function pauseFrames(session) {
+	const webFrames = session.frames.filter((frame) => /^https?:/.test(frame.url));
+	const pauseAll = Promise.all(webFrames.map((frame) => frame.evaluate(PAUSE).catch(() => {})));
+	await Promise.race([pauseAll, sleep(10_000)]);
+}
+
 /**
- * Pause the videos in tabs this harness opened, leave fullscreen, and blank those tabs. A video still
- * playing fullscreen when Firefox leaves its tab turns into picture-in-picture, and an old tab of the same
- * page would otherwise be found by attach() instead of the new one.
+ * Pause the videos in background tabs this harness opened, leave fullscreen, and blank those tabs. A video
+ * still playing fullscreen when Firefox leaves its tab turns into picture-in-picture, and an old tab of the
+ * same page would otherwise be found by attach() instead of the new one. The tab on screen is left alone:
+ * openUrl() may have just loaded the next page in it.
  */
 export async function retireOpenedTabs() {
 	const pages = openedPages();
@@ -280,10 +319,11 @@ export async function retireOpenedTabs() {
 		}
 		const session = await attachTab(connection, current[index]);
 		try {
-			const webFrames = session.frames.filter((frame) => /^https?:/.test(frame.url));
-			const pauseAll = Promise.all(webFrames.map((frame) => frame.evaluate(PAUSE).catch(() => {})));
-			await Promise.race([pauseAll, sleep(10_000)]);
-			const blank = session.frames[0]?.evaluate(`setTimeout(() => location.replace('about:blank'), 0);`).catch(() => {});
+			const top = session.frames[0];
+			const visible = await Promise.race([top?.evaluate(`return document.visibilityState === 'visible'`).catch(() => false), sleep(5000)]);
+			if (visible) continue;
+			await pauseFrames(session);
+			const blank = top?.evaluate(`setTimeout(() => location.replace(${JSON.stringify(RETIRED_URL)}), 0);`).catch(() => {});
 			await Promise.race([blank, sleep(5000)]);
 			// Firefox may hand the next URL to a tab that already shows it: let the blanking finish first
 			await sleep(1500);
@@ -353,6 +393,8 @@ export function tapText(pattern) {
 	adb('shell', 'uiautomator', 'dump', '/sdcard/anisub-ui.xml');
 	const xml = adb('shell', 'cat', '/sdcard/anisub-ui.xml');
 	const regex = new RegExp(pattern, 'i');
+	// a pattern that matches empty text would tap the first unlabeled element, often the whole window
+	if (regex.test('')) throw new Error(`${pattern} matches empty text; give a pattern for a visible label`);
 	for (const [node] of xml.matchAll(/<node [^>]*>/g)) {
 		const text = (/ text="([^"]*)"/.exec(node) ?? [])[1] ?? '';
 		const description = (/content-desc="([^"]*)"/.exec(node) ?? [])[1] ?? '';
@@ -415,8 +457,9 @@ async function main([command, ...args]) {
 	try {
 		if (command === 'frames') console.log(session.frames.map((target) => target.url));
 		else if (command === 'eval') console.log(JSON.stringify(await session.frame(args[1]).evaluate(args[0]), null, 2));
+		else if (command === 'eval-file') console.log(JSON.stringify(await session.frame(args[1]).evaluate(readFileSync(args[0], 'utf8')), null, 2));
 		else if (command === 'tap-element') console.log(await tapElement(session.frame(args[1]), args[0]));
-		else console.log('commands: tabs, open, eval, frames, tap-element, tap-text, shot');
+		else console.log('commands: tabs, open, eval, eval-file, frames, tap-element, tap-text, shot, install, addon');
 	} finally {
 		session.close();
 	}

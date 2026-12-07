@@ -32,7 +32,7 @@ Set `ANISUB_UPDATE_URL` when building to the URL the script will be published at
 
 ### Testing on a phone
 
-`test/device/firefox-android.mjs` runs JavaScript in any frame of a Firefox tab over Firefox's remote debugging protocol, and taps, installs and takes screenshots through adb. Switch on **Remote debugging via USB** in Firefox's settings first. It only touches the screen while Firefox is in front, and only retires (pauses and blanks) tabs it opened itself.
+`test/device/firefox-android.mjs` runs JavaScript in any frame of a Firefox tab over Firefox's remote debugging protocol, and taps, installs and takes screenshots through adb. Switch on **Remote debugging via USB** in Firefox's settings first. It only touches the screen while Firefox is in front, and only retires (pauses and blanks) tabs it opened itself. Neither the debugger nor a page can close a tab, so when one of its own tabs is on screen, `open` loads the next URL in that tab.
 
 | Command | What it does |
 | --- | --- |
@@ -40,7 +40,11 @@ Set `ANISUB_UPDATE_URL` when building to the URL the script will be published at
 | `… install <url>` | Install or update the userscript in Violentmonkey, e.g. `http://localhost:8800/anisub.user.js?v=2` (change `v` for each new build) |
 | `… addon dist/anisub-<version>.xpi` | Load the extension until Firefox restarts |
 | `… eval "<js>" [frame]` | Run JavaScript in a tab (`FIREFOX_TAB=<url part>`) or one of its frames |
+| `… eval-file <file.js> [frame]` | The same with the script in a file, which avoids shell quoting |
 | `node test/device/check-player.mjs <url> <frame> <seconds>` | Play an episode, go fullscreen in landscape, measure the subtitle block and the 字 sheet, save screenshots |
+| `node test/device/check-yomitan.mjs <url> <frame> <seconds>` | Tap a kanji word in AniSub's line, inline and in fullscreen, and save screenshots of Yomitan's popup |
+
+`test/device/player.mjs` holds the steps these checks share: open an episode, play from a time, enter fullscreen, pause on a kanji word and tap its first character.
 
 ### Code layout
 

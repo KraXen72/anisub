@@ -49,7 +49,7 @@ The key can also be typed in later: in the 字 sheet, or in Violentmonkey's menu
 
 ### 4. Word look-up (optional)
 
-**Yomitan** shows a word's meaning when she taps it. Add it from the Add-ons manager like the others. Then open Yomitan's settings and install a Japanese–English dictionary (JMdict) from its **Dictionaries** section. AniSub's subtitles are ordinary text, so Yomitan can read them, and it looks up the word, not the furigana over it.
+**Yomitan** shows a word's meaning when she taps it. Add it from the Add-ons manager like the others. Yomitan then opens its welcome page: tap **Get recommended dictionaries…** and **Download** next to **Jitendex**, a Japanese–English dictionary. The import takes about a minute. AniSub's subtitles are ordinary text, so Yomitan can read them, and it looks up the word, not the furigana over it.
 
 ### 5. Try it
 
@@ -71,6 +71,8 @@ Open any episode on her usual site and start playing. The first time, the furiga
 - **Subtitles come too early or too late:** tap **Sync to a spoken line**, then tap the line the moment you hear it. Or use **−1s / +1s**. The next episodes keep this timing.
 - **Wrong anime or wrong episode:** tap **Series** to search for the right one, or **−** / **+** next to Episode.
 - **Subtitles cover something:** use **˄ / ˅** to move them, **Top / Bottom** to move them to the other end, **A− / A+** for size.
+
+**To look up a word** (with Yomitan), tap its first character. Yomitan reads from the tapped character on, so tapping 元 in 地元 looks up only 元.
 
 ## Part 3: check on the real tablet (about 5 minutes)
 

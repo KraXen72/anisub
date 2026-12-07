@@ -15,7 +15,7 @@ How B compares with the success criteria in the spec (§1):
 | Sync ≤ 300 ms after one adjustment | Auto-sync lines the Japanese file up with the site's English lines. At every time sampled, the Japanese and English lines on screen said the same thing; the error in milliseconds was not measured. Manual steps are ¼ s, and the offset is remembered per series and site |
 | Nothing paid, no accounts | Only the Jimaku API key |
 | Furigana | On by default, over kanji only; can switch to romaji or off |
-| Yomitan | Works on the subtitle text in desktop Brave and looks up the word, not its reading; not yet tried on Android |
+| Yomitan | Works on the subtitle text in desktop Brave and in Firefox for Android, inline and in fullscreen; looks up the word, not its reading |
 
 Approach A (asbplayer) was not benchmarked. Loading a Jimaku file by hand through asbplayer takes several taps and a file picker every episode, and B already reached 0 taps.
 
@@ -83,6 +83,7 @@ AniSub's own code is the glue:
   - The rate limit is 25 requests per window.
 - **Add-ons on Android:** Violentmonkey, uBlock Origin, asbplayer (Android) and Yomitan are all on addons.mozilla.org for Android. Auto Jimaku Subs is desktop only.
 - **Yomitan** scans `<ruby>` text and looks up the base word: 魔法使い, 旅, 続ける (`scripts/check-yomitan.ts`, desktop).
+- **Yomitan on the phone** (Yomitan 26.11.25.0 with Jitendex, anipm, Jujutsu Kaisen 2nd Season ep 1): a tap on a word in AniSub's line opened the popup inline in portrait (地元, 歌姫) and in fullscreen landscape (親族). Yomitan looks up the text from the tapped character on, so a tap on 元 in 地元 looks up 元 alone (`test/device/check-yomitan.mjs`).
 
 ## Known limits
 
@@ -95,8 +96,8 @@ AniSub's own code is the glue:
 
 | Level | What |
 | --- | --- |
-| Unit tests (`pnpm test`, 119) | Parsing, title cleaning and matching against recorded Jimaku responses, timing, the extension's storage layer |
-| Browser tests (`pnpm e2e`, 37) | Fixture sites with native, ArtPlayer and other players in cross-origin iframes, against a Jimaku mock; both builds; phone and tablet screen sizes for the 字 sheet |
+| Unit tests (`pnpm test`) | Parsing, title cleaning and matching against recorded Jimaku responses, timing, the extension's storage layer |
+| Browser tests (`pnpm e2e`) | Fixture sites with native, ArtPlayer and other players in cross-origin iframes, against a Jimaku mock; both builds; phone and tablet screen sizes for the 字 sheet |
 | Live sites (`pnpm test:live`) | The real sites in desktop Brave |
 | Phone (`test/device/`) | Firefox for Android driven over adb and Firefox's remote debugging protocol: real touches for fullscreen and the 字 button, measurements of the subtitle block and screenshots |
 
