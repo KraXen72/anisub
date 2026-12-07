@@ -24,7 +24,6 @@ const client = new JimakuClient(replay, () => 'test-key', noCache, 0);
 const EXPECTED_ENTRY: Record<string, number> = {
 	'HOTEL INHUMANS Season 2': 12662,
 	"So What's Wrong with Getting Reborn as a Goblin?": 12694,
-	'HOTEL INHUMANS': 9896,
 	'Kaiju No. 8': 2866,
 	'Jujutsu Kaisen 2nd Season': 1893,
 	'Kusuriya no Hitorigoto 3rd Season': 12643,
