@@ -42,6 +42,14 @@ export const DEFAULT_SETTINGS: Settings = {
 	alignEnglish: true,
 };
 
+/** On/off settings for whoever sets AniSub up: in the Violentmonkey menu, or the extension's options page. */
+export const SETUP_TOGGLES: { key: keyof Settings; label: string }[] = [
+	{ key: 'dropSigns', label: 'hide signs and songs in .ass files' },
+	{ key: 'autoSync', label: 'auto-sync from the site’s English subs' },
+];
+
+export const FORGET_QUESTION = 'Forget all saved series choices, file choices and timing adjustments?';
+
 /** Which Jimaku entry a series uses; shared across sites. */
 export type SeriesChoice = { entryId: number; entryName: string };
 

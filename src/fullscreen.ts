@@ -1,9 +1,11 @@
 import { unsafeWindow } from '$';
+import { withRootElement } from './root-element.ts';
 
 /** Set on <html> while AniSub shows subtitles in this frame; the fullscreen patch only acts then. */
 export const ACTIVE_ATTRIBUTE = 'data-anisub-active';
 const PARENT_CLASS = 'anisub-fullscreen-parent';
-const PATCHED_ATTRIBUTE = 'data-anisub-fullscreen-patched';
+// set on the page's HTMLVideoElement.prototype, so a second copy of AniSub (userscript and extension) doesn't patch again
+const PATCHED_MARKER = '__anisubFullscreenPatched';
 
 /**
  * When a player fullscreens the <video> element itself, nothing can be drawn on top of it.
@@ -40,12 +42,12 @@ const FULLSCREEN_CSS = `
  * running directly in the page, Firefox's exportFunction from a content script, or an inline <script> tag.
  */
 export function installFullscreenPatch() {
-	const root = document.documentElement;
-	if (root.hasAttribute(PATCHED_ATTRIBUTE)) return;
-	root.setAttribute(PATCHED_ATTRIBUTE, '');
-
 	try {
 		const pageWindow = unsafeWindow as Window & typeof globalThis;
+		const pagePrototype = pageWindow.HTMLVideoElement.prototype as unknown as Record<string, unknown>;
+		if (pagePrototype[PATCHED_MARKER]) return;
+		pagePrototype[PATCHED_MARKER] = true;
+
 		if (pageWindow === window) {
 			patchVideoFullscreen(pageWindow, ACTIVE_ATTRIBUTE, PARENT_CLASS);
 		} else if (typeof exportFunction === 'function') {
@@ -53,8 +55,10 @@ export function installFullscreenPatch() {
 		} else {
 			const script = document.createElement('script');
 			script.textContent = `(${patchVideoFullscreen.toString()})(window, ${JSON.stringify(ACTIVE_ATTRIBUTE)}, ${JSON.stringify(PARENT_CLASS)});`;
-			root.append(script);
-			script.remove();
+			withRootElement((root) => {
+				root.append(script);
+				script.remove();
+			});
 		}
 	} catch (error) {
 		console.warn('[AniSub] fullscreen patch failed', error);
@@ -99,5 +103,5 @@ function patchFromFirefoxContentScript(pageWindow: Window & typeof globalThis) {
 export function addStyle(css: string) {
 	const style = document.createElement('style');
 	style.textContent = css;
-	(document.head ?? document.documentElement).append(style);
+	withRootElement((root) => (document.head ?? root).append(style));
 }
