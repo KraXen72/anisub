@@ -1,11 +1,13 @@
-import type { GetRequest, GetResponse } from './messages.ts';
+import { extension } from './api.ts';
+import { encodeBinary, type GetRequest, type GetResponse } from './messages.ts';
 
 // Makes AniSub's downloads (Jimaku, the furigana dictionary, the site's own subtitle files) for the content scripts.
 
-browser.runtime.onMessage.addListener((message) => {
+extension.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 	const request = message as GetRequest;
 	if (request?.type !== 'anisub-get') return undefined;
-	return get(request);
+	get(request).then(sendResponse);
+	return true;
 });
 
 async function get({ url, headers, responseType }: GetRequest): Promise<GetResponse> {
@@ -19,7 +21,7 @@ async function get({ url, headers, responseType }: GetRequest): Promise<GetRespo
 }
 
 async function readBody(response: Response, responseType: GetRequest['responseType']): Promise<unknown> {
-	if (responseType === 'arraybuffer') return response.arrayBuffer();
+	if (responseType === 'arraybuffer') return encodeBinary(await response.arrayBuffer());
 	try {
 		return await response.json();
 	} catch {

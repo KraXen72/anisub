@@ -1,4 +1,5 @@
-import type { GetRequest, GetResponse } from './messages.ts';
+import { extension } from './api.ts';
+import { decodeBinary, type GetRequest, type GetResponse } from './messages.ts';
 
 /*
  * The userscript-manager functions AniSub uses, built on WebExtension APIs. The extension build resolves
@@ -17,8 +18,8 @@ const listeners = new Map<string, ChangeListener[]>();
 const pendingWrites = new Map<string, number>();
 
 export async function loadValues() {
-	Object.assign(values, await browser.storage.local.get(null));
-	browser.storage.onChanged.addListener(onStorageChanged);
+	Object.assign(values, await extension.storage.local.get(null));
+	extension.storage.onChanged.addListener(onStorageChanged);
 }
 
 function onStorageChanged(changes: Record<string, StorageChange>, area: string) {
@@ -38,7 +39,7 @@ function onStorageChanged(changes: Record<string, StorageChange>, area: string) 
 
 function write(key: string, value: unknown) {
 	pendingWrites.set(key, (pendingWrites.get(key) ?? 0) + 1);
-	const done = value === undefined ? browser.storage.local.remove(key) : browser.storage.local.set({ [key]: value });
+	const done = value === undefined ? extension.storage.local.remove(key) : extension.storage.local.set({ [key]: value });
 	done.catch((error) => {
 		pendingWrites.set(key, (pendingWrites.get(key) ?? 1) - 1);
 		console.error('[AniSub] could not save', key, error);
@@ -97,10 +98,10 @@ export function GM_xmlhttpRequest(details: XhrDetails) {
 		headers: details.headers ?? {},
 		responseType: details.responseType ?? 'json',
 	};
-	(browser.runtime.sendMessage(request) as Promise<GetResponse>).then(
+	(extension.runtime.sendMessage(request) as Promise<GetResponse>).then(
 		(result) => {
 			if ('error' in result) details.onerror?.(result.error);
-			else details.onload?.({ status: result.status, response: result.body, responseHeaders: result.headers });
+			else details.onload?.({ status: result.status, response: decodeBinary(result.body), responseHeaders: result.headers });
 		},
 		(error) => details.onerror?.(error),
 	);

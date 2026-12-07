@@ -7,8 +7,9 @@ import { loadValues } from './gm.ts';
 
 // browser-extension entry point; the userscript starts from src/main.ts
 
-// must run before the player's scripts grab a reference to requestFullscreen, so before waiting for storage
-installFullscreenPatch();
+// must run before the player's scripts grab a reference to requestFullscreen, so before waiting for storage;
+// the Chromium build patches from fullscreen-page.ts instead
+if (__ANISUB_BROWSER__ === 'firefox') installFullscreenPatch();
 // tell a userscript copy of AniSub, if also installed, to leave this page alone
 withRootElement((root) => root.setAttribute(EXTENSION_ATTRIBUTE, ''));
 

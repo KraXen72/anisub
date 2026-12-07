@@ -27,6 +27,7 @@
 		"@types/node": "26.6.11",
 		"typescript": "7.0.2",
 		"vite": "8.4.1",
-		"vite-plugin-monkey": "8.1.1"
+		"vite-plugin-monkey": "8.1.1",
+		"web-ext": "^10.9.0"
 	}
 }
