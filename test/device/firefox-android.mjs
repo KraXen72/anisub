@@ -40,7 +40,7 @@ function forwardDebuggerSocket() {
  * A minimal client for Firefox's remote debugging protocol: packets are `<length>:<json>`, each request is
  * answered by the actor it was sent to, in order; packets with a known event `type` are events instead.
  */
-class Connection {
+export class Connection {
 	#socket;
 	#buffer = Buffer.alloc(0);
 	#pending = new Map();
@@ -420,7 +420,7 @@ async function main([command, ...args]) {
 	}
 }
 
-if (import.meta.url === `file://${process.argv[1].replace(/\\/g, '/').replace(/^(?=[A-Z]:)/, '/')}`) {
+if (process.argv[1] && import.meta.url === `file://${process.argv[1].replace(/\\/g, '/').replace(/^(?=[A-Z]:)/, '/')}`) {
 	main(process.argv.slice(2)).then(
 		() => process.exit(0),
 		(error) => {

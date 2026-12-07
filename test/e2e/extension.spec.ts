@@ -70,3 +70,36 @@ test('the setup link saves the key, shows one banner and removes the key from th
 	await expect(page.locator('#anisub-key-saved')).toHaveCount(1);
 	await expect.poll(() => page.url()).toBe('https://jimaku.cc/');
 });
+test('the extension options page saves the key and the setup toggles, and forgets per-series data', async ({ page }) => {
+	await page.addInitScript(() => {
+		const stored: Record<string, unknown> = { settings: { dropSigns: true, autoSync: true }, 'series:frieren': { entryId: 1 }, apiKey: 'old-key' };
+		Object.assign(window, {
+			stored,
+			browser: {
+				storage: {
+					local: {
+						get: async () => structuredClone(stored),
+						set: async (items: Record<string, unknown>) => Object.assign(stored, structuredClone(items)),
+						remove: async (key: string) => delete stored[key],
+					},
+					onChanged: { addListener: () => {} },
+				},
+			},
+		});
+	});
+	page.on('dialog', (dialog) => dialog.accept());
+	await page.goto(new URL('../../dist/extension/options.html', import.meta.url).href);
+	const stored = () => page.evaluate(() => (window as unknown as { stored: Record<string, unknown> }).stored);
+
+	await expect(page.locator('#key')).toHaveValue('old-key');
+	await page.locator('#key').fill('  new-key-1234567890  ');
+	await page.getByRole('button', { name: 'Save key' }).click();
+	await expect.poll(async () => (await stored()).apiKey).toBe('new-key-1234567890');
+
+	await page.getByLabel(/auto-sync/i).uncheck();
+	await expect.poll(async () => (await stored()).settings).toMatchObject({ autoSync: false, dropSigns: true });
+
+	await page.getByRole('button', { name: /Forget saved series/ }).click();
+	await expect.poll(async () => 'series:frieren' in (await stored())).toBe(false);
+	expect((await stored()).apiKey).toBe('new-key-1234567890');
+});
