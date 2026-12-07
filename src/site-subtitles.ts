@@ -40,17 +40,28 @@ function textTrackCues(video: HTMLVideoElement): Cue[] {
 
 /**
  * Fetch from the player's own frame first: the subtitle host already allows this origin, and it often
- * checks the Referer. Fall back to the userscript manager with the frame as Referer.
+ * checks the Origin or Referer. Fall back to the userscript manager with the frame as Referer.
  */
 async function downloadLikeThePlayer(url: string, http: HttpGet): Promise<Uint8Array | undefined> {
 	try {
-		const response = await fetch(url, { credentials: 'omit' });
+		const response = await fetchAsPage(url);
 		if (response.ok) return new Uint8Array(await response.arrayBuffer());
 	} catch {
 		// blocked by CORS or the page's CSP
 	}
 	const response = await http(url, { headers: { Referer: location.href }, responseType: 'arraybuffer' });
 	return response.status === 200 ? new Uint8Array(response.body as ArrayBuffer) : undefined;
+}
+
+/**
+ * A Firefox content script's own fetch() doesn't send the page's Origin and Referer, and hosts such as
+ * reanime's answer it with 404. `content.fetch` (Firefox content scripts, so the extension build) sends the
+ * request as the page does; elsewhere the script runs in the page and fetch() already does.
+ */
+function fetchAsPage(url: string): Promise<Response> {
+	const content = (globalThis as { content?: { fetch?: typeof fetch } }).content;
+	if (typeof content?.fetch === 'function') return content.fetch(url, { credentials: 'omit' });
+	return fetch(url, { credentials: 'omit' });
 }
 
 /** The English subtitle file this frame downloaded, judged by its URL. */
