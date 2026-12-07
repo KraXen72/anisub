@@ -6,6 +6,8 @@ import { parseSubtitle, stripMarkup, type Cue } from './subtitles/parse.ts';
 const SUBTITLE_FILE = /\.(?:vtt|srt|ass|ssa)(?:[?#]|$)/i;
 const NOT_SUBTITLES = /thumb|sprite|preview|storyboard/i;
 const ENGLISH = /(?:^|[^a-z])(?:en|eng|english)(?:[^a-z]|$)/i;
+// the most site subtitle files to download when looking for the full English one
+const MAX_SUBTITLE_FILES = 3;
 const OTHER_LANGUAGE = /(?:^|[^a-z])(?:ara|ar|spa|es|por|pt|fre|fra|fr|ger|deu|de|ita|it|rus|ru|ind|id|tha|th|vie|vi|chi|zho|zh|kor|ko|jpn|ja|tur|tr|pol|pl|may|ms)(?:[^a-z]|$)/i;
 
 /**
@@ -17,11 +19,15 @@ export async function loadSiteSubtitles(video: HTMLVideoElement, http: HttpGet):
 	const fromTracks = textTrackCues(video);
 	if (fromTracks.length > 0) return fromTracks;
 
-	const url = englishSubtitleUrl();
-	if (!url) return [];
-	const bytes = await downloadLikeThePlayer(url, http);
-	if (!bytes) return [];
-	return parseSubtitle(decodeSubtitle(bytes), { dropSigns: true, anyLanguage: true });
+	// some players load a signs-only file next to the full one; keep the file with the most dialogue
+	let best: Cue[] = [];
+	for (const url of englishSubtitleUrls().slice(0, MAX_SUBTITLE_FILES)) {
+		const bytes = await downloadLikeThePlayer(url, http);
+		if (!bytes) continue;
+		const cues = parseSubtitle(decodeSubtitle(bytes), { dropSigns: true, anyLanguage: true });
+		if (cues.length > best.length) best = cues;
+	}
+	return best;
 }
 
 function textTrackCues(video: HTMLVideoElement): Cue[] {
@@ -64,15 +70,15 @@ function fetchAsPage(url: string): Promise<Response> {
 	return fetch(url, { credentials: 'omit' });
 }
 
-/** The English subtitle file this frame downloaded, judged by its URL. */
-export function englishSubtitleUrl(urls = loadedResourceUrls()): string | undefined {
-	const candidates = urls.filter((url) => SUBTITLE_FILE.test(url) && !NOT_SUBTITLES.test(url));
+/** The English subtitle files this frame downloaded, judged by their URLs; or its one unlabelled subtitle file. */
+export function englishSubtitleUrls(urls = loadedResourceUrls()): string[] {
+	const candidates = [...new Set(urls.filter((url) => SUBTITLE_FILE.test(url) && !NOT_SUBTITLES.test(url)))];
 	const fileName = (url: string) => decodeURIComponent(url.split(/[?#]/)[0].split('/').pop() ?? '');
-	const english = candidates.find((url) => ENGLISH.test(fileName(url)));
-	if (english) return english;
+	const english = candidates.filter((url) => ENGLISH.test(fileName(url)));
+	if (english.length > 0) return english;
 
 	const unlabelled = candidates.filter((url) => !OTHER_LANGUAGE.test(fileName(url)));
-	return unlabelled.length === 1 ? unlabelled[0] : undefined;
+	return unlabelled.length === 1 ? unlabelled : [];
 }
 
 function loadedResourceUrls(): string[] {

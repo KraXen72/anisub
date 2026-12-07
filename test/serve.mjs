@@ -7,6 +7,8 @@
  *                                player: native | videojs | plyr | artplayer | hls
  *                                fs: container | video   (what the player's fullscreen button fullscreens)
  *                                track=1                 add a softsub English track (2 s earlier than the JP file)
+ *                                signs=1                 the player downloads a signs-only English file, then the full one,
+ *                                                        and draws them itself (no text track), as libass players do
  *   /site/spa?ep=3               single-page site whose "Next episode" button swaps episodes without reloading
  *   /site/preroll?ep=3           embed plays a 15 s ad before the episode
  *   /site/multi?ep=3             a muted 15 s preview video next to the main player
@@ -69,7 +71,8 @@ document.getElementById('fs')?.addEventListener('click', () => {
 		return page('Player', `<div class="player" id="player"><video id="video" muted playsinline autoplay src="/media/ad.mp4"></video></div>
 <script>const v=document.getElementById('video');v.addEventListener('ended',()=>{v.src='${source}';v.controls=true;v.play()},{once:true});</script>`);
 	}
-	if (player === 'native') return page('Player', nativeVideo + fullscreenScript);
+	const signsScript = query.get('signs') ? `<script>fetch('/media/en_signs.vtt').then(() => fetch('/media/en.vtt'));</script>` : '';
+	if (player === 'native') return page('Player', nativeVideo + fullscreenScript + signsScript);
 	if (player === 'hls') {
 		return page('Player', `<div class="player" id="player"><video id="video" controls muted playsinline>${track}</video>
 <button id="fs" style="position:absolute;right:8px;bottom:40px;z-index:5">⛶</button></div>
@@ -133,6 +136,10 @@ document.getElementById('next').onclick = () => {
 const TYPES = { '.mp4': 'video/mp4', '.m3u8': 'application/vnd.apple.mpegurl', '.ts': 'video/mp2t', '.vtt': 'text/vtt' };
 
 function serveMedia(name, request, response) {
+	if (name === 'en_signs.vtt') {
+		response.writeHead(200, { 'content-type': 'text/vtt', 'access-control-allow-origin': '*' });
+		return response.end('WEBVTT\n\n00:00:00.000 --> 00:00:20.000\nSIGN: Station\n');
+	}
 	if (name === 'en.vtt') {
 		response.writeHead(200, { 'content-type': 'text/vtt', 'access-control-allow-origin': '*' });
 		return response.end(englishVtt);

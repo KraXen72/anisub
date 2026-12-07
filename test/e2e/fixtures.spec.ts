@@ -211,6 +211,15 @@ test('ArtPlayer with its own subtitle layer: the layer is hidden while AniSub sh
 	await expect(scope.locator('.art-subtitle')).toBeHidden();
 });
 
+test('a player that loads a signs-only English file first: the full English file is used', async ({ page, context }) => {
+	await setup(context);
+	await page.goto(`${SITE}/site/iframe?player=native&signs=1&ep=3`);
+	const frame = await playerFrame(page);
+	const scope = frameLocator(page, true);
+	await seek(frame, 4);
+	await expect(scope.locator('.anisub-english')).toHaveText('English line 0', { timeout: 20_000 });
+});
+
 test('tapping the video outside the subtitle text still reaches the player', async ({ page, context }) => {
 	await setup(context);
 	await page.goto(`${SITE}/site/iframe?player=native&ep=3`);
