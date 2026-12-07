@@ -115,3 +115,5 @@ try {
 	// back to the phone's normal auto-rotate
 	adb('shell', 'settings', 'put', 'system', 'accelerometer_rotation', '1');
 }
+// open debugger sockets and timers would keep Node running
+process.exit(0);

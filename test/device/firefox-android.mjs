@@ -253,13 +253,17 @@ export async function stopPlayback() {
 	} catch {
 		return; // no selected tab to stop
 	}
-	try {
-		for (const frame of session.frames) {
-			await frame
+	const webFrames = session.frames.filter((frame) => /^https?:/.test(frame.url));
+	const pauseAll = Promise.all(
+		webFrames.map((frame) =>
+			frame
 				.evaluate(`for (const video of document.querySelectorAll('video')) video.pause();
 					if (document.fullscreenElement) await document.exitFullscreen();`)
-				.catch(() => {});
-		}
+				.catch(() => {}),
+		),
+	);
+	try {
+		await Promise.race([pauseAll, sleep(10_000)]);
 	} finally {
 		session.close();
 	}
@@ -361,8 +365,11 @@ async function main([command, ...args]) {
 }
 
 if (import.meta.url === `file://${process.argv[1].replace(/\\/g, '/').replace(/^(?=[A-Z]:)/, '/')}`) {
-	main(process.argv.slice(2)).catch((error) => {
-		console.error(error.message);
-		process.exit(1);
-	});
+	main(process.argv.slice(2)).then(
+		() => process.exit(0),
+		(error) => {
+			console.error(error.message);
+			process.exit(1);
+		},
+	);
 }
