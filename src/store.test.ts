@@ -8,6 +8,7 @@ function memory(): KeyValue {
 		get: <T>(key: string, fallback: T) => (values.has(key) ? (values.get(key) as T) : fallback),
 		set: (key, value) => values.set(key, structuredClone(value)),
 		remove: (key) => values.delete(key),
+		keys: () => [...values.keys()],
 	};
 }
 

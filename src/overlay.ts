@@ -1,0 +1,203 @@
+import type { Segment } from './furigana/align.ts';
+import { addStyle } from './fullscreen.ts';
+
+// Overlay CSS lives in the page (light DOM) so dictionary extensions like Yomitan can scan the text.
+// Class names are prefixed and every property the site might override is set explicitly.
+const CSS = `
+.anisub-root {
+	position: fixed !important; z-index: 2147483646 !important; pointer-events: none !important;
+	margin: 0 !important; padding: 0 !important; border: 0 !important; box-sizing: border-box !important;
+	display: block !important; overflow: visible !important; contain: layout;
+}
+.anisub-lines {
+	position: absolute; left: 50%; transform: translateX(-50%); width: max-content; max-width: 92%;
+	display: flex; flex-direction: column; align-items: center; gap: 0.15em;
+	font-family: "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic UI", Meiryo, sans-serif;
+	font-weight: 600; line-height: 1.25; letter-spacing: 0.02em; text-align: center; color: #fff;
+}
+.anisub-lines.anisub-top { top: 4%; }
+.anisub-lines.anisub-bottom { bottom: 14%; }
+.anisub-line {
+	pointer-events: auto; user-select: text; -webkit-user-select: text; cursor: text;
+	padding: 0.1em 0.45em; border-radius: 0.25em; white-space: pre-wrap;
+	text-shadow: 0 0 0.12em #000, 0 0 0.12em #000, 0.04em 0.04em 0.1em #000;
+	-webkit-text-stroke: 0.025em rgba(0, 0, 0, 0.7);
+}
+.anisub-lines.anisub-background .anisub-line { background: rgba(0, 0, 0, 0.55); }
+.anisub-line ruby { ruby-position: over; ruby-align: center; }
+.anisub-line rt {
+	font-size: 0.5em; font-weight: 500; line-height: 1; text-shadow: 0 0 0.15em #000, 0 0 0.15em #000;
+	user-select: none; -webkit-user-select: none; -webkit-text-stroke: 0;
+}
+.anisub-line rp { display: none; }
+.anisub-status {
+	pointer-events: auto; position: absolute; left: 50%; top: 4%; transform: translateX(-50%);
+	max-width: 92%; padding: 0.3em 0.7em; border-radius: 0.4em; background: rgba(20, 20, 20, 0.85);
+	color: #fff; font: 600 15px/1.35 system-ui, sans-serif; text-align: center;
+}
+.anisub-status:empty { display: none; }
+`;
+
+// Taps on the subtitles must not reach the player, where they would pause or toggle controls.
+const PLAYER_GESTURES = ['click', 'dblclick', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend'];
+
+let styleAdded = false;
+
+export type DisplayOptions = {
+	position: 'top' | 'bottom';
+	fontScale: number;
+	furigana: boolean;
+	background: boolean;
+	visible: boolean;
+};
+
+/**
+ * Draws Japanese lines over a video and keeps itself aligned with the video's box,
+ * including when the player goes fullscreen.
+ */
+export class Overlay {
+	readonly root = document.createElement('div');
+	private readonly lines = document.createElement('div');
+	private readonly status = document.createElement('div');
+	private readonly listeners = new AbortController();
+	private readonly resizeObserver: ResizeObserver;
+	private readonly video: HTMLVideoElement;
+	private options: DisplayOptions;
+	private shownKey = '';
+	private lastRect = '';
+	private frame = 0;
+
+	/** Called after each layout pass with the video's on-screen box. */
+	onLayout: (rect: DOMRect) => void = () => {};
+
+	constructor(video: HTMLVideoElement, options: DisplayOptions) {
+		this.video = video;
+		this.options = options;
+		if (!styleAdded) {
+			addStyle(CSS);
+			styleAdded = true;
+		}
+
+		this.root.className = 'anisub-root';
+		this.root.lang = 'ja';
+		this.lines.className = 'anisub-lines';
+		this.status.className = 'anisub-status';
+		this.root.append(this.lines, this.status);
+
+		const signal = this.listeners.signal;
+		for (const type of PLAYER_GESTURES) {
+			this.lines.addEventListener(type, (event) => event.stopPropagation(), { signal });
+			this.status.addEventListener(type, (event) => event.stopPropagation(), { signal });
+		}
+
+		this.resizeObserver = new ResizeObserver(() => this.layout());
+		this.resizeObserver.observe(video);
+		for (const type of ['scroll', 'resize', 'orientationchange', 'fullscreenchange', 'webkitfullscreenchange']) {
+			window.addEventListener(type, () => this.layout(), { signal, capture: true, passive: true });
+			document.addEventListener(type, () => this.layout(), { signal, capture: true, passive: true });
+		}
+
+		this.setOptions(options);
+		this.layout();
+		this.loop();
+	}
+
+	setOptions(options: DisplayOptions) {
+		this.options = options;
+		this.lines.classList.toggle('anisub-top', options.position === 'top');
+		this.lines.classList.toggle('anisub-bottom', options.position === 'bottom');
+		this.lines.classList.toggle('anisub-background', options.background);
+		this.lines.hidden = !options.visible;
+		this.shownKey = '';
+		this.lastRect = '';
+		this.layout();
+	}
+
+	/** Show these lines; `key` identifies the set so unchanged lines are not rebuilt (keeps text selection stable). */
+	showLines(key: string, lines: Segment[][]) {
+		if (key === this.shownKey) return;
+		this.shownKey = key;
+		this.lines.replaceChildren(...lines.map((segments) => this.renderLine(segments)));
+	}
+
+	/** Make the next showLines call rebuild the lines, e.g. after furigana or the offset changed. */
+	invalidate() {
+		this.shownKey = '\u0000';
+	}
+
+	/** One-line message such as an error; empty string hides it. */
+	setStatus(message: string) {
+		this.status.textContent = message ? `AniSub: ${message}` : '';
+	}
+
+	destroy() {
+		cancelAnimationFrame(this.frame);
+		this.resizeObserver.disconnect();
+		this.listeners.abort();
+		this.root.remove();
+	}
+
+	private renderLine(segments: Segment[]): HTMLElement {
+		const line = document.createElement('div');
+		line.className = 'anisub-line';
+		for (const segment of segments) {
+			if (!segment.reading || !this.options.furigana) {
+				line.append(segment.text);
+				continue;
+			}
+			// <rp> keeps copied text readable as 食(た)べ物 in apps that ignore ruby
+			const ruby = document.createElement('ruby');
+			const open = document.createElement('rp');
+			const reading = document.createElement('rt');
+			const close = document.createElement('rp');
+			open.textContent = '(';
+			reading.textContent = segment.reading;
+			close.textContent = ')';
+			ruby.append(segment.text, open, reading, close);
+			line.append(ruby);
+		}
+		return line;
+	}
+
+	/** Follow the video every frame while it plays; layout is cheap when nothing moved. */
+	private loop = () => {
+		this.frame = requestAnimationFrame(this.loop);
+		if (!this.video.paused) this.layout();
+	};
+
+	/** Put the overlay over the video's box, inside the fullscreen element when there is one. */
+	layout() {
+		const container = this.container();
+		if (!container) {
+			this.root.remove();
+			return;
+		}
+		if (this.root.parentNode !== container) container.append(this.root);
+
+		const rect = this.video.getBoundingClientRect();
+		const key = `${rect.left},${rect.top},${rect.width},${rect.height}`;
+		if (key === this.lastRect) return;
+		this.lastRect = key;
+
+		const style = this.root.style;
+		style.setProperty('left', `${rect.left}px`, 'important');
+		style.setProperty('top', `${rect.top}px`, 'important');
+		style.setProperty('width', `${rect.width}px`, 'important');
+		style.setProperty('height', `${rect.height}px`, 'important');
+		const fontSize = Math.max(14, rect.height * 0.05 * this.options.fontScale);
+		style.setProperty('font-size', `${fontSize}px`, 'important');
+		this.onLayout(rect);
+	}
+
+	/**
+	 * Where the overlay must live to be visible: the fullscreen element if it contains the video,
+	 * otherwise the page. When the video element itself is fullscreen, nothing can be drawn over it.
+	 */
+	private container(): Element | undefined {
+		const fullscreen = document.fullscreenElement ?? (document as Document & { webkitFullscreenElement?: Element }).webkitFullscreenElement;
+		if (!fullscreen) return document.body ?? document.documentElement;
+		if (fullscreen === this.video) return undefined;
+		if (fullscreen.contains(this.video)) return fullscreen;
+		return document.body ?? document.documentElement;
+	}
+}

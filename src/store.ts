@@ -5,6 +5,7 @@ export type KeyValue = {
 	get<T>(key: string, fallback: T): T;
 	set(key: string, value: unknown): void;
 	remove(key: string): void;
+	keys(): string[];
 };
 
 export type Settings = {
@@ -140,6 +141,12 @@ export class Store {
 				this.kv.set('cache', Object.fromEntries(newestFirst));
 			},
 		};
+	}
+
+	/** Remove every per-series choice (entries, files, offsets, aliases); settings and the API key stay. */
+	forgetSeriesData() {
+		const perSeries = /^(?:series|signature|offset|episodeShift|alias|greeted):/;
+		for (const key of this.kv.keys()) if (perSeries.test(key)) this.kv.remove(key);
 	}
 }
 
