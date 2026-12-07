@@ -26,6 +26,7 @@ function frameLocator(page: Page, embedded: boolean): FrameLocator | Page {
 	return embedded ? page.frameLocator('#embed') : page;
 }
 
+/** Jump to a time and pause there, so the expected line stays put while the test checks it. */
 async function seek(frame: Frame, seconds: number) {
 	await frame.waitForFunction(() => {
 		const video = document.querySelector('video');
@@ -33,6 +34,7 @@ async function seek(frame: Frame, seconds: number) {
 	});
 	await frame.evaluate((time) => {
 		const video = document.querySelector('video')!;
+		video.pause();
 		video.currentTime = time;
 	}, seconds);
 }
@@ -130,7 +132,7 @@ async function expectOverlayOverVideo(frame: Frame) {
 				const line = document.querySelector('.anisub-line')?.getBoundingClientRect();
 				const near = (a: number, b: number) => Math.abs(a - b) < 2;
 				const aligned = near(video.left, overlay.left) && near(video.top, overlay.top) && near(video.width, overlay.width) && near(video.height, overlay.height);
-				const lineInside = Boolean(line) && line!.top >= video.top && line!.bottom <= video.top + video.height * 0.5;
+				const lineInside = Boolean(line) && line!.top >= video.top && line!.bottom <= video.bottom;
 				return aligned && lineInside;
 			}),
 		)
@@ -166,7 +168,7 @@ test('same-origin page with the video fullscreened directly', async ({ page, con
 	await expect(page.locator('#player .anisub-line')).toHaveCount(1);
 });
 
-test('auto-sync: uses the site English track to correct the offset', async ({ page, context }) => {
+test('site English track: shown above the Japanese in one block, timing corrected, native rendering hidden', async ({ page, context }) => {
 	await setup(context);
 	await page.goto(`${SITE}/site/iframe?player=native&track=1&ep=3`);
 	const frame = await playerFrame(page);
@@ -175,8 +177,50 @@ test('auto-sync: uses the site English track to correct the offset', async ({ pa
 	// the English track runs 2 s earlier than the Japanese file, so at 4 s the first JP line is due
 	await seek(frame, 4);
 	await expect.poll(() => lineText(scope), { timeout: 20_000 }).toBe(clipCue(3, 0).text);
+	await expect(scope.locator('.anisub-english')).toHaveText('English line 0');
+	const order = await frame.evaluate(() => [...document.querySelector('.anisub-lines')!.children].map((row) => row.className));
+	expect(order).toEqual(['anisub-english', 'anisub-line']);
+	expect(await frame.evaluate(() => document.documentElement.classList.contains('anisub-hide-site-subs'))).toBe(true);
+
 	await openSheet(scope);
 	await expect(sheet(scope)).toContainText('+2.00 s');
+
+	// turning the English row off gives the site its own subtitles back
+	await sheet(scope).getByRole('button', { name: 'English' }).click();
+	await expect(scope.locator('.anisub-english')).toHaveCount(0);
+	expect(await frame.evaluate(() => document.documentElement.classList.contains('anisub-hide-site-subs'))).toBe(false);
+});
+
+test('ArtPlayer with its own subtitle layer: the layer is hidden while AniSub shows the English line', async ({ page, context }) => {
+	await setup(context);
+	await page.goto(`${SITE}/site/iframe?player=artplayer&track=1&ep=3`);
+	const frame = await playerFrame(page);
+	const scope = frameLocator(page, true);
+	await seek(frame, 4);
+	await expect(scope.locator('.anisub-english')).toHaveText('English line 0', { timeout: 20_000 });
+	await expect(scope.locator('.art-subtitle')).toBeHidden();
+});
+
+test('tapping the video outside the subtitle text still reaches the player', async ({ page, context }) => {
+	await setup(context);
+	await page.goto(`${SITE}/site/iframe?player=native&ep=3`);
+	const frame = await playerFrame(page);
+	const scope = frameLocator(page, true);
+	await seek(frame, 6);
+	await expect.poll(() => lineText(scope)).toBe(clipCue(3, 0).text);
+	await frame.evaluate(() => {
+		const video = document.querySelector('video')!;
+		video.controls = false;
+		video.addEventListener('click', () => (video.paused ? video.play() : video.pause()));
+		void video.play();
+	});
+
+	// tap the middle of the video, well away from the subtitle block and the 字 button
+	const box = (await scope.locator('video').boundingBox())!;
+	await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.45);
+	await expect.poll(() => frame.evaluate(() => document.querySelector('video')!.paused)).toBe(true);
+	await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.45);
+	await expect.poll(() => frame.evaluate(() => document.querySelector('video')!.paused)).toBe(false);
 });
 
 function ui(scope: FrameLocator | Page) {
@@ -272,8 +316,8 @@ test('display settings: bottom position and furigana off', async ({ page, contex
 	await openSheet(scope);
 	await sheet(scope).getByRole('button', { name: 'Furigana' }).click();
 	await expect(scope.locator('.anisub-line rt')).toHaveCount(0);
-	await sheet(scope).getByRole('button', { name: 'Bottom' }).click();
-	await expect(scope.locator('.anisub-lines')).toHaveClass(/anisub-bottom/);
+	await sheet(scope).getByRole('button', { name: 'Top' }).click();
+	await expect(scope.locator('.anisub-lines')).toHaveClass(/anisub-top/);
 });
 
 test('tapping a word does not reach the player', async ({ page, context }) => {

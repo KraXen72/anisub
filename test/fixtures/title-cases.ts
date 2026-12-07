@@ -37,8 +37,9 @@ export const TITLE_CASES: TitleCase[] = [
 			ogTitle: 'HOTEL INHUMANS Episode 10',
 			siteName: 'AnimeStream',
 			headings: ['HOTEL INHUMANS: E10 - Birthday Song 1'],
+			seasonHint: 2,
 		}),
-		title: 'HOTEL INHUMANS',
+		title: 'HOTEL INHUMANS Season 2',
 		episode: 10,
 	},
 	{

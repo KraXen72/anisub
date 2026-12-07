@@ -9,6 +9,8 @@ export type PageFacts = {
 	activeEpisodeText?: string;
 	/** AniList id when the page links exactly one AniList entry. */
 	anilistId?: number;
+	/** Season number shown as a label on the page ("Season 2"), when the title doesn't say. */
+	seasonHint?: number;
 };
 
 export type Detection = {
@@ -189,6 +191,10 @@ export function detect(facts: PageFacts): Detection {
 	}
 	const urlTitle = titleFromUrl(facts.url);
 	if (!title) title = urlTitle;
+
+	// some sites keep all seasons under one title and show the season only as a label
+	const hasSeason = /season\s*\d|\d+(?:st|nd|rd|th)\s+season|\bs\d{1,2}\b|第\s*\d+\s*期|\bpart\s*\d/i.test(title);
+	if (title && !hasSeason && facts.seasonHint && facts.seasonHint > 1) title = `${title} Season ${facts.seasonHint}`;
 
 	const episodeFromPage = [...titleSources, facts.activeEpisodeText ?? '']
 		.map((text) => episodeFromText(text))

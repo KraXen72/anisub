@@ -5,8 +5,15 @@ import { defineConfig, devices } from '@playwright/test';
 const BRAVE = 'C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe';
 const executablePath = process.env.BROWSER_PATH ?? (existsSync(BRAVE) ? BRAVE : undefined);
 
+const browser = {
+	headless: !process.env.HEADED,
+	launchOptions: {
+		executablePath,
+		args: ['--mute-audio', '--autoplay-policy=no-user-gesture-required'],
+	},
+};
+
 export default defineConfig({
-	testDir: 'test/e2e',
 	timeout: 60_000,
 	expect: { timeout: 15_000 },
 	fullyParallel: false,
@@ -17,13 +24,20 @@ export default defineConfig({
 		url: 'http://127.0.0.1:8701/site/bare',
 		reuseExistingServer: true,
 	},
-	use: {
-		// a tablet in landscape, like her Lenovo Tab
-		...devices['Galaxy Tab S4 landscape'],
-		headless: !process.env.HEADED,
-		launchOptions: {
-			executablePath,
-			args: ['--mute-audio', '--autoplay-policy=no-user-gesture-required'],
+	projects: [
+		{
+			// local fixture sites: deterministic, run on every change
+			name: 'fixtures',
+			testDir: 'test/e2e',
+			// a tablet in landscape, like her Lenovo Tab
+			use: { ...devices['Galaxy Tab S4 landscape'], ...browser },
 		},
-	},
+		{
+			// real streaming sites: skipped site by site when a site is gone or changed.
+			// Headed unless HEADLESS=1: some players refuse to play in a headless browser.
+			name: 'live',
+			testDir: 'test/live',
+			use: { viewport: { width: 1280, height: 800 }, bypassCSP: true, ...browser, headless: Boolean(process.env.HEADLESS) },
+		},
+	],
 });

@@ -18,7 +18,30 @@ export function collectPageFacts(doc: Document = document, url = location.href):
 		headings,
 		activeEpisodeText: activeEpisodeText(doc),
 		anilistId: linkedAnilistId(doc),
+		seasonHint: seasonHint(doc),
 	};
+}
+
+const SEASON_LABEL = /^(?:season\s*(\d{1,2})|(\d{1,2})(?:st|nd|rd|th)\s+season|シーズン\s*(\d{1,2})|第\s*(\d{1,2})\s*期)$/i;
+
+/**
+ * The season number shown as a label such as "Season 2", for sites whose titles leave it out.
+ * Labels in a breadcrumb or on the selected season tab count; otherwise all labels must agree.
+ */
+function seasonHint(doc: Document): number | undefined {
+	const marked = new Set<number>();
+	const all = new Set<number>();
+	for (const element of doc.querySelectorAll<HTMLElement>('[class*="season" i], [class*="crumb" i] *, [aria-selected="true"]')) {
+		if (element.children.length > 0) continue;
+		const match = SEASON_LABEL.exec(element.textContent?.trim() ?? '');
+		if (!match) continue;
+
+		const season = Number(match[1] ?? match[2] ?? match[3] ?? match[4]);
+		all.add(season);
+		if (element.closest(`${ACTIVE_SELECTOR}, [class*="crumb" i]`)) marked.add(season);
+	}
+	const decisive = marked.size > 0 ? marked : all;
+	return decisive.size === 1 ? [...decisive][0] : undefined;
 }
 
 const ACTIVE_SELECTOR = [
