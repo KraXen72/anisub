@@ -13,7 +13,11 @@ import type { Settings, Store } from './store.ts';
 import { decodeSubtitle } from './subtitles/decode.ts';
 import { parseSubtitle, type Cue } from './subtitles/parse.ts';
 import { activeCueIndices, estimateOffset, lastStartedIndex, offsetFromTap, subtitleTime } from './timing.ts';
+import { loadSiteSubtitles, SiteSubtitleHider } from './site-subtitles.ts';
 import { Ui, type Status, type UiActions, type UiState } from './ui.ts';
+
+// Share of the site's lines that must have a Japanese line starting within 400 ms after shifting.
+const AUTO_SYNC_MIN_CONFIDENCE = 0.4;
 
 /** Runs in the frame that holds the episode video: loads subtitles, renders them and owns the UI. */
 export class Controller {
@@ -31,6 +35,10 @@ export class Controller {
 	private file: LoadedFile | undefined;
 	private cues: Cue[] = [];
 	private segments: Segment[][] = [];
+	/** The site's own subtitle lines (video time), shown above the Japanese and used for auto-sync. */
+	private englishCues: Cue[] = [];
+	private settings: Settings;
+	private readonly hider: SiteSubtitleHider;
 	private offsetMs = 0;
 	private status: Status = 'loading';
 	private message = '';
@@ -44,11 +52,15 @@ export class Controller {
 		this.store = store;
 		this.client = new JimakuClient(gmHttp, () => store.apiKey(), store.responseCache());
 
-		const settings = store.settings();
-		this.overlay = new Overlay(video, displayOptions(settings));
+		this.settings = store.settings();
+		this.overlay = new Overlay(video, displayOptions(this.settings));
+		this.hider = new SiteSubtitleHider(video);
 		this.ui = new Ui(video, this.actions, this.uiState());
 		this.overlay.root.append(this.ui.host);
-		this.overlay.onLayout = (rect) => this.ui.setRect(rect);
+		this.overlay.onLayout = (rect) => {
+			this.ui.setRect(rect);
+			this.hider.refresh();
+		};
 		document.documentElement.setAttribute(ACTIVE_ATTRIBUTE, '');
 
 		const signal = this.listeners.signal;
@@ -77,18 +89,31 @@ export class Controller {
 	}
 
 	applySettings(settings: Settings) {
+		const styleChanged = settings.romaji !== this.settings.romaji;
+		this.settings = settings;
 		this.overlay.setOptions(displayOptions(settings));
+		this.updateEnglish();
 		this.renderNow(true);
 		this.refreshUi();
+		if (styleChanged && this.cues.length > 0) void this.addFurigana(this.cues);
 	}
 
 	destroy() {
 		this.destroyed = true;
 		cancelAnimationFrame(this.frame);
 		this.listeners.abort();
+		this.hider.show();
 		this.ui.destroy();
 		this.overlay.destroy();
 		document.documentElement.removeAttribute(ACTIVE_ATTRIBUTE);
+	}
+
+	/** Show the site's English lines in our block (hiding the site's own) only while Japanese lines are loaded. */
+	private updateEnglish() {
+		const shown = this.settings.english && this.englishCues.length > 0 && this.cues.length > 0;
+		this.overlay.setEnglishShown(shown);
+		if (shown) this.hider.hide();
+		else this.hider.show();
 	}
 
 	/** Any unexpected error removes AniSub from the page instead of risking the player. */
@@ -105,8 +130,6 @@ export class Controller {
 			this.setStatus('error', `something went wrong (${(error as Error).message})`);
 		}
 	}
-
-	// ── loading ────────────────────────────────────────────────────────────
 
 	/** Work out series and episode, then load the matching subtitle file without any UI if possible. */
 	private async load() {
@@ -164,13 +187,13 @@ export class Controller {
 		this.file = file;
 		this.cues = cues;
 		this.segments = cues.map((cue) => annotate(cue.text, null));
-		this.offsetMs = this.savedOffset() ?? this.autoSyncOffset() ?? 0;
+		this.offsetMs = this.savedOffset() ?? 0;
 		this.needsKey = false;
 		this.setStatus('loaded', '');
 		this.greet();
 		this.renderNow(true);
 		void this.addFurigana(cues);
-		this.retryAutoSyncLater();
+		void this.readSiteSubtitles(cues);
 	}
 
 	private savedOffset(): number | undefined {
@@ -188,9 +211,10 @@ export class Controller {
 			return;
 		}
 
+		const style = this.settings.romaji ? 'romaji' : 'kana';
 		const annotated: Segment[][] = [];
 		for (let start = 0; start < cues.length; start += 40) {
-			for (const cue of cues.slice(start, start + 40)) annotated.push(annotate(cue.text, tokenize));
+			for (const cue of cues.slice(start, start + 40)) annotated.push(annotate(cue.text, tokenize, style));
 			await new Promise((resolve) => setTimeout(resolve, 0));
 			if (this.cues !== cues) return;
 		}
@@ -208,45 +232,44 @@ export class Controller {
 		this.file = undefined;
 		this.cues = [];
 		this.segments = [];
+		this.englishCues = [];
+		this.updateEnglish();
 		this.overlay.showLines('', []);
 	}
 
-	// ── automatic timing from the site's own English subtitles ─────────────
-
 	/**
-	 * If the player exposes English subtitle cues, estimate how far the Japanese file is shifted.
-	 * Only used when she hasn't set an offset for this series on this site.
+	 * Read the site's subtitle lines, show them above the Japanese, and line up the Japanese file with them.
+	 * The timing estimate is only applied when she hasn't set an offset for this series on this site, and it is
+	 * not saved, so each episode gets its own. Players often load subtitles after the video starts, so this retries.
 	 */
-	private autoSyncOffset(): number | undefined {
-		if (!this.store.settings().autoSync || this.savedOffset() !== undefined) return undefined;
+	private async readSiteSubtitles(cues: Cue[]) {
+		for (const delayMs of [0, 4000, 10_000, 25_000]) {
+			await new Promise((resolve) => setTimeout(resolve, delayMs));
+			if (this.cues !== cues || this.destroyed) return;
 
-		const englishStarts: number[] = [];
-		for (const track of this.video.textTracks) {
-			if (track.kind !== 'subtitles' && track.kind !== 'captions') continue;
-			if (track.language.startsWith('ja') || track.mode === 'disabled' || !track.cues) continue;
-			for (const cue of track.cues) englishStarts.push(cue.startTime * 1000);
-			if (englishStarts.length > 0) break;
-		}
-
-		const estimate = estimateOffset(this.cues.map((cue) => cue.start), englishStarts);
-		if (!estimate || estimate.confidence < 0.5) return undefined;
-		return estimate.offsetMs;
-	}
-
-	/** Players often load their subtitle cues a little after the video starts. */
-	private retryAutoSyncLater() {
-		const cues = this.cues;
-		setTimeout(() => {
-			if (this.cues !== cues || this.offsetMs !== 0) return;
-			const offset = this.autoSyncOffset();
-			if (offset === undefined) return;
-			this.offsetMs = offset;
+			const siteCues = await loadSiteSubtitles(this.video, gmHttp).catch(() => []);
+			if (siteCues.length === 0 || this.cues !== cues) continue;
+			this.englishCues = siteCues;
+			this.updateEnglish();
+			this.autoSync(cues, siteCues);
 			this.renderNow(true);
-			this.refreshUi();
-		}, 8000);
+			return;
+		}
 	}
 
-	// ── rendering ──────────────────────────────────────────────────────────
+	private autoSync(cues: Cue[], siteCues: Cue[]) {
+		if (!this.settings.autoSync || this.savedOffset() !== undefined) return;
+		const estimate = estimateOffset(
+			cues.map((cue) => cue.start),
+			siteCues.map((cue) => cue.start),
+		);
+		if (!estimate) return;
+
+		console.info(`[AniSub] auto-sync: offset ${estimate.offsetMs} ms, ${Math.round(estimate.confidence * 100)}% of site lines matched`);
+		if (estimate.confidence < AUTO_SYNC_MIN_CONFIDENCE) return;
+		this.offsetMs = estimate.offsetMs;
+		this.refreshUi();
+	}
 
 	private tick = () => {
 		this.frame = requestAnimationFrame(this.tick);
@@ -255,13 +278,18 @@ export class Controller {
 
 	private renderNow(force = false) {
 		if (this.cues.length === 0) return;
-		const time = subtitleTime(this.video.currentTime, this.offsetMs);
-		const active = activeCueIndices(this.cues, time);
-		if (force) this.overlay.invalidate();
-		this.overlay.showLines(active.join(','), active.map((index) => this.segments[index]));
-	}
+		const videoTime = this.video.currentTime * 1000;
+		const active = activeCueIndices(this.cues, subtitleTime(this.video.currentTime, this.offsetMs));
+		const showEnglish = this.settings.english && this.englishCues.length > 0;
+		const english = showEnglish ? activeCueIndices(this.englishCues, videoTime) : [];
 
-	// ── status and UI ──────────────────────────────────────────────────────
+		if (force) this.overlay.invalidate();
+		this.overlay.showLines(
+			`${active.join(',')}|${english.join(',')}`,
+			active.map((index) => this.segments[index]),
+			english.map((index) => this.englishCues[index].text),
+		);
+	}
 
 	private setStatus(status: Status, message: string) {
 		this.status = status;
@@ -388,6 +416,7 @@ function displayOptions(settings: Settings) {
 		position: settings.position,
 		fontScale: settings.fontScale,
 		furigana: settings.furigana,
+		romaji: settings.romaji,
 		background: settings.background,
 		visible: settings.enabled,
 	};

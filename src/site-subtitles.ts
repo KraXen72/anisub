@@ -1,0 +1,132 @@
+import { addStyle } from './fullscreen.ts';
+import type { HttpGet } from './jimaku/api.ts';
+import { decodeSubtitle } from './subtitles/decode.ts';
+import { parseSubtitle, stripMarkup, type Cue } from './subtitles/parse.ts';
+
+const SUBTITLE_FILE = /\.(?:vtt|srt|ass|ssa)(?:[?#]|$)/i;
+const NOT_SUBTITLES = /thumb|sprite|preview|storyboard/i;
+const ENGLISH = /(?:^|[^a-z])(?:en|eng|english)(?:[^a-z]|$)/i;
+const OTHER_LANGUAGE = /(?:^|[^a-z])(?:ara|ar|spa|es|por|pt|fre|fra|fr|ger|deu|de|ita|it|rus|ru|ind|id|tha|th|vie|vi|chi|zho|zh|kor|ko|jpn|ja|tur|tr|pol|pl|may|ms)(?:[^a-z]|$)/i;
+
+/**
+ * The site's own (usually English) subtitles, in video time.
+ * Read from the player's text tracks, or else by re-downloading the subtitle file the player fetched
+ * (players that draw subtitles on a canvas, such as libass-based ones, expose no text otherwise).
+ */
+export async function loadSiteSubtitles(video: HTMLVideoElement, http: HttpGet): Promise<Cue[]> {
+	const fromTracks = textTrackCues(video);
+	if (fromTracks.length > 0) return fromTracks;
+
+	const url = englishSubtitleUrl();
+	if (!url) return [];
+	const bytes = await downloadLikeThePlayer(url, http);
+	if (!bytes) return [];
+	return parseSubtitle(decodeSubtitle(bytes), { dropSigns: true, anyLanguage: true });
+}
+
+function textTrackCues(video: HTMLVideoElement): Cue[] {
+	for (const track of video.textTracks) {
+		if (track.kind !== 'subtitles' && track.kind !== 'captions') continue;
+		if (track.language.startsWith('ja') || track.mode === 'disabled' || !track.cues?.length) continue;
+		const cues = [...track.cues].map((cue) => ({
+			start: cue.startTime * 1000,
+			end: cue.endTime * 1000,
+			text: stripMarkup('text' in cue && typeof cue.text === 'string' ? cue.text : ''),
+		}));
+		return cues.filter((cue) => cue.text).sort((a, b) => a.start - b.start);
+	}
+	return [];
+}
+
+/**
+ * Fetch from the player's own frame first: the subtitle host already allows this origin, and it often
+ * checks the Referer. Fall back to the userscript manager with the frame as Referer.
+ */
+async function downloadLikeThePlayer(url: string, http: HttpGet): Promise<Uint8Array | undefined> {
+	try {
+		const response = await fetch(url, { credentials: 'omit' });
+		if (response.ok) return new Uint8Array(await response.arrayBuffer());
+	} catch {
+		// blocked by CORS or the page's CSP
+	}
+	const response = await http(url, { headers: { Referer: location.href }, responseType: 'arraybuffer' });
+	return response.status === 200 ? new Uint8Array(response.body as ArrayBuffer) : undefined;
+}
+
+/** The English subtitle file this frame downloaded, judged by its URL. */
+export function englishSubtitleUrl(urls = loadedResourceUrls()): string | undefined {
+	const candidates = urls.filter((url) => SUBTITLE_FILE.test(url) && !NOT_SUBTITLES.test(url));
+	const fileName = (url: string) => decodeURIComponent(url.split(/[?#]/)[0].split('/').pop() ?? '');
+	const english = candidates.find((url) => ENGLISH.test(fileName(url)));
+	if (english) return english;
+
+	const unlabelled = candidates.filter((url) => !OTHER_LANGUAGE.test(fileName(url)));
+	return unlabelled.length === 1 ? unlabelled[0] : undefined;
+}
+
+function loadedResourceUrls(): string[] {
+	return performance.getEntriesByType('resource').map((entry) => entry.name);
+}
+
+const HIDE_CLASS = 'anisub-hide-site-subs';
+
+// Subtitle layers of common players; native track rendering is hidden through ::cue.
+const SITE_SUBTITLE_CSS = `
+.${HIDE_CLASS} video::cue { color: transparent !important; background: transparent !important; text-shadow: none !important; }
+.${HIDE_CLASS} :is(.art-subtitle, .vjs-text-track-display, .plyr__captions, .jw-captions, .jw-text-track-container,
+	.shaka-text-container, .media-captions, .vds-captions, media-captions, .dplayer-subtitle, .fp-captions,
+	[class*="captions-display"], [class*="subtitle-layer"], [class*="subtitles-container"]) { visibility: hidden !important; }
+`;
+
+let cssAdded = false;
+
+/**
+ * Hides the site's own subtitle rendering while AniSub shows the same English lines next to the Japanese,
+ * so she reads both together instead of two blocks at opposite ends of the video.
+ */
+export class SiteSubtitleHider {
+	private readonly video: HTMLVideoElement;
+	private hiddenCanvases: HTMLCanvasElement[] = [];
+	private active = false;
+
+	constructor(video: HTMLVideoElement) {
+		this.video = video;
+	}
+
+	hide() {
+		if (!cssAdded) {
+			addStyle(SITE_SUBTITLE_CSS);
+			cssAdded = true;
+		}
+		document.documentElement.classList.add(HIDE_CLASS);
+		this.active = true;
+		this.hideSubtitleCanvases();
+	}
+
+	/** Canvas renderers (libass) are added late, so this runs again on each layout pass. */
+	refresh() {
+		if (this.active) this.hideSubtitleCanvases();
+	}
+
+	show() {
+		this.active = false;
+		document.documentElement.classList.remove(HIDE_CLASS);
+		for (const canvas of this.hiddenCanvases) canvas.style.removeProperty('visibility');
+		this.hiddenCanvases = [];
+	}
+
+	/** A canvas laid over the video's whole box is a subtitle renderer (the video itself is never a canvas here). */
+	private hideSubtitleCanvases() {
+		const video = this.video.getBoundingClientRect();
+		for (const canvas of document.querySelectorAll('canvas')) {
+			if (this.hiddenCanvases.includes(canvas)) continue;
+			const rect = canvas.getBoundingClientRect();
+			const overlap =
+				Math.max(0, Math.min(rect.right, video.right) - Math.max(rect.left, video.left)) *
+				Math.max(0, Math.min(rect.bottom, video.bottom) - Math.max(rect.top, video.top));
+			if (overlap < 0.8 * video.width * video.height) continue;
+			canvas.style.setProperty('visibility', 'hidden', 'important');
+			this.hiddenCanvases.push(canvas);
+		}
+	}
+}

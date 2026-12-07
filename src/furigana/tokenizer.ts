@@ -37,7 +37,11 @@ export async function createTokenizer(loadFile: LoadDictionaryFile): Promise<Tok
 
 	const tokenizer = new Tokenizer(dictionaries);
 	return (text) =>
-		tokenizer.tokenize(text).map((token) => ({ surface: token.surface_form, reading: token.reading }));
+		tokenizer.tokenize(text).map((token) => ({
+			surface: token.surface_form,
+			reading: token.reading,
+			particle: token.pos === '助詞',
+		}));
 }
 
 /** Decompress a gzip file with the platform's streaming decompressor. */

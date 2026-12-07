@@ -8,14 +8,17 @@ export type Cue = { start: number; end: number; text: string };
 export type ParseOptions = {
 	/** Drop ASS signs, songs and typesetting so only dialogue remains. */
 	dropSigns: boolean;
+	/** Keep every dialogue line instead of only Japanese ones (for reading the site's English subtitles). */
+	anyLanguage?: boolean;
 };
 
-/** Parse SRT, WebVTT or ASS/SSA text into time-sorted Japanese dialogue cues. */
+/** Parse SRT, WebVTT or ASS/SSA text into time-sorted dialogue cues; Japanese lines only unless `anyLanguage`. */
 export function parseSubtitle(text: string, options: ParseOptions): Cue[] {
 	const content = text.replace(/^\uFEFF/, '');
 	const isAss = /^\s*\[Script Info\]/i.test(content) || /^\[Events\]/im.test(content);
 	const cues = isAss ? parseAssCues(content, options) : parseTextCues(content);
-	return mergeDuplicates(cues.filter((cue) => cue.text && cue.end > cue.start));
+	const keepLines = options.anyLanguage ? (cue: Cue) => cue : (cue: Cue) => ({ ...cue, text: japaneseLines(cue.text) });
+	return mergeDuplicates(cues.map(keepLines).filter((cue) => cue.text && cue.end > cue.start));
 }
 
 function parseTextCues(text: string): Cue[] {
@@ -25,7 +28,7 @@ function parseTextCues(text: string): Cue[] {
 	return entries.map((entry) => ({
 		start: entry.from,
 		end: entry.to,
-		text: japaneseLines(stripMarkup(entry.text)),
+		text: stripMarkup(entry.text),
 	}));
 }
 
@@ -52,10 +55,10 @@ function parseAssCues(text: string, options: ParseOptions): Cue[] {
 		text: stripMarkup(event.Text.raw),
 	}));
 
-	const japaneseStyles = stylesWithJapaneseDialogue(lines);
-	const dialogueLines = lines.filter((line) => japaneseStyles.has(line.style));
+	const japaneseStyles = options.anyLanguage ? undefined : stylesWithJapaneseDialogue(lines);
+	const dialogueLines = japaneseStyles ? lines.filter((line) => japaneseStyles.has(line.style)) : lines;
 	const keptLines = options.dropSigns ? dropTypesetting(dialogueLines) : dialogueLines;
-	return keptLines.map((line) => ({ start: line.start, end: line.end, text: japaneseLines(line.text) }));
+	return keptLines.map((line) => ({ start: line.start, end: line.end, text: line.text }));
 }
 
 // Simplified-Chinese characters that Japanese writes differently (对/対, 为/為, 过/過, …) or never uses.

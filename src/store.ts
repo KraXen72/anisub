@@ -11,24 +11,31 @@ export type KeyValue = {
 export type Settings = {
 	enabled: boolean;
 	furigana: boolean;
+	/** Romaji over every word instead of hiragana over kanji. */
+	romaji: boolean;
+	/** Where the block sits; at the bottom it joins the site's English subtitles. */
 	position: 'top' | 'bottom';
 	/** Multiplier on the default font size (5 % of the video height). */
 	fontScale: number;
 	background: boolean;
 	/** Drop ASS signs/songs/typesetting lines. */
 	dropSigns: boolean;
-	/** Use the site's English subtitle track to estimate timing when no offset is saved. */
+	/** Use the site's English subtitles to estimate timing when no offset is saved. */
 	autoSync: boolean;
+	/** Show the site's English line inside AniSub's block, above the Japanese, instead of the site's own rendering. */
+	english: boolean;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
 	enabled: true,
 	furigana: true,
-	position: 'top',
+	romaji: false,
+	position: 'bottom',
 	fontScale: 1,
 	background: true,
 	dropSigns: true,
 	autoSync: true,
+	english: true,
 };
 
 /** Which Jimaku entry a series uses; shared across sites. */

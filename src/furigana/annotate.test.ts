@@ -53,3 +53,13 @@ test('katakana in parentheses (speaker names) is not treated as a reading', () =
 test('without the analyzer, lines show as plain text', () => {
 	assert.equal(show(annotate('食べ物', null)), '食べ物');
 });
+
+test('romaji mode puts a romaji reading over every word, particles as pronounced', () => {
+	assert.equal(show(annotate('今日は東京へ行きます', tokenize, 'romaji')), '今日(kyou)は(wa)東京(toukyou)へ(e)行き(iki)ます(masu)');
+	// unknown names are split by the analyzer, but every piece still gets romaji
+	assert.equal(show(annotate('（フリーレン）薬草とかだよ', tokenize, 'romaji')), '（フリー(furii)レン(ren)）薬草(yakusou)とか(toka)だ(da)よ(yo)');
+});
+
+test('romaji mode uses readings already in the file', () => {
+	assert.equal(show(annotate('使徒《しと》', null, 'romaji')), '使徒(shito)');
+});

@@ -11,25 +11,36 @@ const CSS = `
 }
 .anisub-lines {
 	position: absolute; left: 50%; transform: translateX(-50%); width: max-content; max-width: 92%;
-	display: flex; flex-direction: column; align-items: center; gap: 0.15em;
+	display: flex; flex-direction: column; align-items: center; gap: 0.1em;
+	padding: 0.15em 0.5em; border-radius: 0.3em; box-sizing: border-box;
 	font-family: "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic UI", Meiryo, sans-serif;
 	font-weight: 600; line-height: 1.25; letter-spacing: 0.02em; text-align: center; color: #fff;
 }
+.anisub-lines:empty, .anisub-lines[hidden] { display: none !important; }
+.anisub-lines.anisub-background { background: rgba(0, 0, 0, 0.62); }
 .anisub-lines.anisub-top { top: 4%; }
-.anisub-lines.anisub-bottom { bottom: 14%; }
-.anisub-line {
-	pointer-events: auto; user-select: text; -webkit-user-select: text; cursor: text;
-	padding: 0.1em 0.45em; border-radius: 0.25em; white-space: pre-wrap;
+/* high enough to stay clear of the player's control bar, where the site's own subtitles usually sit */
+.anisub-lines.anisub-bottom { bottom: 12%; }
+/* without the site's English lines in the block, sit above where burned-in subtitles usually are */
+.anisub-lines.anisub-bottom.anisub-above-hardsubs { bottom: 22%; }
+.anisub-line, .anisub-english {
+	pointer-events: auto; user-select: text; -webkit-user-select: text; cursor: text; white-space: pre-wrap;
 	text-shadow: 0 0 0.12em #000, 0 0 0.12em #000, 0.04em 0.04em 0.1em #000;
-	-webkit-text-stroke: 0.025em rgba(0, 0, 0, 0.7);
 }
-.anisub-lines.anisub-background .anisub-line { background: rgba(0, 0, 0, 0.55); }
+.anisub-line { -webkit-text-stroke: 0.025em rgba(0, 0, 0, 0.7); }
+.anisub-english {
+	color: #f3d36b; font-size: 0.72em; font-weight: 500; line-height: 1.3;
+	font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
 .anisub-line ruby { ruby-position: over; ruby-align: center; }
 .anisub-line rt {
 	font-size: 0.5em; font-weight: 500; line-height: 1; text-shadow: 0 0 0.15em #000, 0 0 0.15em #000;
 	user-select: none; -webkit-user-select: none; -webkit-text-stroke: 0;
 }
 .anisub-line rp { display: none; }
+/* romaji readings are wider than kana, so words get a little room and a Latin font */
+.anisub-romaji .anisub-line ruby { margin: 0 0.12em; }
+.anisub-romaji .anisub-line rt { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 0.42em; letter-spacing: 0; }
 .anisub-status {
 	pointer-events: auto; position: absolute; left: 50%; top: 4%; transform: translateX(-50%);
 	max-width: 92%; padding: 0.3em 0.7em; border-radius: 0.4em; background: rgba(20, 20, 20, 0.85);
@@ -47,13 +58,14 @@ export type DisplayOptions = {
 	position: 'top' | 'bottom';
 	fontScale: number;
 	furigana: boolean;
+	romaji: boolean;
 	background: boolean;
 	visible: boolean;
 };
 
 /**
- * Draws Japanese lines over a video and keeps itself aligned with the video's box,
- * including when the player goes fullscreen.
+ * Draws subtitles over a video as one block: the site's English line on top, the Japanese line below,
+ * so both are read together. Keeps itself aligned with the video's box, including in fullscreen.
  */
 export class Overlay {
 	readonly root = document.createElement('div');
@@ -79,8 +91,8 @@ export class Overlay {
 		}
 
 		this.root.className = 'anisub-root';
-		this.root.lang = 'ja';
-		this.lines.className = 'anisub-lines';
+		this.lines.lang = 'ja';
+		this.lines.className = 'anisub-lines anisub-above-hardsubs';
 		this.status.className = 'anisub-status';
 		this.root.append(this.lines, this.status);
 
@@ -107,17 +119,33 @@ export class Overlay {
 		this.lines.classList.toggle('anisub-top', options.position === 'top');
 		this.lines.classList.toggle('anisub-bottom', options.position === 'bottom');
 		this.lines.classList.toggle('anisub-background', options.background);
+		this.lines.classList.toggle('anisub-romaji', options.romaji);
 		this.lines.hidden = !options.visible;
 		this.shownKey = '';
 		this.lastRect = '';
 		this.layout();
 	}
 
-	/** Show these lines; `key` identifies the set so unchanged lines are not rebuilt (keeps text selection stable). */
-	showLines(key: string, lines: Segment[][]) {
+	/**
+	 * Show these lines; `key` identifies the set so unchanged lines are not rebuilt (keeps text selection stable).
+	 * English lines come first, matching the reading order: meaning above, Japanese below.
+	 */
+	showLines(key: string, japanese: Segment[][], english: string[] = []) {
 		if (key === this.shownKey) return;
 		this.shownKey = key;
-		this.lines.replaceChildren(...lines.map((segments) => this.renderLine(segments)));
+		const englishRows = english.map((text) => {
+			const row = document.createElement('div');
+			row.className = 'anisub-english';
+			row.lang = 'en';
+			row.textContent = text;
+			return row;
+		});
+		this.lines.replaceChildren(...englishRows, ...japanese.map((segments) => this.renderLine(segments)));
+	}
+
+	/** Whether the site's English lines are part of the block; without them the block clears burned-in subtitles. */
+	setEnglishShown(shown: boolean) {
+		this.lines.classList.toggle('anisub-above-hardsubs', !shown);
 	}
 
 	/** Make the next showLines call rebuild the lines, e.g. after furigana or the offset changed. */
