@@ -329,6 +329,14 @@ test('display settings: top position, readings off and romaji', async ({ page, c
 	await sheet(scope).getByRole('button', { name: 'Top' }).click();
 	await expect(scope.locator('.anisub-lines')).toHaveClass(/anisub-top/);
 
+	// each Move up lifts the block by 2 % of the video height
+	const top = async () => (await scope.locator('.anisub-lines').boundingBox())!.y;
+	const before = await top();
+	await sheet(scope).getByRole('button', { name: 'Move up' }).click();
+	await sheet(scope).getByRole('button', { name: 'Move up' }).click();
+	const videoHeight = (await scope.locator('video').boundingBox())!.height;
+	await expect.poll(async () => Math.round(before - (await top()))).toBe(Math.round(videoHeight * 0.04));
+
 	// romaji shows even though readings were just turned off
 	await sheet(scope).getByRole('button', { name: 'Romaji' }).click();
 	await expect(scope.locator('.anisub-line rt', { hasText: 'mahoutsuka' })).toBeAttached({ timeout: 15_000 });

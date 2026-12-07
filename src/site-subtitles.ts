@@ -156,20 +156,32 @@ export class SiteSubtitleHider {
 		this.hiddenCanvases = [];
 	}
 
-	/** A canvas laid over the video's whole box is a subtitle renderer (the video itself is never a canvas here). */
+	/**
+	 * A canvas lying over the video is a subtitle renderer (the video itself is never a canvas here). Renderers
+	 * often cover only the picture, which is much smaller than the video's box when letterboxed in portrait.
+	 */
 	private hideSubtitleCanvases() {
 		const video = this.video.getBoundingClientRect();
 		for (const canvas of document.querySelectorAll('canvas')) {
 			if (this.hiddenCanvases.includes(canvas)) continue;
-			const rect = canvas.getBoundingClientRect();
-			const overlap =
-				Math.max(0, Math.min(rect.right, video.right) - Math.max(rect.left, video.left)) *
-				Math.max(0, Math.min(rect.bottom, video.bottom) - Math.max(rect.top, video.top));
-			if (overlap < 0.8 * video.width * video.height) continue;
+			if (!isKnownRenderer(canvas) && !liesOverVideo(canvas.getBoundingClientRect(), video)) continue;
 			canvas.style.setProperty('visibility', 'hidden', 'important');
 			this.hiddenCanvases.push(canvas);
 		}
 	}
+}
+
+// libass-wasm / JASSUB, used by ArtPlayer's libass plugin and others
+const isKnownRenderer = (canvas: HTMLCanvasElement) =>
+	/libass|jassub|subtitles-octopus/i.test(`${canvas.className} ${canvas.parentElement?.className ?? ''}`);
+
+/** Mostly inside the video's box, and at least a quarter of its size. */
+function liesOverVideo(rect: DOMRect, video: DOMRect): boolean {
+	const overlap =
+		Math.max(0, Math.min(rect.right, video.right) - Math.max(rect.left, video.left)) *
+		Math.max(0, Math.min(rect.bottom, video.bottom) - Math.max(rect.top, video.top));
+	const area = rect.width * rect.height;
+	return area > 0 && overlap >= 0.8 * area && area >= 0.25 * video.width * video.height;
 }
 
 /** Text without any whitespace, so line breaks rendered as <br> or spaces compare equal. */

@@ -139,6 +139,8 @@ const ICONS = {
 	close: 'M6 6l12 12M18 6L6 18',
 	back: 'M15 5l-7 7 7 7',
 	chevron: 'M9 5l7 7-7 7',
+	up: 'M6 15l6-6 6 6',
+	down: 'M6 9l6 6 6-6',
 };
 
 type Child = Node | string | null | undefined | false;
@@ -200,8 +202,8 @@ function readout(text: string): HTMLButtonElement {
 	return h('button', { class: 'readout', tabindex: '-1', 'aria-disabled': 'true' }, text);
 }
 /** `label` is the accessible name when the visible text is abbreviated. */
-function button(text: string, onclick: () => void, options: { on?: boolean; label?: string } = {}): HTMLButtonElement {
-	return h('button', { class: options.on ? 'action on' : 'action', 'aria-label': options.label, onclick }, text);
+function button(content: string | Node, onclick: () => void, options: { on?: boolean; label?: string } = {}): HTMLButtonElement {
+	return h('button', { class: options.on ? 'action on' : 'action', 'aria-label': options.label, onclick }, content);
 }
 
 const STATUS_LABEL: Record<Status, string> = {
@@ -220,6 +222,10 @@ const ISOLATED_EVENTS = [
 ]; // fmt: skip
 
 const HIDE_AFTER_MS = 3000;
+
+// Move up / Move down: steps of 2 % of the video height, up to 40 % either way
+const RAISE_STEP = 2;
+const RAISE_MAX = 40;
 
 type Panel = 'main' | 'series' | 'files' | 'sync';
 
@@ -377,6 +383,7 @@ export class Ui {
 		const update = (change: Partial<Settings>) => () => this.actions.updateSettings(change);
 		const seconds = `${offsetMs >= 0 ? '+' : '−'}${Math.abs(offsetMs / 1000).toFixed(2)}s`;
 		const fontScale = (delta: number) => Math.min(2.5, Math.max(0.5, round(settings.fontScale + delta)));
+		const raise = (delta: number) => Math.min(RAISE_MAX, Math.max(-RAISE_MAX, settings.raise + delta));
 
 		const rows: Node[] = [
 			navRow('Series', this.state.entryName ?? '—', () => this.openPanel('series'), { name: 'Change series' }),
@@ -402,20 +409,24 @@ export class Ui {
 			h('div', { class: 'divider' }),
 			row('Place',
 				group([
-					button('Top', update({ position: 'top' }), { on: settings.position === 'top' }),
-					button('Bottom', update({ position: 'bottom' }), { on: settings.position === 'bottom' }),
+					button('Top', update({ position: 'top', raise: 0 }), { on: settings.position === 'top' }),
+					button('Bottom', update({ position: 'bottom', raise: 0 }), { on: settings.position === 'bottom' }),
 				]),
 				group([
-					button('A−', update({ fontScale: fontScale(-0.1) }), { label: 'Smaller' }),
-					button('A+', update({ fontScale: fontScale(0.1) }), { label: 'Larger' }),
+					button(icon('up'), update({ raise: raise(RAISE_STEP) }), { label: 'Move up' }),
+					button(icon('down'), update({ raise: raise(-RAISE_STEP) }), { label: 'Move down' }),
 				], true),
 			),
-			row('Readings',
+			row('Text',
 				group([
 					button('ふりがな', update({ readings: 'furigana' }), { on: settings.readings === 'furigana' }),
 					button('Romaji', update({ readings: 'romaji' }), { on: settings.readings === 'romaji' }),
 					button('Off', update({ readings: 'off' }), { on: settings.readings === 'off' }),
 				]),
+				group([
+					button('A−', update({ fontScale: fontScale(-0.1) }), { label: 'Smaller' }),
+					button('A+', update({ fontScale: fontScale(0.1) }), { label: 'Larger' }),
+				], true),
 			),
 			row('Show',
 				h('div', { class: 'toggles' },

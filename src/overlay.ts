@@ -17,6 +17,8 @@ const CSS = `
 	font-family: "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic UI", Meiryo, sans-serif;
 	font-weight: 600; line-height: 1.2; letter-spacing: 0.02em; text-align: center; color: #fff;
 }
+/* the viewer's own up/down adjustment (--anisub-raise, set by layout) */
+.anisub-lines { translate: 0 calc(-1 * var(--anisub-raise, 0px)); }
 .anisub-lines:empty, .anisub-lines[hidden] { display: none !important; }
 .anisub-lines.anisub-background { background: rgba(0, 0, 0, 0.62); }
 .anisub-lines.anisub-top { top: 3%; }
@@ -24,8 +26,9 @@ const CSS = `
 .anisub-lines.anisub-bottom { bottom: max(5%, 44px); }
 /* without the site's English lines in the block, sit above where burned-in subtitles usually are */
 .anisub-lines.anisub-bottom.anisub-above-hardsubs { bottom: max(18%, 80px); }
-/* control bars with a seek bar above them take about the bottom fifth of phone players */
-.anisub-lines.anisub-bottom.anisub-above-controls { bottom: max(22%, 88px); }
+/* --anisub-controls: how far the player's control bar and seek bar reach into the picture (set by layout) */
+.anisub-lines.anisub-bottom.anisub-above-controls { bottom: max(5%, 44px, var(--anisub-controls, 0px)); }
+.anisub-lines.anisub-bottom.anisub-above-hardsubs.anisub-above-controls { bottom: max(18%, 80px, var(--anisub-controls, 0px)); }
 /* English lines wrap only at the block's width, keeping the block wide and short */
 .anisub-line, .anisub-english {
 	pointer-events: auto; user-select: text; -webkit-user-select: text; cursor: text; white-space: normal;
@@ -64,6 +67,8 @@ const BLOCK_WIDTH = 0.94;
 
 export type DisplayOptions = {
 	position: 'top' | 'bottom';
+	/** Move up by this % of the picture height (negative: down). */
+	raise: number;
 	fontScale: number;
 	readings: 'furigana' | 'romaji' | 'off';
 	background: boolean;
@@ -244,6 +249,8 @@ export class Overlay {
 		style.setProperty('height', `${rect.height}px`, 'important');
 		const fontSize = Math.max(14, rect.height * 0.05 * this.options.fontScale);
 		style.setProperty('font-size', `${fontSize}px`, 'important');
+		style.setProperty('--anisub-controls', `${controlsOverlap(box, rect)}px`);
+		style.setProperty('--anisub-raise', `${(rect.height * this.options.raise) / 100}px`);
 		this.fitLines();
 		this.onLayout(rect);
 	}
@@ -259,6 +266,21 @@ export class Overlay {
 		if (fullscreen.contains(this.video)) return fullscreen;
 		return document.body ?? document.documentElement;
 	}
+}
+
+// players draw their control bar and seek bar along the bottom of the video element, about this tall
+const CONTROLS_SHARE = 0.2;
+const CONTROLS_MIN_PX = 52;
+const CONTROLS_GAP_PX = 6;
+
+/**
+ * How far the player's controls reach up into the picture, in px. In a letterboxed picture (portrait fullscreen)
+ * the controls sit in the black bar below it and overlap nothing.
+ */
+function controlsOverlap(box: DOMRect, picture: DOMRect): number {
+	const controlsHeight = Math.max(CONTROLS_MIN_PX, box.height * CONTROLS_SHARE);
+	const barBelowPicture = box.bottom - picture.bottom;
+	return Math.max(0, Math.round(controlsHeight - barBelowPicture + CONTROLS_GAP_PX));
 }
 
 /**

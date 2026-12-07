@@ -443,6 +443,7 @@ export class Controller {
 function displayOptions(settings: Settings) {
 	return {
 		position: settings.position,
+		raise: settings.raise,
 		fontScale: settings.fontScale,
 		readings: settings.readings,
 		background: settings.background,

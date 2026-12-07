@@ -14,6 +14,8 @@ export type Settings = {
 	readings: 'furigana' | 'romaji' | 'off';
 	/** Where the block sits; at the bottom it joins the site's English subtitles. */
 	position: 'top' | 'bottom';
+	/** How far the block is moved up from its usual place, in % of the video height; negative moves it down. */
+	raise: number;
 	/** Multiplier on the default font size (5 % of the video height). */
 	fontScale: number;
 	background: boolean;
@@ -31,6 +33,7 @@ export const DEFAULT_SETTINGS: Settings = {
 	enabled: true,
 	readings: 'furigana',
 	position: 'bottom',
+	raise: 0,
 	fontScale: 1,
 	background: true,
 	dropSigns: true,
