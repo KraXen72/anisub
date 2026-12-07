@@ -53,13 +53,19 @@ export function startAniSub(store: Store, build: Build) {
 }
 
 /**
- * Typing a 60-character key on a tablet is error-prone, so the key can also be set by opening
- * `https://jimaku.cc/#anisub-key=<key>` once (e.g. from a message). Only jimaku.cc pages are trusted with this.
+ * Typing a 60-character key on a tablet is error-prone, so the key can also be set by opening a link with it
+ * once (e.g. from a message): AniSub's setup page, `https://kraxen72.github.io/anisub/#anisub-key=<key>`, or
+ * `https://jimaku.cc/#anisub-key=<key>`. Only these pages are trusted with this.
  *
  * Read when this script starts, before the extension build's storage has loaded: with both the userscript
  * and the extension installed, each copy has to read the key before either removes it from the address.
  */
-const setupKey = location.hostname === 'jimaku.cc' ? /^#anisub-key=([\w-]{20,})$/.exec(location.hash)?.[1] : undefined;
+const KEY_SETUP_PAGES = [
+	{ hostname: 'jimaku.cc', pathPrefix: '/' },
+	{ hostname: 'kraxen72.github.io', pathPrefix: '/anisub/' },
+];
+const onKeySetupPage = KEY_SETUP_PAGES.some(({ hostname, pathPrefix }) => location.hostname === hostname && location.pathname.startsWith(pathPrefix));
+const setupKey = onKeySetupPage ? /^#anisub-key=([\w-]{20,})$/.exec(location.hash)?.[1] : undefined;
 
 function saveKeyFromSetupLink(store: Store) {
 	if (!setupKey) return;

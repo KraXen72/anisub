@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { seriesKey } from '../../src/jimaku/match.ts';
 import { installAniSub, localDictionary } from '../harness/anisub.ts';
@@ -70,6 +71,38 @@ test('the setup link saves the key, shows one banner and removes the key from th
 	await expect(page.locator('#anisub-key-saved')).toHaveCount(1);
 	await expect.poll(() => page.url()).toBe('https://jimaku.cc/');
 });
+
+const SETUP_PAGE = readFileSync(new URL('../../docs/index.html', import.meta.url), 'utf8');
+
+test('the setup page saves the key from its link and shows both steps done', async ({ page, context }) => {
+	const harness = await installAniSub(context, { builds: ['extension'] });
+	await context.route('https://kraxen72.github.io/**', (route) => route.fulfill({ contentType: 'text/html', body: SETUP_PAGE }));
+	const key = 'abcdefghijklmnopqrstuvwxyz0123456789';
+	await page.goto(`https://kraxen72.github.io/anisub/#anisub-key=${key}`);
+
+	await expect.poll(() => harness.values.get('apiKey')).toBe(key);
+	await expect(page.locator('#ready')).toBeVisible();
+	await expect(page.locator('#step-install')).toHaveClass(/done/);
+	await expect(page.locator('#step-key')).toHaveClass(/done/);
+	await expect.poll(() => page.url()).toBe('https://kraxen72.github.io/anisub/');
+});
+
+test('the setup page without a key offers to make a setup link', async ({ page, context }) => {
+	await context.route('https://kraxen72.github.io/**', (route) => route.fulfill({ contentType: 'text/html', body: SETUP_PAGE }));
+	await page.goto('https://kraxen72.github.io/anisub/');
+	await expect(page.locator('#viewer')).toBeHidden();
+	await page.locator('#key-input').fill('abcdefghijklmnopqrstuvwxyz0123456789');
+	await expect(page.locator('#link')).toHaveText('https://kraxen72.github.io/anisub/#anisub-key=abcdefghijklmnopqrstuvwxyz0123456789');
+});
+
+test('other pages on the same GitHub Pages host are not trusted with a key', async ({ page, context }) => {
+	const harness = await installAniSub(context, { builds: ['extension'] });
+	await context.route('https://kraxen72.github.io/**', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><p>other</p>' }));
+	await page.goto('https://kraxen72.github.io/other-project/#anisub-key=abcdefghijklmnopqrstuvwxyz0123456789');
+	await page.waitForTimeout(1500);
+	expect(harness.values.get('apiKey')).toBeUndefined();
+});
+
 test('the extension options page saves the key and the setup toggles, and forgets per-series data', async ({ page }) => {
 	await page.addInitScript(() => {
 		const stored: Record<string, unknown> = { settings: { dropSigns: true, autoSync: true }, 'series:frieren': { entryId: 1 }, apiKey: 'old-key' };

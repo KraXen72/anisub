@@ -1,0 +1,12 @@
+{
+	"summary": {
+		"en-US": "Japanese subtitles with furigana from Jimaku on top of anime streaming sites, next to the site's own English line."
+	},
+	"description": {
+		"en-US": "AniSub finds the series and episode on the page you're watching, downloads the matching Japanese subtitles from Jimaku (jimaku.cc), and shows them over the video with readings above the kanji. The site's English line moves into the same block. Timing is lined up with the site's English subtitles automatically, and can be adjusted by tapping a line when you hear it. The subtitle text can be selected, so dictionary add-ons such as Yomitan can look words up.\n\nYou need a free Jimaku API key. AniSub sends the series title from the page to Jimaku to find the subtitles; nothing else leaves your browser."
+	},
+	"categories": ["language-support", "photos-music-videos"],
+	"version": {
+		"license": "AGPL-3.0-only"
+	}
+}

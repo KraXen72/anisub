@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="referrer" content="no-referrer">
+	<title>AniSub setup</title>
+	<style>
+		:root {
+			--bg: #fffcf0; --surface: #f2f0e5; --border: #cecdc3; --text: #100f0f; --muted: #6f6e69;
+			--accent: #24837b; --accent-text: #fff; --done: #66800b;
+			color-scheme: light dark;
+		}
+		@media (prefers-color-scheme: dark) {
+			:root { --bg: #100f0f; --surface: #1c1b1a; --border: #403e3c; --text: #cecdc3; --muted: #878580; --accent: #3aa99f; --accent-text: #100f0f; --done: #879a39; }
+		}
+		* { box-sizing: border-box; }
+		body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.5 system-ui, sans-serif; }
+		main { max-width: 640px; margin: 0 auto; padding: 20px 16px 48px; }
+		h1 { font-size: 26px; margin: 0 0 4px; }
+		h1 span { color: var(--accent); }
+		h2 { font-size: 20px; margin: 32px 0 8px; }
+		p { margin: 8px 0; }
+		.lead { color: var(--muted); margin-bottom: 20px; }
+		ol.steps { list-style: none; padding: 0; margin: 0; counter-reset: step; }
+		ol.steps > li { counter-increment: step; position: relative; padding: 16px 16px 16px 60px; margin: 12px 0; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+		ol.steps > li::before { content: counter(step); position: absolute; left: 16px; top: 16px; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--accent-text); font-weight: 700; display: grid; place-items: center; }
+		ol.steps > li.done::before { content: '✓'; background: var(--done); }
+		ol.steps > li h3 { margin: 2px 0 6px; font-size: 18px; }
+		.button { display: inline-block; margin-top: 8px; padding: 14px 20px; border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-text); font: 600 18px/1.2 system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+		.button.secondary { background: transparent; color: var(--accent); border: 2px solid var(--accent); }
+		.note { color: var(--muted); font-size: 15px; }
+		.ready { padding: 16px; border-radius: 8px; background: var(--done); color: #fff; font-weight: 600; }
+		input[type=text] { width: 100%; padding: 12px; font: 16px ui-monospace, monospace; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); }
+		output { display: block; margin-top: 10px; padding: 12px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); font: 14px ui-monospace, monospace; word-break: break-all; }
+		.row { display: flex; gap: 8px; flex-wrap: wrap; }
+		table { border-collapse: collapse; width: 100%; }
+		td { padding: 8px 8px 8px 0; vertical-align: top; border-top: 1px solid var(--border); }
+		td:first-child { font-weight: 600; white-space: nowrap; }
+		[hidden] { display: none !important; }
+	</style>
+</head>
+<body>
+<main>
+	<h1>Ani<span>Sub</span></h1>
+	<p class="lead">Japanese subtitles with furigana on anime sites, next to the site's English line.</p>
+
+	<!-- shown when the link carries a Jimaku key: the viewer's two-step setup -->
+	<section id="viewer" hidden>
+		<p id="not-firefox" class="note" hidden>Open this link in <strong>Firefox</strong>: AniSub is a Firefox add-on.</p>
+		<ol class="steps">
+			<li id="step-install">
+				<h3>Add AniSub to Firefox</h3>
+				<p>On the next page, tap <strong>Add to Firefox</strong>, then <strong>Add</strong>. Then come back to this page with the back button.</p>
+				<a class="button" id="amo-link" href="https://addons.mozilla.org/firefox/addon/anisub/">Add AniSub to Firefox</a>
+			</li>
+			<li id="step-key">
+				<h3>Finish setup</h3>
+				<p>Saves your Jimaku key in AniSub.</p>
+				<button class="button" id="finish" type="button">Finish setup</button>
+			</li>
+		</ol>
+		<p id="ready" class="ready" hidden>All set. Open an episode on your anime site and press play: Japanese subtitles appear after a few seconds.</p>
+		<p id="key-gone" class="note" hidden>This page no longer has your key in its address. Open the link you were sent again.</p>
+	</section>
+
+	<!-- shown otherwise: for whoever sets AniSub up -->
+	<section id="setup">
+		<h2>Make a setup link</h2>
+		<p>Send this link to the person who will watch. It installs AniSub and saves the key in two steps, without typing the key.</p>
+		<p class="note">Get a free key on <a href="https://jimaku.cc">jimaku.cc</a>: sign in, open <strong>Account</strong> and create an API key.</p>
+		<input type="text" id="key-input" placeholder="Paste the Jimaku API key" autocomplete="off" spellcheck="false">
+		<output id="link" hidden></output>
+		<div class="row">
+			<button class="button" id="copy" type="button" hidden>Copy link</button>
+			<button class="button secondary" id="share" type="button" hidden>Share…</button>
+		</div>
+		<p class="note">The key stays in the part of the link after <code>#</code>, which browsers don't send to any server.</p>
+
+		<h2>Install on this device</h2>
+		<table>
+			<tr><td>Firefox<br>(Android, desktop)</td><td><a href="https://addons.mozilla.org/firefox/addon/anisub/">AniSub on addons.mozilla.org</a>. Updates come automatically.</td></tr>
+			<tr><td>Brave, Chrome, Edge</td><td>Download <code>anisub-…-chromium.zip</code> from the <a href="https://github.com/KraXen72/anisub/releases/latest">latest release</a> and unzip it. Open <code>brave://extensions</code> (or <code>chrome://extensions</code>), switch on <strong>Developer mode</strong>, tap <strong>Load unpacked</strong> and pick the folder. Repeat for new versions.</td></tr>
+			<tr><td>Userscript</td><td>With Violentmonkey installed, open <a href="https://github.com/KraXen72/anisub/releases/latest/download/anisub.user.js">anisub.user.js</a>. Violentmonkey keeps it up to date.</td></tr>
+		</table>
+		<p class="note">Optional: <a href="https://addons.mozilla.org/firefox/addon/ublock-origin/">uBlock Origin</a> against pop-up ads, and <a href="https://addons.mozilla.org/firefox/addon/yomitan/">Yomitan</a> to look up a word by tapping its first character.</p>
+		<p class="note"><a href="https://github.com/KraXen72/anisub">Source code and full guide</a></p>
+	</section>
+</main>
+<script>
+	const KEY_PATTERN = /^#anisub-key=([\w-]{20,})$/;
+	const DONE_FLAG = 'anisub-setup-done';
+	const byId = (id) => document.getElementById(id);
+
+	// AniSub's extension marks every page's <html> as soon as it runs; after saving a key it shows this banner
+	const isInstalled = () => document.documentElement.hasAttribute('data-anisub-extension') || Boolean(byId('anisub-key-saved'));
+	const keySaved = () => Boolean(byId('anisub-key-saved')) || sessionStorage.getItem(DONE_FLAG) === '1';
+
+	function showViewerSteps() {
+		byId('viewer').hidden = false;
+		byId('setup').hidden = true;
+		byId('not-firefox').hidden = /Firefox\//.test(navigator.userAgent);
+		byId('finish').addEventListener('click', () => location.reload());
+
+		const update = () => {
+			if (byId('anisub-key-saved')) sessionStorage.setItem(DONE_FLAG, '1');
+			const saved = keySaved();
+			byId('step-install').classList.toggle('done', isInstalled() || saved);
+			byId('step-key').classList.toggle('done', saved);
+			byId('ready').hidden = !saved;
+			// AniSub removes the key from the address after saving it; without either, the link has to be opened again
+			byId('key-gone').hidden = saved || KEY_PATTERN.test(location.hash);
+		};
+		update();
+		// watch only AniSub's two signals; watching this page's own changes would call update() in a loop
+		const observer = new MutationObserver(update);
+		observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-anisub-extension'] });
+		observer.observe(document.body, { childList: true });
+	}
+
+	function setUpLinkMaker() {
+		const input = byId('key-input');
+		const link = () => `${location.origin}${location.pathname}#anisub-key=${input.value.trim()}`;
+		input.addEventListener('input', () => {
+			const valid = /^[\w-]{20,}$/.test(input.value.trim());
+			byId('link').hidden = byId('copy').hidden = !valid;
+			byId('share').hidden = !valid || !navigator.share;
+			byId('link').textContent = valid ? link() : '';
+		});
+		byId('copy').addEventListener('click', async () => {
+			await navigator.clipboard.writeText(link());
+			byId('copy').textContent = 'Copied';
+		});
+		byId('share').addEventListener('click', () => navigator.share({ title: 'AniSub setup', url: link() }).catch(() => {}));
+	}
+
+	if (KEY_PATTERN.test(location.hash) || sessionStorage.getItem(DONE_FLAG) === '1') showViewerSteps();
+	setUpLinkMaker();
+</script>
+</body>
+</html>
