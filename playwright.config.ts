@@ -34,7 +34,7 @@ export default defineConfig({
 			// local fixture sites: deterministic, run on every change
 			name: 'fixtures',
 			testDir: 'test/e2e',
-			// a tablet in landscape, like her Lenovo Tab
+			// a tablet in landscape, the main target device
 			use: { ...devices['Galaxy Tab S4 landscape'], ...browser },
 		},
 		{

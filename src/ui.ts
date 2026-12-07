@@ -275,7 +275,7 @@ export class Ui {
 		}
 		this.button.addEventListener('click', () => this.toggleSheet(), { signal });
 
-		// show the button briefly whenever she touches or moves over the video, like player controls
+		// show the button briefly whenever the viewer touches or moves over the video, like player controls
 		for (const type of ['pointermove', 'pointerdown', 'touchstart']) {
 			document.addEventListener(type, (event) => this.noteActivity(event), { signal, capture: true, passive: true });
 		}
@@ -318,7 +318,7 @@ export class Ui {
 		this.host.remove();
 	}
 
-	/** Visible while paused, while the sheet is open, or shortly after she touched the video. */
+	/** Visible while paused, while the sheet is open, or shortly after the viewer touched the video. */
 	private updateButton() {
 		const recentlyActive = Date.now() - this.lastActivity < HIDE_AFTER_MS;
 		const visible = this.video.paused || this.isOpen() || recentlyActive;
@@ -533,7 +533,7 @@ export class Ui {
 		this.actions.chooseFile(file);
 	}
 
-	/** "Sync to line": she taps the line at the moment she hears it; the offset follows from the tap time. */
+	/** "Sync to line": the viewer taps the line at the moment she hears it; the offset follows from the tap time. */
 	private syncPanel(): Node[] {
 		const { cues, current } = this.actions.syncLines();
 		const list = h('div', { class: 'list sync-lines' });

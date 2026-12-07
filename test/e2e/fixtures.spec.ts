@@ -307,7 +307,7 @@ test('sync to line: tapping the line being spoken sets the offset', async ({ pag
 
 	await openSheet(scope);
 	await sheet(scope).getByRole('button', { name: 'Sync to line' }).click();
-	// she hears cue 5 (file time 35 s) at video time 20 s
+	// the viewer hears cue 5 (file time 35 s) at video time 20 s
 	await sheet(scope).locator('.sync-lines button', { hasText: clipCue(3, 5).text }).click();
 
 	await expect.poll(() => harness.values.get(`offset:${FRIEREN_KEY}@127.0.0.1`)).toBeDefined();

@@ -14,7 +14,7 @@ installFullscreenPatch();
 if (window.top === window) registerMenu();
 startAniSub(store, 'userscript');
 
-/** Settings for the person setting AniSub up, kept out of her way in the Violentmonkey menu. */
+/** Settings for the person setting AniSub up, kept out of the viewer's way in the Violentmonkey menu. */
 function registerMenu() {
 	GM_registerMenuCommand('AniSub: set Jimaku API key', () => {
 		const key = window.prompt('Jimaku API key (from jimaku.cc → Account):', store.apiKey());

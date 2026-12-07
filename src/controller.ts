@@ -243,7 +243,7 @@ export class Controller {
 
 	/**
 	 * Read the site's subtitle lines, show them above the Japanese, and line up the Japanese file with them.
-	 * The timing estimate is only applied when she hasn't set an offset for this series on this site, and it is
+	 * The timing estimate is only applied when the viewer hasn't set an offset for this series on this site, and it is
 	 * not saved, so each episode gets its own.
 	 *
 	 * Players often load subtitles after the video starts, so this reads again a few times. Some load a signs-only

@@ -33,7 +33,7 @@ test('the offset shifts subtitle time against video time', () => {
 });
 
 test('sync to line: the tapped line then starts when it was spoken', () => {
-	// line starts at 65 s in the file; she hears it at video time 60 s and taps a moment later
+	// line starts at 65 s in the file; the viewer hears it at video time 60 s and taps a moment later
 	const cue = { start: 65_000, end: 67_000, text: '' };
 	const tapAt = 60 + TAP_REACTION_MS / 1000;
 	const offset = offsetFromTap(cue, tapAt);

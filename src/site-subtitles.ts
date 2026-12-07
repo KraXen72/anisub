@@ -99,7 +99,7 @@ let cssAdded = false;
 
 /**
  * Hides the site's own subtitle rendering while AniSub shows the same English lines next to the Japanese,
- * so she reads both together instead of two blocks at opposite ends of the video.
+ * so the viewer reads both together instead of two blocks at opposite ends of the video.
  */
 export class SiteSubtitleHider {
 	private readonly video: HTMLVideoElement;

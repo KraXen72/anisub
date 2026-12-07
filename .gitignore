@@ -1,7 +1,9 @@
 .env
+.env.*
 node_modules/
 _artifacts/
 .playwright-cli/
 test-results/
 dist/
 test/media/
+web-ext-artifacts/

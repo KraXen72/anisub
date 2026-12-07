@@ -37,7 +37,7 @@ export function activeCueIndices(cues: readonly Cue[], time: number): number[] {
 export const TAP_REACTION_MS = 250;
 
 /**
- * Offset that makes `cue` start at the moment she tapped it in "Sync to line" mode.
+ * Offset that makes `cue` start at the moment the viewer tapped it in "Sync to line" mode.
  * The line was spoken slightly before the tap, so the reaction time is subtracted from the tap time.
  */
 export function offsetFromTap(cue: Cue, tapVideoSeconds: number): number {

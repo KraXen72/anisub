@@ -4,7 +4,7 @@ import { jimakuMock } from '../harness/jimaku-mock.ts';
 
 const SITE = 'http://127.0.0.1:8701';
 
-// Screens the sheet must fit: phone sizes from a Galaxy A55 (411 × 891 CSS px), tablet from an 11" Lenovo Tab.
+// Screens the sheet must fit: phone sizes from a Galaxy A55 (411 × 891 CSS px), tablet from an 11" Android tablet.
 const SCREENS = [
 	{ name: 'phone portrait, inline player', width: 411, height: 891, fullscreen: false, fitsWithoutScrolling: false },
 	{ name: 'phone landscape, fullscreen', width: 891, height: 411, fullscreen: true, fitsWithoutScrolling: true },

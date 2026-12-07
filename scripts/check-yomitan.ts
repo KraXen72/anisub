@@ -3,7 +3,7 @@
  *
  * Needs an unpacked Yomitan Chrome build and a JMdict dictionary zip from
  * https://github.com/yomidevs/yomitan/releases and https://github.com/yomidevs/jmdict-yomitan/releases:
- *   YOMITAN_DIR=C:/Sandbox/yomitan/ext YOMITAN_DICTIONARY=C:/Sandbox/yomitan/JMdict_english_without_proper_names.zip \
+ *   YOMITAN_DIR=path/to/yomitan/ext YOMITAN_DICTIONARY=path/to/JMdict_english_without_proper_names.zip \
  *   node scripts/check-yomitan.ts
  * The fixture server must be running (pnpm serve) and the script built (pnpm build).
  */

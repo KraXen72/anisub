@@ -29,7 +29,7 @@ AniSub comes in two forms. Pick one.
 
 Violentmonkey checks that link for new versions by itself.
 
-**B. Firefox extension (one install, no Violentmonkey):** this needs AniSub to be listed on addons.mozilla.org first. Then she finds **AniSub** in the same Add-ons manager list and taps **+**, like the others. Opening the `.xpi` file from the release page doesn't work on Android: Firefox only downloads it. The extension has the same features. Its settings are under **Add-ons manager → AniSub → Settings**, where Violentmonkey has a menu.
+**B. Firefox extension (one install, no Violentmonkey):** this needs AniSub to be listed on addons.mozilla.org first. Then find **AniSub** in the same Add-ons manager list and taps **+**, like the others. Opening the `.xpi` file from the release page doesn't work on Android: Firefox only downloads it. The extension has the same features. Its settings are under **Add-ons manager → AniSub → Settings**, where Violentmonkey has a menu.
 
 If both are installed, AniSub runs once: the extension takes over and the userscript stays out of the way.
 
@@ -49,16 +49,16 @@ The key can also be typed in later: in the 字 sheet, or in Violentmonkey's menu
 
 ### 4. Word look-up (optional)
 
-**Yomitan** shows a word's meaning when she taps it. Add it from the Add-ons manager like the others. Yomitan then opens its welcome page: tap **Get recommended dictionaries…** and **Download** next to **Jitendex**, a Japanese–English dictionary. The import takes about a minute. AniSub's subtitles are ordinary text, so Yomitan can read them, and it looks up the word, not the furigana over it.
+**Yomitan** shows a word's meaning when the viewer taps it. Add it from the Add-ons manager like the others. Yomitan then opens its welcome page: tap **Get recommended dictionaries…** and **Download** next to **Jitendex**, a Japanese–English dictionary. The import takes about a minute. AniSub's subtitles are ordinary text, so Yomitan can read them, and it looks up the word, not the furigana over it.
 
 ### 5. Try it
 
-Open any episode on her usual site and start playing. The first time, the furigana dictionary downloads (about 17 MB), so readings appear after about 20 seconds; later episodes are quicker.
+Open any episode on the viewer's usual site and start playing. The first time, the furigana dictionary downloads (about 17 MB), so readings appear after about 20 seconds; later episodes are quicker.
 
 - If the right series loads, a short message says so, for example "Japanese subs: Frieren ep 3 ✓".
 - If AniSub isn't sure which series it is, it opens the 字 sheet with a search box. Pick the series once; AniSub remembers it for every later episode, also on other sites.
 
-## Part 2: for her
+## Part 2: for the viewer
 
 **Open the episode and press play.** Japanese subtitles appear at the bottom, with the readings above the kanji and the English line above them.
 
@@ -76,9 +76,9 @@ Open any episode on her usual site and start playing. The first time, the furiga
 
 ## Part 3: check on the real tablet (about 5 minutes)
 
-Tick each line on her tablet, on the site she actually uses:
+Tick each line on the tablet, on the site the viewer actually uses:
 
-1. ☐ An episode of a series she has never opened shows Japanese subtitles within 30 seconds, with readings over kanji.
+1. ☐ An episode of a series never opened before shows Japanese subtitles within 30 seconds, with readings over kanji.
 2. ☐ The subtitles are within half a second of the voices, or one tap on **Sync to a spoken line** fixes it.
 3. ☐ Fullscreen: the subtitles stay visible, also after turning the tablet.
 4. ☐ The 字 button appears when the player's controls appear, and the sheet fits on screen without cutting off buttons.
