@@ -55,15 +55,28 @@ export function startAniSub(store: Store, build: Build) {
 /**
  * Typing a 60-character key on a tablet is error-prone, so the key can also be set by opening
  * `https://jimaku.cc/#anisub-key=<key>` once (e.g. from a message). Only jimaku.cc pages are trusted with this.
+ *
+ * Read when this script starts, before the extension build's storage has loaded: with both the userscript
+ * and the extension installed, each copy has to read the key before either removes it from the address.
  */
-function saveKeyFromSetupLink(store: Store) {
-	const match = /^#anisub-key=([\w-]{20,})$/.exec(location.hash);
-	if (location.hostname !== 'jimaku.cc' || !match) return;
+const setupKey = location.hostname === 'jimaku.cc' ? /^#anisub-key=([\w-]{20,})$/.exec(location.hash)?.[1] : undefined;
 
-	store.setApiKey(match[1]);
-	history.replaceState(null, '', location.pathname + location.search);
+function saveKeyFromSetupLink(store: Store) {
+	if (!setupKey) return;
+	store.setApiKey(setupKey);
+
+	// keep the key out of the address bar and history, once every copy of AniSub has started
+	const removeKeyFromAddress = () => {
+		if (location.hash.startsWith('#anisub-key=')) history.replaceState(null, '', location.pathname + location.search);
+	};
+	if (document.readyState === 'complete') removeKeyFromAddress();
+	else window.addEventListener('load', removeKeyFromAddress, { once: true });
+
 	const show = () => {
+		// a second copy of AniSub (userscript and extension) saved the key too
+		if (document.getElementById('anisub-key-saved')) return;
 		const banner = document.createElement('div');
+		banner.id = 'anisub-key-saved';
 		banner.textContent = 'AniSub: Jimaku API key saved ✓ You can close this tab.';
 		banner.style.cssText =
 			'position:fixed;top:0;left:0;right:0;z-index:2147483647;padding:16px;background:#24837b;color:#fff;font:600 18px/1.4 system-ui,sans-serif;text-align:center';

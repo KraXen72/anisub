@@ -56,3 +56,17 @@ test('with both the extension and the userscript installed, only the extension s
 	await expect(scope.locator('.anisub-root')).toHaveCount(1);
 	await expect(scope.locator('.anisub-lines')).toHaveCount(1);
 });
+
+test('the setup link saves the key, shows one banner and removes the key from the address, with both builds installed', async ({ page, context }) => {
+	const harness = await installAniSub(context, { builds: ['userscript', 'extension'] });
+	await context.route('https://jimaku.cc/**', (route) =>
+		route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Jimaku</title><p>jimaku</p>' }),
+	);
+	const key = 'abcdefghijklmnopqrstuvwxyz0123456789';
+	await page.goto(`https://jimaku.cc/#anisub-key=${key}`);
+
+	await expect.poll(() => harness.values.get('apiKey')).toBe(key);
+	await expect(page.locator('#anisub-key-saved')).toHaveText(/key saved/);
+	await expect(page.locator('#anisub-key-saved')).toHaveCount(1);
+	await expect.poll(() => page.url()).toBe('https://jimaku.cc/');
+});

@@ -276,7 +276,8 @@ export async function installUserscript(url) {
 	for (let attempt = 0; attempt < 20; attempt++) {
 		await sleep(1000);
 		try {
-			return tapText('^(Install|Reinstall|Update)\\b');
+			// Violentmonkey's button reads e.g. "Reinstall (Ctrl-Enter)"; Firefox's own notices may also start with "Update"
+			return tapText('^(Install|Reinstall|Update)\\s*\\(Ctrl-Enter\\)$');
 		} catch {
 			// the install page is still loading
 		}
