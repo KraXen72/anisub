@@ -21,7 +21,7 @@ Approach A (asbplayer) was not benchmarked. Loading a Jimaku file by hand throug
 
 ## Sites
 
-Tested on a Galaxy A55 phone (Firefox Nightly 164, 411 × 891 CSS px) with the extension. The userscript was also tested on reanime. Three series were tested on anipm, two on reanime, uniquestream and mkissa. "Fullscreen" means the player's own fullscreen button, then turning the phone to landscape.
+Tested on a Galaxy A55 phone (Firefox Nightly 164, 411 × 891 CSS px) with the extension (reanime, anipm, uniquestream) and the userscript (reanime, anipm, mkissa). Three series were tested on anipm, two on reanime, uniquestream and mkissa. "Fullscreen" means the player's own fullscreen button, then turning the phone to landscape.
 
 | Site | Player | Detected | Taps | Inline / fullscreen / rotated | English | Auto-sync |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -44,7 +44,7 @@ Notes:
 - On desktop Brave, the same three sites loaded the right entry with no taps (`pnpm test:live`).
 - mkissa.to shows Cloudflare's "verify you are human" check before the site. On the phone it was passed by hand, then the episode page worked normally. Automated desktop browsers get the same check, so `pnpm test:live` doesn't cover mkissa.
 - Heroman on mkissa first showed "No Japanese subs". Jimaku's episode filter misses its files, whose names carry the air date (`Heroman_-_02_[04-08_18-00-00]`), and AniSub read that date as episodes 4–8. Both are fixed: AniSub ignores dates in file names and, when the filter finds nothing usable, matches the episode in the entry's full file list. Episode 1 has no file on Jimaku.
-- Heroman's only Japanese files are TV broadcast recordings. At 06:50 the Japanese line didn't match the burned-in English, so these need **Sync to a spoken line**, and possibly again after each ad break.
+- Heroman's only Japanese files are TV broadcast recordings. At 06:50 the Japanese line didn't match the burned-in English and the site shows no English text for auto-sync, so these need **Sync to a spoken line**.
 - Without English text (mkissa's burned-in English), auto-sync has nothing to compare and leaves the timing as it is; **Sync to a spoken line** still works.
 
 ## What is custom and what is reused
