@@ -78,7 +78,7 @@ export async function resolveFile(
 
 /**
  * An entry's files for one episode, best first. Jimaku's episode filter misses files whose names it can't read, such
- * as `Heroman_-_02_[04-08_18-00-00]`, so when it returns no usable file AniSub ranks the entry's full list itself.
+ * as `Heroman_-_02_[04-08_18-00-00]`, so when it returns no files AniSub ranks the entry's full list itself.
  */
 export async function episodeFiles(
 	client: JimakuClient,
@@ -87,7 +87,7 @@ export async function episodeFiles(
 	signature?: string,
 ): Promise<RankedFile<JimakuFile>[]> {
 	const filtered = rankFiles(await client.files(entryId, episode), episode, signature);
-	if (episode === undefined || filtered.some((choice) => choice.score >= 0)) return filtered;
+	if (episode === undefined || filtered.length > 0) return filtered;
 
 	// the full list holds every episode; keep only files whose names name this one
 	const all = rankFiles(await client.files(entryId), episode, signature);

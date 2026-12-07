@@ -118,7 +118,7 @@ test("finds the episode in the entry's full file list when Jimaku's episode filt
 	assert.deepEqual(requests, ['https://jimaku.cc/api/entries/1076/files?episode=2', 'https://jimaku.cc/api/entries/1076/files']);
 });
 
-test("uses Jimaku's episode filter alone when it returns a usable file", async () => {
+test("uses Jimaku's episode filter alone when it returns files", async () => {
 	const requests: string[] = [];
 	const choices = await episodeFiles(heromanClient(requests), 1076, 3);
 	assert.equal(choices[0].file.name, HEROMAN_FILES[2].name);
