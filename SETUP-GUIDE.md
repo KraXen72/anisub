@@ -13,45 +13,28 @@ You need the tablet and a Jimaku API key: sign in at [jimaku.cc](https://jimaku.
 
 Anime sites are full of pop-up ads, so don't skip uBlock Origin.
 
-### 2. AniSub
+### 2. AniSub and the Jimaku key
 
-AniSub comes in two forms. Pick one.
+The [setup page](https://kraxen72.github.io/anisub/) turns the key into a link that installs AniSub and saves the key, so nobody has to type a 60-character key on the tablet.
 
-**A. Userscript (tested on a phone):**
+1. On your own device, open the [setup page](https://kraxen72.github.io/anisub/), paste the key and tap **Copy link** or **Share…**.
+2. Send the link to the tablet, in a message or email, and open it there in Firefox.
+3. Tap **Add AniSub to Firefox**, then **Add to Firefox** and **Add**.
+4. Go back to the setup page and tap **Finish setup**. The page says **All set**.
 
-1. In the same Add-ons manager list, add **Violentmonkey**.
+Firefox keeps AniSub up to date. Its settings are under **⋮ → Add-ons → Add-ons manager → AniSub → Settings**. The key can also be typed in there, or in the 字 sheet.
 
-   ![Firefox asking to add Violentmonkey](docs/setup/1-violentmonkey-add.jpg)
+**Userscript instead of the extension:** add **Violentmonkey** from the Add-ons manager, then open the `anisub.user.js` link from the [latest release](https://github.com/KraXen72/anisub/releases/latest) and tap **Install**. Violentmonkey keeps it up to date. To set the key, open `https://jimaku.cc/#anisub-key=YOUR_KEY` on the tablet: a green bar says the key is saved.
 
-2. Open the `anisub.user.js` link from the [latest release](https://github.com/KraXen72/anisub/releases/latest) in Firefox. Violentmonkey shows the script; tap **Install**.
-
-   ![Violentmonkey's install page for AniSub](docs/setup/2-anisub-install.jpg)
-
-Violentmonkey checks that link for new versions by itself.
-
-**B. Firefox extension (one install, no Violentmonkey):** this needs AniSub to be listed on addons.mozilla.org first. Then find **AniSub** in the same Add-ons manager list and taps **+**, like the others. Opening the `.xpi` file from the release page doesn't work on Android: Firefox only downloads it. The extension has the same features. Its settings are under **Add-ons manager → AniSub → Settings**, where Violentmonkey has a menu.
+![Violentmonkey's install page for AniSub](docs/setup/2-anisub-install.jpg)
 
 If both are installed, AniSub runs once: the extension takes over and the userscript stays out of the way.
 
-### 3. The Jimaku key
-
-Typing a 60-character key on a tablet is slow, so send it as a link instead:
-
-1. On your own device, make this link with your key at the end, and send it to the tablet (in a message or email):
-
-   `https://jimaku.cc/#anisub-key=YOUR_KEY`
-
-2. Open the link on the tablet in Firefox. A green bar says the key is saved, and you can close the tab.
-
-   ![The green "key saved" bar on jimaku.cc](docs/setup/3-key-saved.jpg)
-
-The key can also be typed in later: in the 字 sheet, or in Violentmonkey's menu (**AniSub: set Jimaku API key**), or on the extension's settings page.
-
-### 4. Word look-up (optional)
+### 3. Word look-up (optional)
 
 **Yomitan** shows a word's meaning when the viewer taps it. Add it from the Add-ons manager like the others. Yomitan then opens its welcome page: tap **Get recommended dictionaries…** and **Download** next to **Jitendex**, a Japanese–English dictionary. The import takes about a minute. AniSub's subtitles are ordinary text, so Yomitan can read them, and it looks up the word, not the furigana over it.
 
-### 5. Try it
+### 4. Try it
 
 Open any episode on the viewer's usual site and start playing. The first time, the furigana dictionary downloads (about 17 MB), so readings appear after about 20 seconds; later episodes are quicker.
 
