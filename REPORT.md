@@ -25,7 +25,7 @@ Tested on a Galaxy A55 phone (Firefox Nightly 164, 411 × 891 CSS px) with the e
 
 | Site | Player | Detected | Taps | Inline / fullscreen / rotated | English | Auto-sync |
 | --- | --- | --- | --- | --- | --- | --- |
-| reanime.cz | ArtPlayer in a cross-origin iframe; English drawn by libass on a canvas | HOTEL INHUMANS Season 2, ep 1 and ep 2 | 0 / 0 | y / y / y | hidden from the canvas, shown in AniSub's block | −0.06 s (ep 1), +9.89 s (ep 2) |
+| reanime.cz | ArtPlayer in a cross-origin iframe; English drawn by libass on a canvas | HOTEL INHUMANS Season 2, ep 1, 2 and 3 (ep 3 reached through the site's own episode link) | 0 / 0 | y / y / y | hidden from the canvas, shown in AniSub's block | −0.06 s (ep 1), +9.89 s (ep 2) |
 | anipm.pk | the site's own player (settlar) in a cross-origin iframe; English as text tracks | Jujutsu Kaisen 2nd Season, ep 1 | 0 | y / y / y | in AniSub's block | +0.17 s |
 | anime.uniquestream.net | Shaka player in the page | HOTEL INHUMANS Season 2, ep 10 | 0 | y / y / y | in AniSub's block | +9.89 s |
 | mkissa.to | several embed sources | (Cloudflare check) | – | – | – | – |
