@@ -13,6 +13,7 @@
  *   node test/device/firefox-android.mjs tap-text "<regex>"      tap native UI text (Firefox menus, dialogs)
  *   node test/device/firefox-android.mjs shot <file.png>         screenshot
  *   node test/device/firefox-android.mjs install <url>           install or update a userscript in Violentmonkey
+ *   node test/device/firefox-android.mjs addon <file.xpi>        load an extension until Firefox restarts
  *
  * FIREFOX_TAB=<part of a URL> picks a tab other than the selected one. Set FIREFOX_PACKAGE for builds other than
  * Nightly (org.mozilla.firefox for release).
@@ -283,6 +284,24 @@ export async function installUserscript(url) {
 	throw new Error('Violentmonkey did not offer to install ' + url);
 }
 
+/**
+ * Load an extension as a temporary add-on (until Firefox restarts), as `web-ext run` does: copy it to the
+ * phone, where Firefox can read it, and ask Firefox's add-on actor to install it.
+ */
+export async function installTemporaryAddon(xpiFile) {
+	const devicePath = '/data/local/tmp/anisub-test.xpi';
+	adb('push', xpiFile, devicePath);
+	adb('shell', 'chmod', '644', devicePath);
+	const connection = await Connection.open();
+	try {
+		const { addonsActor } = await connection.request({ to: 'root', type: 'getRoot' });
+		const { addon } = await connection.request({ to: addonsActor, type: 'installTemporaryAddon', addonPath: devicePath });
+		return addon.id;
+	} finally {
+		connection.close();
+	}
+}
+
 export function screenshot(file) {
 	const png = execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64 * 1024 * 1024 });
 	writeFileSync(file, png);
@@ -351,6 +370,7 @@ async function main([command, ...args]) {
 	if (command === 'open') return await openUrl(args[0]);
 	if (command === 'shot') return console.log(screenshot(args[0] ?? 'phone.png'));
 	if (command === 'tap-text') return console.log(`tapped ${tapText(args[0])}`);
+	if (command === 'addon') return console.log(`installed ${await installTemporaryAddon(args[0])}`);
 	if (command === 'install') return console.log(`tapped ${await installUserscript(args[0])}`);
 
 	const session = await attach(process.env.FIREFOX_TAB);
