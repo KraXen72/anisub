@@ -27,7 +27,7 @@ test('settings fall back to defaults for missing fields', () => {
 	store.updateSettings({ position: 'bottom' });
 	const settings = store.settings();
 	assert.equal(settings.position, 'bottom');
-	assert.equal(settings.furigana, true);
+	assert.equal(settings.readings, 'furigana');
 });
 
 test('cached responses expire after 7 days', () => {

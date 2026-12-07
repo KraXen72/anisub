@@ -59,8 +59,7 @@ let styleAdded = false;
 export type DisplayOptions = {
 	position: 'top' | 'bottom';
 	fontScale: number;
-	furigana: boolean;
-	romaji: boolean;
+	readings: 'furigana' | 'romaji' | 'off';
 	background: boolean;
 	visible: boolean;
 };
@@ -121,7 +120,7 @@ export class Overlay {
 		this.lines.classList.toggle('anisub-top', options.position === 'top');
 		this.lines.classList.toggle('anisub-bottom', options.position === 'bottom');
 		this.lines.classList.toggle('anisub-background', options.background);
-		this.lines.classList.toggle('anisub-romaji', options.romaji);
+		this.lines.classList.toggle('anisub-romaji', options.readings === 'romaji');
 		this.lines.hidden = !options.visible;
 		this.shownKey = '';
 		this.lastRect = '';
@@ -171,7 +170,7 @@ export class Overlay {
 		const line = document.createElement('div');
 		line.className = 'anisub-line';
 		for (const segment of segments) {
-			if (!segment.reading || !this.options.furigana) {
+			if (!segment.reading || this.options.readings === 'off') {
 				line.append(segment.text);
 				continue;
 			}

@@ -92,13 +92,13 @@ export class Controller {
 	}
 
 	applySettings(settings: Settings) {
-		const styleChanged = settings.romaji !== this.settings.romaji;
+		const romajiChanged = (settings.readings === 'romaji') !== (this.settings.readings === 'romaji');
 		this.settings = settings;
 		this.overlay.setOptions(displayOptions(settings));
 		this.updateEnglish();
 		this.renderNow(true);
 		this.refreshUi();
-		if (styleChanged && this.cues.length > 0) void this.addFurigana(this.cues);
+		if (romajiChanged && this.cues.length > 0) void this.addFurigana(this.cues);
 	}
 
 	destroy() {
@@ -214,7 +214,7 @@ export class Controller {
 			return;
 		}
 
-		const style = this.settings.romaji ? 'romaji' : 'kana';
+		const style = this.settings.readings === 'romaji' ? 'romaji' : 'kana';
 		const annotated: Segment[][] = [];
 		for (let start = 0; start < cues.length; start += 40) {
 			for (const cue of cues.slice(start, start + 40)) annotated.push(annotate(cue.text, tokenize, style));
@@ -443,8 +443,7 @@ function displayOptions(settings: Settings) {
 	return {
 		position: settings.position,
 		fontScale: settings.fontScale,
-		furigana: settings.furigana,
-		romaji: settings.romaji,
+		readings: settings.readings,
 		background: settings.background,
 		visible: settings.enabled,
 	};

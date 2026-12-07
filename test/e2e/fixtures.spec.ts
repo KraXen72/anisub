@@ -315,7 +315,7 @@ test('episode correction: − / + switches the file and is remembered as a shift
 	await expect.poll(() => harness.values.get(`episodeShift:${FRIEREN_KEY}@127.0.0.1`)).toBe(1);
 });
 
-test('display settings: bottom position and furigana off', async ({ page, context }) => {
+test('display settings: top position, readings off and romaji', async ({ page, context }) => {
 	await setup(context);
 	await page.goto(`${SITE}/site/iframe?player=native&ep=3`);
 	const frame = await playerFrame(page);
@@ -324,10 +324,14 @@ test('display settings: bottom position and furigana off', async ({ page, contex
 	await expect(scope.locator('.anisub-line rt').first()).toBeAttached({ timeout: 30_000 });
 
 	await openSheet(scope);
-	await sheet(scope).getByRole('button', { name: 'Furigana' }).click();
+	await sheet(scope).getByRole('button', { name: 'Off', exact: true }).click();
 	await expect(scope.locator('.anisub-line rt')).toHaveCount(0);
 	await sheet(scope).getByRole('button', { name: 'Top' }).click();
 	await expect(scope.locator('.anisub-lines')).toHaveClass(/anisub-top/);
+
+	// romaji shows even though readings were just turned off
+	await sheet(scope).getByRole('button', { name: 'Romaji' }).click();
+	await expect(scope.locator('.anisub-line rt', { hasText: 'mahoutsuka' })).toBeAttached({ timeout: 15_000 });
 });
 
 test('tapping a word does not reach the player', async ({ page, context }) => {

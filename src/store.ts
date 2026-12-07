@@ -10,9 +10,8 @@ export type KeyValue = {
 
 export type Settings = {
 	enabled: boolean;
-	furigana: boolean;
-	/** Romaji over every word instead of hiragana over kanji. */
-	romaji: boolean;
+	/** What to show over the Japanese: hiragana over kanji, romaji over every word, or nothing. */
+	readings: 'furigana' | 'romaji' | 'off';
 	/** Where the block sits; at the bottom it joins the site's English subtitles. */
 	position: 'top' | 'bottom';
 	/** Multiplier on the default font size (5 % of the video height). */
@@ -30,8 +29,7 @@ export type Settings = {
 
 export const DEFAULT_SETTINGS: Settings = {
 	enabled: true,
-	furigana: true,
-	romaji: false,
+	readings: 'furigana',
 	position: 'bottom',
 	fontScale: 1,
 	background: true,
