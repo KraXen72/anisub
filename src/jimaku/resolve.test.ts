@@ -5,7 +5,7 @@ import { TITLE_CASES } from '../../test/fixtures/title-cases.ts';
 import { detect } from '../detect/title.ts';
 import { JimakuClient, JimakuError, type HttpGet } from './api.ts';
 import { rankEntries, confidentMatch, normalizeTitle } from './match.ts';
-import { resolveEntry } from './resolve.ts';
+import { episodeFiles, resolveEntry } from './resolve.ts';
 
 // Real search responses, recorded with scripts/record-jimaku.ts.
 const recorded: Record<string, unknown> = JSON.parse(
@@ -91,6 +91,38 @@ test('a missing API key fails before any request', async () => {
 	const keylessClient = new JimakuClient(counting, () => '', noCache, 0);
 	await assert.rejects(keylessClient.search('Frieren'), (error: JimakuError) => error.kind === 'no-key');
 	assert.equal(requests, 0);
+});
+
+// Jimaku entry 1076 (Heroman): its episode filter returns nothing for these names with air dates
+const HEROMAN_FILES = ['01', '02', '03'].map((episode) => ({
+	name: `[Elitist_Fags]_Heroman_-_${episode}_[04-08_18-00-00]_(TV_TOKYO_1440x1080_MPEG2_TS).ass`,
+	url: `https://jimaku.cc/entry/1076/download/${episode}.ass`,
+}));
+
+function heromanClient(requests: string[]) {
+	const http: HttpGet = async (url) => {
+		requests.push(url);
+		const body = url.endsWith('?episode=2') ? [] : HEROMAN_FILES;
+		return { status: 200, body, headers: {} };
+	};
+	return new JimakuClient(http, () => 'key', noCache, 0);
+}
+
+test("finds the episode in the entry's full file list when Jimaku's episode filter misses it", async () => {
+	const requests: string[] = [];
+	const choices = await episodeFiles(heromanClient(requests), 1076, 2);
+	assert.deepEqual(
+		choices.map((choice) => choice.file.name),
+		[HEROMAN_FILES[1].name],
+	);
+	assert.deepEqual(requests, ['https://jimaku.cc/api/entries/1076/files?episode=2', 'https://jimaku.cc/api/entries/1076/files']);
+});
+
+test("uses Jimaku's episode filter alone when it returns a usable file", async () => {
+	const requests: string[] = [];
+	const choices = await episodeFiles(heromanClient(requests), 1076, 3);
+	assert.equal(choices[0].file.name, HEROMAN_FILES[2].name);
+	assert.equal(requests.length, 1);
 });
 
 test('being offline gives a clear error', async () => {

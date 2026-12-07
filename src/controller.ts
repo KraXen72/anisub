@@ -5,9 +5,9 @@ import type { PageInfo } from './frames.ts';
 import { ACTIVE_ATTRIBUTE } from './fullscreen.ts';
 import { gmHttp } from './gm.ts';
 import { JimakuClient, JimakuError, type JimakuEntry, type JimakuFile } from './jimaku/api.ts';
-import { fileKind, rankFiles, sourceSignature, subtitleFromZip } from './jimaku/files.ts';
+import { fileKind, sourceSignature, subtitleFromZip } from './jimaku/files.ts';
 import { normalizeTitle, rankEntries, seriesKey } from './jimaku/match.ts';
-import { downloadFile, resolveEntry, resolveFile, type LoadedFile } from './jimaku/resolve.ts';
+import { downloadFile, episodeFiles, resolveEntry, resolveFile, type LoadedFile } from './jimaku/resolve.ts';
 import { Overlay } from './overlay.ts';
 import type { Settings, Store } from './store.ts';
 import { decodeSubtitle } from './subtitles/decode.ts';
@@ -369,8 +369,7 @@ export class Controller {
 
 		listFiles: async () => {
 			if (!this.entry) return [];
-			const files = await this.client.files(this.entry.id, this.episode);
-			return rankFiles(files, this.episode, this.store.signature(this.entry.id));
+			return episodeFiles(this.client, this.entry.id, this.episode, this.store.signature(this.entry.id));
 		},
 
 		chooseFile: (file: JimakuFile) => {
