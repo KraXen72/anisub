@@ -36,61 +36,110 @@ export type UiActions = {
 	setApiKey(key: string): void;
 };
 
+// Sized like Android video players (mpvKt): 40 px controls in compact rows, a bottom sheet on tall videos
+// and a side panel on wide, short ones (a phone in landscape), so the sheet fits without much scrolling.
 const CSS = `
 :host { all: initial; }
 * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans JP", sans-serif; }
-.layer { position: absolute; inset: 0; pointer-events: none; }
+.layer { position: absolute; inset: 0; pointer-events: none; container-type: size; }
 .button {
-	pointer-events: auto; position: absolute; top: 10px; left: 10px; width: 48px; height: 48px;
-	border-radius: 50%; border: 2px solid rgba(255,255,255,0.85); background: rgba(16,16,16,0.72); color: #fff;
-	font: 700 24px/44px "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif; text-align: center;
+	pointer-events: auto; position: absolute; top: 8px; left: 8px; width: 40px; height: 40px;
+	border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.8); background: rgba(16,16,16,0.66); color: #fff;
+	font: 700 20px/37px "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif; text-align: center;
 	cursor: pointer; padding: 0; transition: opacity 0.25s; -webkit-tap-highlight-color: transparent;
 }
+/* a 48 px touch target around the smaller visible circle */
+.button::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; }
 .button.hidden { opacity: 0; pointer-events: none; }
 .button.problem { border-color: #f6c343; }
+@container (min-height: 500px) { .button { width: 48px; height: 48px; font-size: 24px; line-height: 45px; } }
 .toast {
 	position: absolute; left: 50%; bottom: 18%; transform: translateX(-50%); max-width: 90%;
-	padding: 8px 14px; border-radius: 10px; background: rgba(16,16,16,0.88); color: #fff; font-size: 15px;
+	padding: 6px 12px; border-radius: 8px; background: rgba(16,16,16,0.88); color: #fff; font-size: 14px;
 	line-height: 1.35; text-align: center; transition: opacity 0.3s; pointer-events: none;
 }
-.toast.hidden { opacity: 0; }
+.toast.hidden, .sheet:not([hidden]) ~ .toast { opacity: 0; }
 .sheet {
 	pointer-events: auto; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
-	width: min(100%, 600px); max-height: 88%; overflow-y: auto; overscroll-behavior: contain;
-	background: #1c1b1a; color: #f2f0e5; border-radius: 14px 14px 0 0; padding: 12px 14px 16px;
-	font-size: 16px; line-height: 1.35; box-shadow: 0 -4px 24px rgba(0,0,0,0.5);
+	width: min(100%, 520px); max-height: 92%; overflow-y: auto; overscroll-behavior: contain;
+	background: #1c1b1a; color: #f2f0e5; border-radius: 12px 12px 0 0; padding: 4px 10px 8px;
+	font-size: 14px; line-height: 1.3; box-shadow: 0 -4px 20px rgba(0,0,0,0.5); scrollbar-width: thin;
+}
+/* wide, short video: a panel along the right edge, full height, like a player's side sheet */
+@container (max-height: 520px) and (min-width: 480px) {
+	.sheet {
+		left: auto; right: 0; top: 0; bottom: 0; transform: none; width: min(380px, 62%); max-height: none;
+		border-radius: 12px 0 0 12px; box-shadow: -4px 0 20px rgba(0,0,0,0.5);
+	}
 }
 .sheet[hidden] { display: none; }
-.head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-.head .title { flex: 1; font-weight: 700; font-size: 17px; overflow-wrap: anywhere; }
-.chip { font-size: 13px; padding: 2px 8px; border-radius: 999px; background: #343331; white-space: nowrap; }
-.chip.loaded { background: #24837b; } .chip.choose, .chip.not-found { background: #ad8301; } .chip.error { background: #af3029; }
-.message { font-size: 14px; color: #cecdc3; margin: 0 0 8px; }
-.row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 8px 0; border-top: 1px solid #343331; }
-.row .label { flex: 1 1 120px; min-width: 0; color: #cecdc3; font-size: 14px; overflow-wrap: anywhere; }
-.row .label b { color: #f2f0e5; font-weight: 600; }
-button.action {
-	min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #575653;
-	background: #282726; color: #f2f0e5; font-size: 15px; cursor: pointer;
+.head {
+	position: sticky; top: -4px; z-index: 1; display: flex; align-items: center; gap: 6px;
+	margin: -4px -10px 2px; padding: 4px 4px 4px 10px; background: rgb(28,27,26);
 }
-button.action.on { background: #24837b; border-color: #24837b; }
-button.close { min-width: 44px; min-height: 44px; border: 0; background: transparent; color: #f2f0e5; font-size: 22px; cursor: pointer; }
+.head .title { flex: 1; min-width: 0; font-weight: 650; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chip { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #343331; white-space: nowrap; }
+.chip.loaded { background: #24837b; } .chip.choose, .chip.not-found { background: #ad8301; } .chip.error { background: #af3029; }
+.message { font-size: 13px; color: #cecdc3; margin: 0 0 6px; }
+/* every row: a 64 px label column, then one control filling the rest, so all controls share both edges */
+.row { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; column-gap: 8px; padding: 2px 0; }
+.row .label { color: #9f9d96; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; }
+.row .controls { display: flex; gap: 8px; min-width: 0; }
+/* a row that opens a panel: label, current value, chevron */
+button.nav {
+	display: grid; grid-template-columns: 64px minmax(0, 1fr) 20px; align-items: center; column-gap: 8px;
+	width: 100%; height: 36px; margin: 1px 0; padding: 0; border: 0; border-radius: 8px; background: transparent;
+	color: #f2f0e5; font-size: 14px; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+button.nav:active { background: #282726; }
+button.nav .label { color: #9f9d96; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; }
+button.nav .value { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+button.nav .value.muted { font-weight: 400; color: #cecdc3; }
+button.nav svg { width: 20px; height: 20px; color: #9f9d96; }
+.divider { height: 1px; background: #2a2928; margin: 4px 0; }
+button.action, .group > button {
+	min-width: 0; height: 40px; padding: 0 8px; border-radius: 8px; border: 1px solid #575653;
+	background: #282726; color: #f2f0e5; font-size: 14px; cursor: pointer; white-space: nowrap;
+	-webkit-tap-highlight-color: transparent;
+}
+button.action.on, .group > button.on { background: #24837b; border-color: #24837b; }
+/* segmented control: equal segments sharing borders, filling the space it gets */
+.group { display: flex; flex: 1 1 0; min-width: 0; }
+.group > button { flex: 1 1 0; border-radius: 0; margin-left: -1px; }
+.group > button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+.group > button:last-child { border-radius: 0 8px 8px 0; }
+.group > .readout { flex-grow: 1.6; font-variant-numeric: tabular-nums; cursor: default; background: #1c1b1a; }
+.group.narrow { flex: 0 0 88px; }
+/* separate on/off buttons, equal width */
+.toggles { display: flex; flex: 1 1 0; min-width: 0; gap: 6px; }
+/* a search box or field with its button */
+.bar { display: flex; gap: 8px; padding: 3px 0; }
+.toggles > button { flex: 1 1 0; padding: 0 4px; font-size: 13px; }button.icon {
+	width: 40px; height: 40px; flex: 0 0 40px; display: grid; place-items: center; padding: 0; border: 0;
+	border-radius: 50%; background: transparent; color: #f2f0e5; cursor: pointer;
+}
+button.icon svg { width: 22px; height: 22px; }
 input[type=search], input[type=text] {
-	flex: 1 1 200px; min-height: 44px; padding: 0 10px; border-radius: 8px; border: 1px solid #575653;
+	flex: 1 1 160px; min-width: 0; height: 40px; padding: 0 10px; border-radius: 8px; border: 1px solid #575653;
 	background: #100f0f; color: #f2f0e5; font-size: 16px;
 }
-.list { width: 100%; max-height: 40vh; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.list { width: 100%; display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
 .list button {
-	text-align: left; min-height: 44px; padding: 6px 10px; border-radius: 8px; border: 1px solid #343331;
-	background: #282726; color: #f2f0e5; font-size: 15px; cursor: pointer; overflow-wrap: anywhere;
+	text-align: left; min-height: 40px; padding: 5px 10px; border-radius: 8px; border: 1px solid #343331;
+	background: #282726; color: #f2f0e5; font-size: 14px; cursor: pointer; overflow-wrap: anywhere;
 }
 .list button.current { border-color: #24837b; background: #1f3f3c; }
 .list button:disabled { opacity: 0.5; cursor: default; }
 .list small { display: block; color: #9f9d96; font-size: 12px; }
-.sync-lines { max-height: 50vh; }
-.sync-lines button { font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif; font-size: 17px; }
-.offset { min-width: 72px; text-align: center; font-variant-numeric: tabular-nums; }
+.sync-lines button { font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif; font-size: 15px; }
 `;
+
+// 24 px Material-style outline icons
+const ICONS = {
+	close: 'M6 6l12 12M18 6L6 18',
+	back: 'M15 5l-7 7 7 7',
+	chevron: 'M9 5l7 7-7 7',
+};
 
 type Child = Node | string | null | undefined | false;
 
@@ -109,6 +158,50 @@ function h<K extends keyof HTMLElementTagNameMap>(
 	}
 	element.append(...children.filter((child): child is Node | string => Boolean(child)));
 	return element;
+}
+
+function icon(name: keyof typeof ICONS): SVGSVGElement {
+	const ns = 'http://www.w3.org/2000/svg';
+	const svg = document.createElementNS(ns, 'svg');
+	svg.setAttribute('viewBox', '0 0 24 24');
+	svg.setAttribute('aria-hidden', 'true');
+	const path = document.createElementNS(ns, 'path');
+	path.setAttribute('d', ICONS[name]);
+	path.setAttribute('fill', 'none');
+	path.setAttribute('stroke', 'currentColor');
+	path.setAttribute('stroke-width', '2');
+	path.setAttribute('stroke-linecap', 'round');
+	path.setAttribute('stroke-linejoin', 'round');
+	svg.append(path);
+	return svg;
+}
+
+/** A sheet row: a short label, then its controls side by side. */
+function row(label: string, ...controls: Child[]): HTMLDivElement {
+	return h('div', { class: 'row' }, h('div', { class: 'label' }, label), h('div', { class: 'controls' }, ...controls));
+}
+
+/** A row that opens another panel, showing the current value. */
+function navRow(label: string, value: string, onclick: () => void, options: { muted?: boolean; name?: string } = {}) {
+	return h('button', { class: 'nav', 'aria-label': options.name ?? label, onclick },
+		h('span', { class: 'label' }, label),
+		h('span', { class: options.muted ? 'value muted' : 'value' }, value),
+		icon('chevron'),
+	); // fmt: skip
+}
+
+/** Buttons drawn as one segmented control; `narrow` is a fixed 88 px wide, for two short buttons such as A− A+. */
+function group(buttons: HTMLButtonElement[], narrow = false): HTMLDivElement {
+	return h('div', { class: narrow ? 'group narrow' : 'group' }, ...buttons);
+}
+
+/** A segment that only shows a value, such as the current offset. */
+function readout(text: string): HTMLButtonElement {
+	return h('button', { class: 'readout', tabindex: '-1', 'aria-disabled': 'true' }, text);
+}
+/** `label` is the accessible name when the visible text is abbreviated. */
+function button(text: string, onclick: () => void, options: { on?: boolean; label?: string } = {}): HTMLButtonElement {
+	return h('button', { class: options.on ? 'action on' : 'action', 'aria-label': options.label, onclick }, text);
 }
 
 const STATUS_LABEL: Record<Status, string> = {
@@ -148,6 +241,18 @@ export class Ui {
 	private toastTimer = 0;
 	private rect: DOMRect | undefined;
 	private visibilityTimer = 0;
+	private controlsShown = false;
+
+	private onControlsShown: (shown: boolean) => void = () => {};
+
+	/**
+	 * Report when the 字 button appears or hides, starting now. It shows at the same moments players show their
+	 * controls (pause, a touch on the video), so the subtitles can move above the control bar meanwhile.
+	 */
+	watchControls(callback: (shown: boolean) => void) {
+		this.onControlsShown = callback;
+		callback(this.controlsShown);
+	}
 
 	constructor(video: HTMLVideoElement, actions: UiActions, state: UiState) {
 		this.video = video;
@@ -155,7 +260,7 @@ export class Ui {
 		this.state = state;
 
 		this.host.style.cssText = 'position:absolute;inset:0;pointer-events:none;';
-		const layer = h('div', { class: 'layer' }, this.button, this.toastBox, this.sheet);
+		const layer = h('div', { class: 'layer' }, this.button, this.sheet, this.toastBox);
 		this.shadow.append(h('style', {}, CSS), layer);
 
 		const signal = this.listeners.signal;
@@ -212,6 +317,10 @@ export class Ui {
 		const recentlyActive = Date.now() - this.lastActivity < HIDE_AFTER_MS;
 		const visible = this.video.paused || this.isOpen() || recentlyActive;
 		this.button.classList.toggle('hidden', !visible);
+		if (visible !== this.controlsShown) {
+			this.controlsShown = visible;
+			this.onControlsShown(visible);
+		}
 	}
 
 	private noteActivity(event: Event) {
@@ -240,12 +349,17 @@ export class Ui {
 	private renderSheet() {
 		const state = this.state;
 		const episode = state.episode === undefined ? '' : ` — Ep ${state.episode}`;
+		const back =
+			this.panel === 'main'
+				? null
+				: h('button', { class: 'icon', 'aria-label': 'Back', onclick: () => this.openPanel('main') }, icon('back'));
 		const head = h(
 			'div',
 			{ class: 'head' },
+			back,
 			h('div', { class: 'title' }, `${state.title || 'Unknown series'}${episode}`),
 			h('span', { class: `chip ${state.status}` }, STATUS_LABEL[state.status]),
-			h('button', { class: 'close', 'aria-label': 'Close', onclick: () => this.toggleSheet() }, '✕'),
+			h('button', { class: 'icon', 'aria-label': 'Close', onclick: () => this.toggleSheet() }, icon('close')),
 		);
 		const message = state.message ? h('p', { class: 'message' }, state.message) : null;
 
@@ -260,52 +374,56 @@ export class Ui {
 
 	private mainPanel(): Node[] {
 		const { settings, offsetMs } = this.state;
-		const action = (label: string, onclick: () => void, on = false) =>
-			h('button', { class: on ? 'action on' : 'action', onclick }, label);
-		const seconds = `${offsetMs >= 0 ? '+' : '−'}${Math.abs(offsetMs / 1000).toFixed(2)} s`;
+		const update = (change: Partial<Settings>) => () => this.actions.updateSettings(change);
+		const seconds = `${offsetMs >= 0 ? '+' : '−'}${Math.abs(offsetMs / 1000).toFixed(2)}s`;
+		const fontScale = (delta: number) => Math.min(2.5, Math.max(0.5, round(settings.fontScale + delta)));
 
 		const rows: Node[] = [
-			h('div', { class: 'row' },
-				h('div', { class: 'label' }, 'Series: ', h('b', {}, this.state.entryName ?? '—')),
-				action('Change series', () => this.openPanel('series')),
+			navRow('Series', this.state.entryName ?? '—', () => this.openPanel('series'), { name: 'Change series' }),
+			navRow('File', this.state.fileName ?? '—', () => this.openPanel('files'), { muted: true, name: 'Change file' }),
+			h('div', { class: 'divider' }),
+			row('Episode',
+				group([
+					button('−', () => this.actions.changeEpisode(-1), { label: 'Previous episode' }),
+					readout(String(this.state.episode ?? '?')),
+					button('+', () => this.actions.changeEpisode(1), { label: 'Next episode' }),
+				]),
 			),
-			h('div', { class: 'row' },
-				h('div', { class: 'label' }, 'Episode: ', h('b', {}, String(this.state.episode ?? '?'))),
-				action('−', () => this.actions.changeEpisode(-1)),
-				action('+', () => this.actions.changeEpisode(1)),
+			row('Timing',
+				group([
+					button('−1s', () => this.actions.shiftOffset(-1000)),
+					button('−¼', () => this.actions.shiftOffset(-250), { label: '−¼s' }),
+					readout(seconds),
+					button('+¼', () => this.actions.shiftOffset(250), { label: '+¼s' }),
+					button('+1s', () => this.actions.shiftOffset(1000)),
+				]),
 			),
-			h('div', { class: 'row' },
-				h('div', { class: 'label' }, 'File: ', h('b', {}, this.state.fileName ?? '—')),
-				action('Change file', () => this.openPanel('files')),
+			navRow('', 'Sync to a spoken line', () => this.openPanel('sync'), { muted: true, name: 'Sync to line' }),
+			h('div', { class: 'divider' }),
+			row('Place',
+				group([
+					button('Top', update({ position: 'top' }), { on: settings.position === 'top' }),
+					button('Bottom', update({ position: 'bottom' }), { on: settings.position === 'bottom' }),
+				]),
+				group([
+					button('A−', update({ fontScale: fontScale(-0.1) }), { label: 'Smaller' }),
+					button('A+', update({ fontScale: fontScale(0.1) }), { label: 'Larger' }),
+				], true),
 			),
-			h('div', { class: 'row' },
-				h('div', { class: 'label' }, 'Timing'),
-				action('−1s', () => this.actions.shiftOffset(-1000)),
-				action('−¼s', () => this.actions.shiftOffset(-250)),
-				h('span', { class: 'offset' }, seconds),
-				action('+¼s', () => this.actions.shiftOffset(250)),
-				action('+1s', () => this.actions.shiftOffset(1000)),
-				action('Sync to line', () => this.openPanel('sync')),
+			row('Readings',
+				group([
+					button('ふりがな', update({ readings: 'furigana' }), { on: settings.readings === 'furigana' }),
+					button('Romaji', update({ readings: 'romaji' }), { on: settings.readings === 'romaji' }),
+					button('Off', update({ readings: 'off' }), { on: settings.readings === 'off' }),
+				]),
 			),
-			h('div', { class: 'row' },
-				h('div', { class: 'label' }, 'Show'),
-				action('Top', () => this.actions.updateSettings({ position: 'top' }), settings.position === 'top'),
-				action('Bottom', () => this.actions.updateSettings({ position: 'bottom' }), settings.position === 'bottom'),
-				action('A−', () => this.actions.updateSettings({ fontScale: Math.max(0.5, round(settings.fontScale - 0.1)) })),
-				action('A+', () => this.actions.updateSettings({ fontScale: Math.min(2.5, round(settings.fontScale + 0.1)) })),
-			),
-			h('div', { class: 'row' },
-				h('div', { class: 'label' }, 'Readings'),
-				action('ふりがな', () => this.actions.updateSettings({ readings: 'furigana' }), settings.readings === 'furigana'),
-				action('Romaji', () => this.actions.updateSettings({ readings: 'romaji' }), settings.readings === 'romaji'),
-				action('Off', () => this.actions.updateSettings({ readings: 'off' }), settings.readings === 'off'),
-			),
-			h('div', { class: 'row' },
-				h('div', { class: 'label' }, 'Options'),
-				action('Background', () => this.actions.updateSettings({ background: !settings.background }), settings.background),
-				action('English', () => this.actions.updateSettings({ english: !settings.english }), settings.english),
-				action('EN follows JP', () => this.actions.updateSettings({ alignEnglish: !settings.alignEnglish }), settings.alignEnglish),
-				action('Subs on', () => this.actions.updateSettings({ enabled: !settings.enabled }), settings.enabled),
+			row('Show',
+				h('div', { class: 'toggles' },
+					button('Subs', update({ enabled: !settings.enabled }), { on: settings.enabled, label: 'Subs on' }),
+					button('English', update({ english: !settings.english }), { on: settings.english }),
+					button('Align EN', update({ alignEnglish: !settings.alignEnglish }), { on: settings.alignEnglish, label: 'EN follows JP' }),
+					button('Box', update({ background: !settings.background }), { on: settings.background, label: 'Background' }),
+				),
 			),
 		]; // fmt: skip
 
@@ -318,7 +436,7 @@ export class Ui {
 		const save = () => {
 			if (input.value.trim()) this.actions.setApiKey(input.value.trim());
 		};
-		return h('div', { class: 'row' }, input, h('button', { class: 'action on', onclick: save }, 'Save key'));
+		return h('div', { class: 'bar' }, input, button('Save key', save, { on: true }));
 	}
 
 	private seriesPanel(): Node[] {
@@ -353,11 +471,7 @@ export class Ui {
 		if (this.seriesResults) showResults(this.seriesResults);
 		else void search();
 
-		return [
-			h('div', { class: 'row' }, input, h('button', { class: 'action on', onclick: () => void search() }, 'Search')),
-			list,
-			h('div', { class: 'row' }, h('button', { class: 'action', onclick: () => this.openPanel('main') }, '‹ Back')),
-		];
+		return [h('div', { class: 'bar' }, input, button('Search', () => void search(), { on: true })), list];
 	}
 
 	private pickSeries(entry: JimakuEntry) {
@@ -400,14 +514,7 @@ export class Ui {
 			this.actions.loadLocalFile(file);
 		});
 
-		return [
-			list,
-			h('div', { class: 'row' },
-				h('button', { class: 'action', onclick: () => this.openPanel('main') }, '‹ Back'),
-				h('button', { class: 'action', onclick: () => picker.click() }, 'Load file from device…'),
-				picker,
-			),
-		]; // fmt: skip
+		return [list, h('div', { class: 'bar' }, button('Load file from device…', () => picker.click()), picker)];
 	}
 
 	private pickFile(file: JimakuFile) {
@@ -433,11 +540,7 @@ export class Ui {
 			if (target) list.scrollTop = target.offsetTop - list.offsetTop;
 		});
 
-		return [
-			h('p', { class: 'message' }, 'Play the video and tap a line the moment you hear it.'),
-			list,
-			h('div', { class: 'row' }, h('button', { class: 'action', onclick: () => this.openPanel('main') }, '‹ Back')),
-		];
+		return [h('p', { class: 'message' }, 'Play the video and tap a line the moment you hear it.'), list];
 	}
 
 	private tapLine(index: number) {

@@ -64,6 +64,7 @@ export class Controller {
 			this.ui.setRect(rect);
 			this.hider.refresh();
 		};
+		this.ui.watchControls((shown) => this.overlay.setControlsShown(shown));
 		document.documentElement.setAttribute(ACTIVE_ATTRIBUTE, '');
 
 		const signal = this.listeners.signal;

@@ -193,7 +193,7 @@ test('site English track: shown above the Japanese in one block, timing correcte
 	expect(await frame.evaluate(() => document.documentElement.classList.contains('anisub-hide-site-subs'))).toBe(true);
 
 	await openSheet(scope);
-	await expect(sheet(scope)).toContainText('+2.00 s');
+	await expect(sheet(scope)).toContainText('+2.00s');
 
 	// turning the English row off gives the site its own subtitles back
 	await sheet(scope).getByRole('button', { name: 'English' }).click();
@@ -257,7 +257,7 @@ test('timing buttons shift the line and the offset is remembered for the site', 
 
 	await openSheet(scope);
 	await sheet(scope).getByRole('button', { name: '+1s' }).click();
-	await expect(sheet(scope)).toContainText('+1.00 s');
+	await expect(sheet(scope)).toContainText('+1.00s');
 	await expect.poll(() => lineText(scope)).toBe(clipCue(3, 0).text);
 	await expect.poll(() => harness.values.get(`offset:${FRIEREN_KEY}@127.0.0.1`)).toBe(1000);
 });
@@ -310,7 +310,7 @@ test('episode correction: − / + switches the file and is remembered as a shift
 	await expect.poll(() => lineText(scope)).toBe(clipCue(3, 0).text);
 
 	await openSheet(scope);
-	await sheet(scope).getByRole('button', { name: '+', exact: true }).click();
+	await sheet(scope).getByRole('button', { name: 'Next episode' }).click();
 	await expect.poll(() => lineText(scope)).toBe(clipCue(4, 0).text);
 	await expect.poll(() => harness.values.get(`episodeShift:${FRIEREN_KEY}@127.0.0.1`)).toBe(1);
 });

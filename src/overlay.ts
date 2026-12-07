@@ -24,12 +24,15 @@ const CSS = `
 .anisub-lines.anisub-bottom { bottom: max(5%, 44px); }
 /* without the site's English lines in the block, sit above where burned-in subtitles usually are */
 .anisub-lines.anisub-bottom.anisub-above-hardsubs { bottom: max(18%, 80px); }
-/* lines flow as one paragraph and wrap only at the block's width, keeping the block wide and short */
+/* control bars with a seek bar above them take about the bottom fifth of phone players */
+.anisub-lines.anisub-bottom.anisub-above-controls { bottom: max(22%, 88px); }
+/* English lines wrap only at the block's width, keeping the block wide and short */
 .anisub-line, .anisub-english {
 	pointer-events: auto; user-select: text; -webkit-user-select: text; cursor: text; white-space: normal;
 	text-shadow: 0 0 0.12em #000, 0 0 0.12em #000, 0.04em 0.04em 0.1em #000;
 }
-.anisub-line { -webkit-text-stroke: 0.025em rgba(0, 0, 0, 0.7); }
+/* the Japanese line never wraps: one line plus its readings; fitLines shrinks it when it is wider than the video */
+.anisub-line { white-space: nowrap; -webkit-text-stroke: 0.025em rgba(0, 0, 0, 0.7); }
 .anisub-english {
 	color: #f3d36b; font-size: 0.72em; font-weight: 500; line-height: 1.3;
 	font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -55,6 +58,9 @@ const CSS = `
 const PLAYER_GESTURES = ['click', 'dblclick', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend'];
 
 let styleAdded = false;
+
+// share of the video width the subtitle block may use (max-width in the CSS above)
+const BLOCK_WIDTH = 0.94;
 
 export type DisplayOptions = {
 	position: 'top' | 'bottom';
@@ -142,11 +148,33 @@ export class Overlay {
 			return row;
 		});
 		this.lines.replaceChildren(...englishRows, ...japanese.map((segments) => this.renderLine(segments)));
+		this.fitLines();
+	}
+
+	/** Shrink any Japanese line that is wider than the block can get, so it stays on one line. */
+	private fitLines() {
+		const japaneseLines = this.lines.querySelectorAll<HTMLElement>('.anisub-line');
+		if (japaneseLines.length === 0 || this.lines.hidden) return;
+
+		const padding = parseFloat(getComputedStyle(this.lines).paddingLeft) * 2;
+		const available = this.root.getBoundingClientRect().width * BLOCK_WIDTH - padding;
+		for (const line of japaneseLines) {
+			line.style.fontSize = '';
+			const range = document.createRange();
+			range.selectNodeContents(line);
+			const natural = range.getBoundingClientRect().width;
+			if (natural > available && available > 0) line.style.fontSize = `${(available / natural).toFixed(3)}em`;
+		}
 	}
 
 	/** Whether the site's English lines are part of the block; without them the block clears burned-in subtitles. */
 	setEnglishShown(shown: boolean) {
 		this.lines.classList.toggle('anisub-above-hardsubs', !shown);
+	}
+
+	/** While the player's controls are probably on screen, lift bottom subtitles above the control bar and seek bar. */
+	setControlsShown(shown: boolean) {
+		this.lines.classList.toggle('anisub-above-controls', shown);
 	}
 
 	/** Make the next showLines call rebuild the lines, e.g. after furigana or the offset changed. */
@@ -216,6 +244,7 @@ export class Overlay {
 		style.setProperty('height', `${rect.height}px`, 'important');
 		const fontSize = Math.max(14, rect.height * 0.05 * this.options.fontScale);
 		style.setProperty('font-size', `${fontSize}px`, 'important');
+		this.fitLines();
 		this.onLayout(rect);
 	}
 
