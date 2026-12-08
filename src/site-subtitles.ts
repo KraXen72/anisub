@@ -30,9 +30,18 @@ export async function loadSiteSubtitles(video: HTMLVideoElement, http: HttpGet):
 	return best;
 }
 
+/**
+ * Subtitle and caption tracks, and metadata tracks labelled English: ArtPlayer loads its subtitles into a
+ * hidden metadata track and draws the cues itself.
+ */
+function isSubtitleTrack(track: TextTrack): boolean {
+	if (track.kind === 'subtitles' || track.kind === 'captions') return true;
+	return track.kind === 'metadata' && ENGLISH.test(`${track.label} ${track.language}`);
+}
+
 function textTrackCues(video: HTMLVideoElement): Cue[] {
 	for (const track of video.textTracks) {
-		if (track.kind !== 'subtitles' && track.kind !== 'captions') continue;
+		if (!isSubtitleTrack(track)) continue;
 		if (track.language.startsWith('ja') || track.mode === 'disabled' || !track.cues?.length) continue;
 		const cues = [...track.cues].map((cue) => ({
 			start: cue.startTime * 1000,

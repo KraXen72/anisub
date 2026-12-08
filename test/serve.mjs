@@ -7,6 +7,8 @@
  *                                player: native | videojs | plyr | artplayer | hls
  *                                fs: container | video   (what the player's fullscreen button fullscreens)
  *                                track=1                 add a softsub English track (2 s earlier than the JP file)
+ *                                blob=1                  (artplayer) the English track comes from a blob URL, so it can only be
+ *                                                        read from ArtPlayer's metadata text track
  *                                signs=1                 the player downloads a signs-only English file, then 5 s later the full one,
  *                                                        and draws them itself (no text track), as libass players do
  *   /site/spa?ep=3               single-page site whose "Next episode" button swaps episodes without reloading
@@ -87,6 +89,16 @@ document.getElementById('fs')?.addEventListener('click', () => {
 		return page('Player', `<video id="video" controls muted playsinline crossorigin="anonymous" src="${source}">${track}</video>
 <script src="${CDN.plyr[0]}"></script><script>window.player = new Plyr('#video', { muted: true });</script>`, `<link rel="stylesheet" href="${CDN.plyr[1]}">`);
 	}
+	if (player === 'artplayer' && query.get('blob')) {
+		// as anihoshi does: the player fetches the file under a URL AniSub can't recognise, then hands ArtPlayer a blob
+		return page('Player', `<div id="art" style="width:100%;aspect-ratio:16/9"></div>
+<script src="${CDN.artplayer[0]}"></script><script>
+fetch('/media/subtitle?id=1').then((response) => response.blob()).then((blob) => {
+	window.art = new Artplayer({ container: '#art', url: '${source}', muted: true, fullscreen: true, setting: true,
+		subtitle: { url: URL.createObjectURL(blob), type: 'vtt', name: 'English' } });
+});
+</script>`);
+	}
 	if (player === 'artplayer') {
 		return page('Player', `<div id="art" style="width:100%;aspect-ratio:16/9"></div>
 <script src="${CDN.artplayer[0]}"></script><script>window.art = new Artplayer({ container: '#art', url: '${source}', muted: true, fullscreen: true, setting: true${query.get('track') ? ", subtitle: { url: '/media/en.vtt', type: 'vtt' }" : ''} });</script>`);
@@ -140,7 +152,7 @@ function serveMedia(name, request, response) {
 		response.writeHead(200, { 'content-type': 'text/vtt', 'access-control-allow-origin': '*' });
 		return response.end('WEBVTT\n\n00:00:00.000 --> 00:00:20.000\nSIGN: Station\n');
 	}
-	if (name === 'en.vtt') {
+	if (name === 'en.vtt' || name === 'subtitle') {
 		response.writeHead(200, { 'content-type': 'text/vtt', 'access-control-allow-origin': '*' });
 		return response.end(englishVtt);
 	}
