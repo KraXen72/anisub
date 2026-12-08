@@ -63,6 +63,7 @@ Tested in desktop Brave with the Chromium extension, driven through `scripts/bra
 
 Notes:
 - aniwave's anihoshi player hands ArtPlayer the English file as a blob URL, and ArtPlayer keeps the cues in a hidden `metadata` text track that it draws itself. AniSub now reads metadata tracks labelled English; before, it showed no English there.
+- On aniwave ep 10 at 5:27, a sign ("Social Services Corp.") and dialogue play at the same time. AniSub used to mix their words into one line ("Huh? Social There are quite a Services Corp."). Now English lines that overlap by more than half a second keep their own timing and show as separate rows.
 - aniwave's "Fast" server (a Blogger embed) showed a black frame on ep 9; the "HD" server played it.
 - anikoto empties the page and goes to its home page when `navigator.webdriver` is set, which Playwright sets. `pnpm test:live` skips it with that reason; the checks above used a normally started Brave.
 
