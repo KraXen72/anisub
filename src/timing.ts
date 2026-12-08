@@ -20,17 +20,35 @@ export function lastStartedIndex(cues: readonly Cue[], time: number): number {
 	return found;
 }
 
-// Overlapping cues are rare and short-lived; looking back this many cues finds all of them.
-const OVERLAP_LOOKBACK = 8;
-
-/** Indices of all cues showing at `time` (overlapping lines from different speakers), in start order. */
+/**
+ * Indices of all cues showing at `time` (overlapping lines from different speakers, or a long sign under
+ * dialogue), in start order. Cues must be sorted by start and not change afterwards.
+ */
 export function activeCueIndices(cues: readonly Cue[], time: number): number[] {
-	const last = lastStartedIndex(cues, time);
+	const latestEnds = latestEndsOf(cues);
 	const active: number[] = [];
-	for (let i = last; i >= 0 && i > last - OVERLAP_LOOKBACK; i--) {
+	// walking back, once no earlier cue ends after `time`, none of them can be showing
+	for (let i = lastStartedIndex(cues, time); i >= 0 && latestEnds[i] > time; i--) {
 		if (cues[i].end > time) active.unshift(i);
 	}
 	return active;
+}
+
+const latestEndsCache = new WeakMap<readonly Cue[], number[]>();
+
+/** For each index, the latest end among the cues up to and including it; computed once per cue list. */
+function latestEndsOf(cues: readonly Cue[]): number[] {
+	const cached = latestEndsCache.get(cues);
+	if (cached?.length === cues.length) return cached;
+
+	const latestEnds: number[] = [];
+	let latest = -Infinity;
+	for (const cue of cues) {
+		latest = Math.max(latest, cue.end);
+		latestEnds.push(latest);
+	}
+	latestEndsCache.set(cues, latestEnds);
+	return latestEnds;
 }
 
 // People tap a little after they hear a line start.

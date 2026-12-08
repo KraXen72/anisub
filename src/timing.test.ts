@@ -18,6 +18,13 @@ test('finds the cues showing at a time, including overlaps', () => {
 	assert.deepEqual(activeCueIndices(cues, 12_000), []);
 });
 
+test('a long sign stays active while many short lines start after it', () => {
+	const sign = { start: 0, end: 30_000, text: 'SIGN' };
+	const lines = Array.from({ length: 12 }, (_, i) => ({ start: 1000 + i * 2000, end: 2500 + i * 2000, text: `line ${i}` }));
+	assert.deepEqual(activeCueIndices([sign, ...lines], 23_500), [0, 12]);
+	assert.deepEqual(activeCueIndices([sign, ...lines], 31_000), []);
+});
+
 test('lookup works after seeking backwards and forwards', () => {
 	const times = [11_000, 1500, 5500, 2700, 0];
 	assert.deepEqual(

@@ -1,6 +1,6 @@
 import type { Cue } from './subtitles/parse.ts';
 
-// Ported from the requester's submerge (src/submerge/align.py), which does the same for merged subtitle files.
+// Ported from submerge (src/submerge/align.py), which does the same for merged subtitle files.
 
 // words further than this from every Japanese line keep their own timing (music, sounds)
 const MAX_DISTANCE_MS = 1500;
@@ -8,7 +8,7 @@ const MAX_DISTANCE_MS = 1500;
 const PUNCTUATION_REACH = 2;
 // consecutive lines often overlap by a few frames; only longer overlaps mean two lines shown together
 const MIN_OVERLAP_MS = 500;
-const ENDS_CLAUSE =/[.,!?;:…\-—)\]»"]$/;
+const ENDS_CLAUSE = /[.,!?;:…\-—)\]»"]$/;
 
 type TimedWord = { text: string; start: number; end: number; source: Cue };
 
@@ -30,20 +30,30 @@ export function alignToJapanese(english: Cue[], japanese: Cue[]): Cue[] {
 	const single = sorted.filter((cue) => !simultaneous.has(cue));
 
 	const groups = new Map<number, TimedWord[]>();
-	const unplaced = new Map<Cue, TimedWord[]>();
+	// runs of consecutive words from one cue that are far from every Japanese line
+	const unplacedRuns: TimedWord[][] = [];
+	let previousPlaced = true;
 	for (const word of timedWords(single)) {
 		const index = nearestSpan(spans, (word.start + word.end) / 2);
-		if (index === undefined) unplaced.set(word.source, [...(unplaced.get(word.source) ?? []), word]);
-		else groups.set(index, [...(groups.get(index) ?? []), word]);
+		if (index !== undefined) {
+			groups.set(index, [...(groups.get(index) ?? []), word]);
+			previousPlaced = true;
+			continue;
+		}
+
+		const run = unplacedRuns.at(-1);
+		if (!previousPlaced && run?.[0].source === word.source) run.push(word);
+		else unplacedRuns.push([word]);
+		previousPlaced = false;
 	}
-	moveCutsToPunctuation(groups);
+	moveCutsToPunctuation(groups, spans);
 
 	const aligned: Cue[] = [];
 	for (const [index, words] of groups) {
 		if (words.length > 0) aligned.push({ start: spans[index][0], end: spans[index][1], text: joinWords(words) });
 	}
 	// words far from any Japanese line keep the time their share of the English cue had
-	for (const words of unplaced.values()) {
+	for (const words of unplacedRuns) {
 		aligned.push({ start: words[0].start, end: words.at(-1)!.end, text: joinWords(words) });
 	}
 	aligned.push(...simultaneous);
@@ -103,25 +113,39 @@ function nearestSpan(spans: (readonly [number, number])[], time: number): number
 	return best;
 }
 
-/** Shift words between neighbouring groups so a cut falls after punctuation when one is close. */
-function moveCutsToPunctuation(groups: Map<number, TimedWord[]>) {
+/**
+ * Shift words between neighbouring groups so a cut falls after punctuation when one is close.
+ * Only between Japanese lines close in time: words never jump across a pause in the dialogue.
+ */
+function moveCutsToPunctuation(groups: Map<number, TimedWord[]>, spans: (readonly [number, number])[]) {
 	const indexes = [...groups.keys()].sort((a, b) => a - b);
 	for (let i = 0; i + 1 < indexes.length; i++) {
 		const left = groups.get(indexes[i])!;
 		const right = groups.get(indexes[i + 1])!;
 		if (left.length === 0 || right.length === 0 || ENDS_CLAUSE.test(left.at(-1)!.text)) continue;
 
+		const gap = spans[indexes[i + 1]][0] - spans[indexes[i]][1];
+		if (gap > MAX_DISTANCE_MS) continue;
+
 		// prefer moving the cut back (shorter left), then forward (pull words from the right)
-		const back = [1, 2].find((count) => count <= PUNCTUATION_REACH && count < left.length && ENDS_CLAUSE.test(left[left.length - 1 - count].text));
+		const back = cutWithin(left.length, (count) => ENDS_CLAUSE.test(left[left.length - 1 - count].text));
 		if (back !== undefined) {
 			groups.set(indexes[i + 1], [...left.slice(-back), ...right]);
 			groups.set(indexes[i], left.slice(0, -back));
 			continue;
 		}
-		const forward = [1, 2].find((count) => count <= PUNCTUATION_REACH && count < right.length && ENDS_CLAUSE.test(right[count - 1].text));
+		const forward = cutWithin(right.length, (count) => ENDS_CLAUSE.test(right[count - 1].text));
 		if (forward !== undefined) {
 			groups.set(indexes[i], [...left, ...right.slice(0, forward)]);
 			groups.set(indexes[i + 1], right.slice(forward));
 		}
 	}
+}
+
+/** The fewest words (up to PUNCTUATION_REACH, fewer than `groupLength`) to move so the cut lands after punctuation. */
+function cutWithin(groupLength: number, endsClauseAfter: (count: number) => boolean): number | undefined {
+	for (let count = 1; count <= PUNCTUATION_REACH && count < groupLength; count++) {
+		if (endsClauseAfter(count)) return count;
+	}
+	return undefined;
 }

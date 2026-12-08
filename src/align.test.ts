@@ -29,6 +29,26 @@ test('lines far from any Japanese line keep their own timing', () => {
 	assert.deepEqual(alignToJapanese(english, japanese), [cue(1000, 3000, '[music]'), cue(10_000, 12_000, 'Hello.')]);
 });
 
+test('words never move to a Japanese line minutes away to reach punctuation', () => {
+	const japanese = [cue(1000, 3000, 'あ'), cue(120_000, 122_000, 'い')];
+	const english = [cue(1000, 3000, 'Wait for me'), cue(120_000, 122_000, 'Hello, how are you?')];
+	assert.deepEqual(alignToJapanese(english, japanese), english);
+});
+
+test('the far parts before and after a placed middle stay separate lines', () => {
+	const japanese = [cue(5000, 7000, 'x')];
+	const english = [cue(0, 12_000, 'one two three four five six seven eight nine ten eleven twelve')];
+	const aligned = alignToJapanese(english, japanese);
+
+	assert.equal(aligned.length, 3);
+	assert.deepEqual(
+		aligned.map((line) => line.start),
+		[...aligned.map((line) => line.start)].sort((a, b) => a - b),
+	);
+	assert.equal(aligned.map((line) => line.text).join(' '), english[0].text);
+	assert.deepEqual([aligned[1].start, aligned[1].end], [5000, 7000]);
+});
+
 test('English lines shown at the same time, such as a sign during dialogue, stay whole and keep their timing', () => {
 	// aniwave.by, HOTEL INHUMANS Season 2 ep 10 at 5:26
 	const japanese = [cue(325_300, 328_500, 'えっ？ 結構いるんだ'), cue(328_500, 331_000, '寄付の依頼をする殺し屋様。')];
