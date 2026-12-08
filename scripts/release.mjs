@@ -2,14 +2,15 @@
  * Publish a new AniSub version: the Firefox extension on addons.mozilla.org (AMO), and a GitHub release with
  * the userscript and the Chromium extension.
  *
- *   pnpm release [--patch | --major] [--no-edit] [--yes] [--no-amo]
+ *   pnpm release [--patch | --major] [--no-edit | --notes=<file>] [--yes] [--no-amo]
  *   pnpm release --resume [--yes] [--no-amo]
  *
  * Steps: bump the version in package.json (minor by default), run the tests, build all variants, edit the
  * release notes (pre-filled with the commits since the last release), commit and tag. After a final
  * confirmation: push, submit the version to AMO with its source code, and create the GitHub release.
  * --resume finishes an interrupted push, submission or upload of the tagged version without bumping or
- * rebuilding. --no-edit keeps the pre-filled notes; --yes skips the confirmations; --no-amo skips AMO.
+ * rebuilding. --no-edit keeps the pre-filled notes; --notes=<file> uses that file's notes instead; --yes skips the
+ * confirmations; --no-amo skips AMO.
  *
  * AMO needs API keys from https://addons.mozilla.org/developers/addon/api/key/ as WEB_EXT_API_KEY and
  * WEB_EXT_API_SECRET, in the environment or in .env. Mozilla reviews each version before Firefox users get it.
@@ -22,6 +23,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const flags = new Set(process.argv.slice(2));
+// --notes=<file>: use these release notes as they are, without the editor
+const notesFile = process.argv.find((arg) => arg.startsWith('--notes='))?.slice('--notes='.length);
 const REPOSITORY = 'KraXen72/anisub';
 // Violentmonkey checks this address for updates; GitHub serves the newest release's file there
 const UPDATE_URL = `https://github.com/${REPOSITORY}/releases/latest/download/anisub.user.js`;
@@ -74,9 +77,15 @@ const notesPath = (tag) => join(root, 'dist', `release-notes-${tag}.md`);
 
 /** Pre-fill the notes with commit subjects since the last tag, then let the user edit them. */
 async function writeReleaseNotes(tag) {
-	const lastTag = spawnSync('git', ['describe', '--tags', '--abbrev=0'], { cwd: root, encoding: 'utf8' }).stdout.trim();
-	const commits = run('git', ['log', '--format=- %s', lastTag ? `${lastTag}..HEAD` : 'HEAD'], { capture: true });
 	const path = notesPath(tag);
+	if (notesFile) {
+		writeFileSync(path, readFileSync(notesFile, 'utf8'));
+		return;
+	}
+
+	// only version tags: the amo-listed marker would otherwise be picked
+	const lastTag = spawnSync('git', ['describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*'], { cwd: root, encoding: 'utf8' }).stdout.trim();
+	const commits = run('git', ['log', '--format=- %s', lastTag ? `${lastTag}..HEAD` : 'HEAD'], { capture: true });
 	const firefox = useAmo ? `\n\nFirefox: ${AMO_URL} (after Mozilla's review). Setup: https://kraxen72.github.io/anisub/\n` : '\n';
 	writeFileSync(path, `${commits}${firefox}`);
 	if (flags.has('--no-edit')) return;
