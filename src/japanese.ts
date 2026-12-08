@@ -9,6 +9,24 @@ export const hasKana = (text: string) => KANA.test(text);
 export const isHiraganaOnly = (text: string) => HIRAGANA_ONLY.test(text);
 export const hasJapanese = (text: string) => KANA.test(text) || KANJI.test(text);
 
+const KANJI_DIGITS: Record<string, number> = {
+	〇: 0, 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9,
+}; // fmt: skip
+
+/** Parse 12, １２ or 十二 into a number. */
+export function parseNumber(text: string): number | undefined {
+	const ascii = text.normalize('NFKC');
+	if (/^\d+$/.test(ascii)) return Number(ascii);
+
+	// kanji numerals up to 99: 十, 十二, 二十, 二十三
+	const match = /^([一二三四五六七八九])?(十)?([〇一二三四五六七八九])?$/.exec(text);
+	if (!match || (!match[2] && !match[3] && !match[1])) return undefined;
+	if (!match[2]) return KANJI_DIGITS[match[1] ?? match[3]];
+	const tens = match[1] ? KANJI_DIGITS[match[1]] : 1;
+	const ones = match[3] ? KANJI_DIGITS[match[3]] : 0;
+	return tens * 10 + ones;
+}
+
 /** Convert katakana to hiragana; other characters pass through. */
 export function toHiragana(text: string): string {
 	return text.replace(/[\u30a1-\u30f6]/g, (char) => String.fromCharCode(char.charCodeAt(0) - 0x60));

@@ -37,6 +37,34 @@ test('reads the episode number past air dates and times, which look like ranges'
 	assert.deepEqual(episodesInName('Show 2010.04.08 #07.srt'), [7]);
 });
 
+test('a dash between a number in the title and the episode is no range', () => {
+	assert.deepEqual(episodesInName('Kaiju No. 8 - 09.srt'), [9]);
+	assert.deepEqual(episodesInName('[Group] Kaiju No. 8 - 09 [1080p].ass'), [9]);
+	// spaced ranges still count at the start, in brackets and after a separator
+	assert.deepEqual(episodesInName('Show - 01 - 03.zip'), [1, 2, 3]);
+	assert.deepEqual(episodesInName('[Group] Show (01 - 03).zip'), [1, 2, 3]);
+	assert.deepEqual(episodesInName('Show 01 ~ 03.zip'), [1, 2, 3]);
+});
+
+test('reads full-width digits, kanji numerals and EP markers between underscores', () => {
+	assert.deepEqual(episodesInName('葬送のフリーレン 第０３話.srt'), [3]);
+	assert.deepEqual(episodesInName('葬送のフリーレン 第三話.srt'), [3]);
+	assert.deepEqual(episodesInName('葬送のフリーレン 第十二話「題」.srt'), [12]);
+	assert.deepEqual(episodesInName('葬送のフリーレン＃03.srt'), [3]);
+	assert.deepEqual(episodesInName('Show_EP03_JP.srt'), [3]);
+});
+
+test('a recap numbered 03.5 is no episode', () => {
+	assert.deepEqual(episodesInName('Show - 03.5.srt'), []);
+	assert.deepEqual(episodesInName('Show 03.5 [Web].srt'), []);
+	assert.deepEqual(episodesInName('Show - 03.srt'), [3]);
+});
+
+test('ignores the folders of a zip entry', () => {
+	assert.deepEqual(episodesInName('Season 2/Show - 05.srt'), [5]);
+	assert.deepEqual(episodesInName('Show 2/subs.srt'), []);
+});
+
 test('prefers a single-episode .srt from a streaming source and never picks archives or multi-episode files', () => {
 	const ranked = rankFiles(FRIEREN_EP3, 3);
 	const usable = ranked.filter((choice) => choice.score >= 0).map((choice) => choice.file.name);
@@ -80,4 +108,37 @@ test('unpacks the right episode from a zip in memory', () => {
 	assert.equal(inner?.name, 'Show S1/Show - 02.srt');
 	assert.match(new TextDecoder().decode(inner?.bytes), /二話/);
 	assert.equal(subtitleFromZip(zip, 7), undefined);
+});
+
+test('a zip skips macOS resource forks', () => {
+	const encoder = new TextEncoder();
+	const zip = zipSync({
+		'__MACOSX/._Show - 03.srt': encoder.encode('\x00\x05\x16\x07'),
+		'._Show - 03.srt': encoder.encode('\x00\x05\x16\x07'),
+		'Show - 03.srt': encoder.encode('real'),
+	});
+	assert.equal(subtitleFromZip(zip, 3)?.name, 'Show - 03.srt');
+});
+
+test('a zip of several files that name no episode gives nothing; a zip of one file gives that file', () => {
+	const encoder = new TextEncoder();
+	const several = zipSync({ 'a.srt': encoder.encode('a'), 'b.srt': encoder.encode('b') });
+	assert.equal(subtitleFromZip(several, 3), undefined);
+
+	const single = zipSync({ 'subs.srt': encoder.encode('a') });
+	assert.equal(subtitleFromZip(single, 3)?.name, 'subs.srt');
+});
+
+test('a zip with Shift-JIS file names picks the right episode', () => {
+	// fflate reads names without the UTF-8 flag as Latin-1; these are the CP932 bytes of 第NN話.srt
+	const shiftJisName = (number: string) => `\x91\xe6${number}\x98\x62.srt`;
+	const encoder = new TextEncoder();
+	const zip = zipSync({
+		[shiftJisName('01')]: encoder.encode('ep1'),
+		[shiftJisName('02')]: encoder.encode('ep2'),
+		[shiftJisName('03')]: encoder.encode('ep3'),
+	});
+	const inner = subtitleFromZip(zip, 2);
+	assert.equal(inner?.name, '第02話.srt');
+	assert.equal(new TextDecoder().decode(inner?.bytes), 'ep2');
 });

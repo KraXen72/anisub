@@ -1,4 +1,5 @@
 import { unzipSync } from 'fflate';
+import { parseNumber } from '../japanese.ts';
 
 export type FileKind = 'srt' | 'ass' | 'vtt' | 'zip' | 'unsupported-archive' | 'other';
 
@@ -14,7 +15,9 @@ export function fileKind(name: string): FileKind {
 
 /** Episode numbers a file name covers: one for a single episode, several for a batch like `01-04`. */
 export function episodesInName(name: string): number[] {
-	const base = name
+	const base = baseName(name)
+		// full-width digits and signs (０３, ＃) become ASCII
+		.normalize('NFKC')
 		.replace(/\.[a-z0-9]+$/i, '')
 		// air dates and times, such as 2010-04-08 or [04-08_18-00-00]; they would read as episode ranges
 		.replace(/\b(?:19|20)\d{2}[-./]\d{1,2}[-./]\d{1,2}\b/g, ' ')
@@ -26,29 +29,53 @@ export function episodesInName(name: string): number[] {
 	const seasonEpisode = /S\d{1,2}E(\d{1,4})/i.exec(base);
 	if (seasonEpisode) return [Number(seasonEpisode[1])];
 
-	const kanjiEpisode = /第\s*(\d{1,4})\s*話/.exec(base);
-	if (kanjiEpisode) return [Number(kanjiEpisode[1])];
+	const kanjiEpisode = /第\s*(\d{1,4}|[〇一二三四五六七八九十]+)\s*話/.exec(base);
+	const kanjiNumber = kanjiEpisode ? parseNumber(kanjiEpisode[1]) : undefined;
+	if (kanjiNumber !== undefined) return [kanjiNumber];
 
-	const range = /(?:^|[\s_[(#-])(\d{1,4})\s*(?:-|~|～)\s*(\d{1,4})(?=$|[\s_\])(.])/.exec(base);
-	if (range) {
-		const from = Number(range[1]);
-		const to = Number(range[2]);
-		if (to > from && to - from < 200) return Array.from({ length: to - from + 1 }, (_, i) => from + i);
-	}
+	const range = episodeRange(base);
+	if (range) return range;
 
-	const patterns = [
-		/\s-\s(\d{1,4})(?:v\d)?(?=$|[\s[(.])/,
-		/\[(\d{1,4})(?:v\d)?\]/,
-		/\bE(?:p|pisode)?\.?\s?(\d{1,4})\b/i,
-		/#(\d{1,4})\b/,
-		/(?:^|[\s_.])(\d{1,4})(?=$|[\s_.])/,
-	];
-	for (const pattern of patterns) {
+	for (const pattern of SINGLE_EPISODE_PATTERNS) {
 		const match = pattern.exec(base);
-		if (match) return [Number(match[1])];
+		if (!match?.indices?.[1]) continue;
+		// `03.5` is a recap between episodes 3 and 4, which matches neither
+		const isDecimal = /^\.\d(?!\d)/.test(base.slice(match.indices[1][1]));
+		return isDecimal ? [] : [Number(match[1])];
 	}
 	return [];
 }
+
+const RANGE_END = String.raw`(?=$|[\s_\])(.])`;
+const RANGE_PATTERNS = [
+	// `01-04`, `01~04`, `01 ～ 04`
+	new RegExp(String.raw`(?:^|[\s_[(#-])(\d{1,4})(?:-|\s*[~～]\s*)(\d{1,4})${RANGE_END}`),
+	// `01 - 04` only at the start, after a bracket or after a ` - ` separator: in `Kaiju No. 8 - 09` the dash separates title and episode
+	new RegExp(String.raw`(?:^|[[(]\s*|\s-\s)(\d{1,4})\s+-\s+(\d{1,4})${RANGE_END}`),
+];
+
+/** The episodes of a batch name such as `Show - 01-04`, or undefined if the name has no range. */
+function episodeRange(base: string): number[] | undefined {
+	for (const pattern of RANGE_PATTERNS) {
+		const match = pattern.exec(base);
+		if (!match) continue;
+		const from = Number(match[1]);
+		const to = Number(match[2]);
+		if (to > from && to - from < 200) return Array.from({ length: to - from + 1 }, (_, i) => from + i);
+	}
+	return undefined;
+}
+
+// the `d` flag records where the episode number ends, to spot decimals such as `03.5`
+const SINGLE_EPISODE_PATTERNS = [
+	/\s-\s(\d{1,4})(?:v\d)?(?=$|[\s[(.])/d,
+	/\[(\d{1,4})(?:v\d)?\]/d,
+	/(?:^|[^a-z])E(?:p|pisode)?\.?\s?(\d{1,4})(?!\d)/di,
+	/#(\d{1,4})\b/d,
+	/(?:^|[\s_.])(\d{1,4})(?=$|[\s_.])/d,
+];
+
+const baseName = (path: string) => path.split('/').at(-1) ?? path;
 
 const SOURCE_WORDS = [
 	'netflix', 'amazon', 'prime', 'crunchyroll', 'cr', 'hidive', 'abema', 'unext', 'u-next', 'dmm', 'disney',
@@ -115,15 +142,45 @@ function scoreFile<F extends { name: string }>(file: F, episode: number | undefi
 
 const SUBTITLE_IN_ZIP = /\.(?:srt|ass|ssa|vtt)$/i;
 
-/** Unpack a zip in memory and return the subtitle file for the episode, or undefined if none fits. */
+/** Subtitle files in a zip, without the resource-fork copies (`__MACOSX/`, `._name`) that macOS adds. */
+function isSubtitleEntry(name: string): boolean {
+	const isMacMetadata = name.startsWith('__MACOSX/') || baseName(name).startsWith('._');
+	return SUBTITLE_IN_ZIP.test(name) && !isMacMetadata;
+}
+
+/**
+ * Unpack a zip in memory and return the subtitle file for the episode, or undefined if none fits.
+ * With several files, one must name the episode: otherwise the first file would be a guess.
+ */
 export function subtitleFromZip(
 	zip: Uint8Array,
 	episode: number | undefined,
 	signature?: string,
 ): { name: string; bytes: Uint8Array } | undefined {
-	const entries = unzipSync(zip, { filter: (entry) => SUBTITLE_IN_ZIP.test(entry.name) });
-	const files = Object.entries(entries).map(([name, bytes]) => ({ name, bytes }));
+	const entries = unzipSync(zip, { filter: (entry) => isSubtitleEntry(entry.name) });
+	const files = Object.entries(entries).map(([name, bytes]) => ({ name: decodeEntryName(name), bytes }));
 	const [best] = rankFiles(files, episode, signature);
 	if (!best || best.score < 0) return undefined;
+
+	const namesEpisode = episode === undefined || episodesInName(best.file.name).includes(episode);
+	if (files.length > 1 && !namesEpisode) return undefined;
 	return { name: best.file.name, bytes: best.file.bytes };
+}
+
+/**
+ * fflate reads names without the zip's UTF-8 flag as Latin-1, but Japanese zips made on Windows store
+ * them in Shift-JIS (CP932), and some tools write UTF-8 without setting the flag. Re-decode such names,
+ * keeping them when neither encoding fits.
+ */
+function decodeEntryName(name: string): string {
+	if (!/[\x80-\xff]/.test(name) || /[^\x00-\xff]/.test(name)) return name;
+	const bytes = Uint8Array.from(name, (char) => char.charCodeAt(0));
+	for (const encoding of ['utf-8', 'shift_jis']) {
+		try {
+			return new TextDecoder(encoding, { fatal: true }).decode(bytes);
+		} catch {
+			// try the next encoding
+		}
+	}
+	return name;
 }
