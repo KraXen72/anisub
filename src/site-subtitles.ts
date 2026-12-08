@@ -24,10 +24,19 @@ export async function loadSiteSubtitles(video: HTMLVideoElement, http: HttpGet):
 	for (const url of englishSubtitleUrls().slice(0, MAX_SUBTITLE_FILES)) {
 		const bytes = await downloadLikeThePlayer(url, http);
 		if (!bytes) continue;
-		const cues = parseSubtitle(decodeSubtitle(bytes), { dropSigns: true, anyLanguage: true });
+		const cues = parseOrSkip(bytes);
 		if (cues.length > best.length) best = cues;
 	}
 	return best;
+}
+
+/** A broken file (or an error page served under a subtitle URL) shouldn't stop the other files from loading. */
+function parseOrSkip(bytes: Uint8Array): Cue[] {
+	try {
+		return parseSubtitle(decodeSubtitle(bytes), { dropSigns: true, anyLanguage: true });
+	} catch {
+		return [];
+	}
 }
 
 /**

@@ -43,6 +43,70 @@ test('WebVTT strips cue settings and voice/class tags', () => {
 	]);
 });
 
+const parseAnyLanguage = (text: string) => parseSubtitle(text, { dropSigns: true, anyLanguage: true });
+
+test('SRT timestamps: dot fractions, short fractions and three-digit hours', () => {
+	const srt = [
+		'1', '00:12:34.567 --> 00:12:36.000', 'dot fraction', '',
+		'2', '00:00:01,5 --> 00:00:02,50', 'short fractions', '',
+		'3', '100:00:01,000 --> 100:00:02,000', 'three-digit hours', '',
+	].join('\n'); // fmt: skip
+	assert.deepEqual(
+		parseAnyLanguage(srt).map((cue) => [cue.start, cue.end]),
+		[[1500, 2500], [754_567, 756_000], [360_001_000, 360_002_000]],
+	);
+});
+
+test('WebVTT mm:ss timestamps followed by cue settings', () => {
+	const vtt = 'WEBVTT\n\n00:01.000 --> 00:04.000 line:90% align:center\nhello\n\n00:05.000 --> 00:08.000 line:90%\nworld\n';
+	assert.deepEqual(parseAnyLanguage(vtt), [
+		{ start: 1000, end: 4000, text: 'hello' },
+		{ start: 5000, end: 8000, text: 'world' },
+	]);
+});
+
+test('WebVTT skips the header, NOTE and STYLE blocks, and keeps cues whose ID contains "note"', () => {
+	const vtt = [
+		'WEBVTT - title', 'Kind: captions', '',
+		'STYLE', '::cue { color: red }', '',
+		'NOTE a comment', 'over two lines', '',
+		'footnote-1', '00:00:01.000 --> 00:00:02.000', '<v Bob>hello</v>', '',
+		'00:00:03.000 --> 00:00:04.000', 'world',
+	].join('\r\n'); // fmt: skip
+	assert.deepEqual(
+		parseAnyLanguage(vtt).map((cue) => cue.text),
+		['hello', 'world'],
+	);
+});
+
+test('malformed SRT: a blank line inside a cue, a missing blank line, and a trailing cue number', () => {
+	const srt = [
+		'1', '00:00:01,000 --> 00:00:02,000', 'first', '', 'stray text', '',
+		'2', '00:00:03,000 --> 00:00:04,000', 'second',
+		'3', '00:00:05,000 --> 00:00:06,000', 'third', '',
+		'4',
+	].join('\n'); // fmt: skip
+	assert.deepEqual(
+		parseAnyLanguage(srt).map((cue) => cue.text),
+		['first', 'second', 'third'],
+	);
+});
+
+test('an HTML error page parses to no cues', () => {
+	assert.deepEqual(parseAnyLanguage('<!DOCTYPE html>\n<html><body>404</body></html>\n'), []);
+});
+
+test('entities decode once, with &amp; last', () => {
+	const srt = '1\n00:00:01,000 --> 00:00:02,000\n&amp;lt;b&amp;gt; &lt;3&nbsp;you&lrm;\n';
+	assert.equal(parseAnyLanguage(srt)[0].text, '&lt;b&gt; <3 you');
+});
+
+test('decodes EUC-JP instead of reading it as Shift-JIS half-width katakana', () => {
+	// こんにちは in EUC-JP
+	const eucJp = new Uint8Array([0xa4, 0xb3, 0xa4, 0xf3, 0xa4, 0xcb, 0xa4, 0xc1, 0xa4, 0xcf]);
+	assert.equal(decodeSubtitle(eucJp), 'こんにちは');
+});
+
 test('decodes UTF-8 with BOM, UTF-16 with and without BOM, and Shift-JIS', () => {
 	const text = '1\n00:00:01,000 --> 00:00:02,000\nこんにちは\n';
 	const utf8 = new TextEncoder().encode(text);

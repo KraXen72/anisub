@@ -19,7 +19,6 @@
 		"release": "node scripts/release.mjs"
 	},
 	"dependencies": {
-		"@plussub/srt-vtt-parser": "2.0.5",
 		"ass-compiler": "0.1.16",
 		"fflate": "0.8.4",
 		"kuromoji": "0.1.2",

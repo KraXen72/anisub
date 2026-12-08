@@ -9,8 +9,10 @@ export function decodeSubtitle(bytes: Uint8Array): string {
 	const utf16 = guessBomlessUtf16(bytes);
 	if (utf16) return new TextDecoder(utf16).decode(bytes);
 
-	// UTF-8 is strict enough that Japanese legacy encodings almost never decode as valid UTF-8
-	for (const encoding of ['utf-8', 'shift_jis', 'euc-jp']) {
+	// UTF-8 is strict enough that Japanese legacy encodings almost never decode as valid UTF-8.
+	// EUC-JP goes before Shift-JIS: its kana bytes are valid Shift-JIS half-width katakana, while
+	// Shift-JIS kana (0x82 lead bytes) are invalid EUC-JP.
+	for (const encoding of ['utf-8', 'euc-jp', 'shift_jis']) {
 		try {
 			return new TextDecoder(encoding, { fatal: true }).decode(bytes);
 		} catch {

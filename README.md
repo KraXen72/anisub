@@ -83,11 +83,11 @@ Keys, publishing, phone testing and the code layout: [docs/development.md](./doc
 - [Jimaku](https://jimaku.cc) hosts the Japanese subtitle files AniSub downloads.
 - [kuromoji](https://github.com/takuyaa/kuromoji.js) with the IPADIC dictionary works out the readings.
 - [WanaKana](https://github.com/WaniKani/WanaKana) turns readings into romaji.
-- [ass-compiler](https://github.com/weizhenye/ass-compiler) and [@plussub/srt-vtt-parser](https://github.com/plussub/srt-vtt-parser) read the subtitle files.
+- [ass-compiler](https://github.com/weizhenye/ass-compiler) reads ASS/SSA subtitle files; AniSub reads SRT and WebVTT itself.
 - [fflate](https://github.com/101arrowz/fflate) unpacks zipped subtitle downloads.
 - [Yomitan](https://github.com/yomidevs/yomitan) and [Jitendex](https://jitendex.org) are the recommended dictionary pop-up.
 - The setup page uses colors from [Flexoki](https://stephango.com/flexoki) by Steph Ango.
 
 ## License
 
-[GNU Affero General Public License v3.0 or later](./LICENSE). The bundled kuromoji is Apache-2.0; WanaKana, fflate, ass-compiler and @plussub/srt-vtt-parser are MIT. The IPADIC dictionary that AniSub downloads at runtime has its own license (see kuromoji's NOTICE).
+[GNU Affero General Public License v3.0 or later](./LICENSE). The bundled kuromoji is Apache-2.0; WanaKana, fflate and ass-compiler are MIT. The IPADIC dictionary that AniSub downloads at runtime has its own license (see kuromoji's NOTICE).

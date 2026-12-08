@@ -82,7 +82,7 @@ The spec asked to assemble existing tools first (§1.1). The survey found nothin
 Libraries do the solved parts:
 - kuromoji with the IPADIC dictionary, for readings.
 - WanaKana, for romaji.
-- ass-compiler and @plussub/srt-vtt-parser, for subtitle files.
+- ass-compiler, for ASS/SSA subtitle files.
 - fflate, for zip files.
 
 AniSub's own code is the glue:

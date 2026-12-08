@@ -1,4 +1,3 @@
-import { parse as parseSrtOrVtt } from '@plussub/srt-vtt-parser';
 import { parse as parseAss } from 'ass-compiler';
 import { hasJapanese, hasKana } from '../japanese.ts';
 
@@ -21,15 +20,49 @@ export function parseSubtitle(text: string, options: ParseOptions): Cue[] {
 	return mergeDuplicates(cues.map(keepLines).filter((cue) => cue.text && cue.end > cue.start));
 }
 
+// `00:01:02,500 --> 00:01:04,000` (SRT) or `01:02.500 --> 01:04.000 align:start` (VTT); hours are optional
+const TIMESTAMP = String.raw`(\d+:)?(\d{1,2}):(\d{1,2})(?:[.,](\d{1,3}))?`;
+const TIMING_LINE = new RegExp(String.raw`^\s*${TIMESTAMP}\s*-->\s*${TIMESTAMP}(?:\s.*)?$`);
+
+/**
+ * Parse SRT or WebVTT text. Every timing line starts a cue whose text runs until the next blank line.
+ * Everything outside cues (headers, cue numbers and IDs, NOTE and STYLE blocks) is ignored.
+ */
 function parseTextCues(text: string): Cue[] {
-	// the parser expects LF line endings and a WEBVTT header to switch to VTT
-	const normalized = text.replace(/\r\n?/g, '\n').trim();
-	const { entries } = parseSrtOrVtt(normalized);
-	return entries.map((entry) => ({
-		start: entry.from,
-		end: entry.to,
-		text: stripMarkup(entry.text),
-	}));
+	const lines = text.split(/\r\n?|\n/);
+	const cues: Cue[] = [];
+	let i = 0;
+	while (i < lines.length) {
+		const timing = TIMING_LINE.exec(lines[i]);
+		i++;
+		if (!timing) continue;
+
+		const textLines: string[] = [];
+		while (i < lines.length && lines[i].trim() && !isCueNumberBeforeTiming(lines, i)) {
+			textLines.push(lines[i]);
+			i++;
+		}
+
+		cues.push({
+			start: timestampMs(timing.slice(1, 5)),
+			end: timestampMs(timing.slice(5, 9)),
+			text: stripMarkup(textLines.join('\n')),
+		});
+	}
+	return cues;
+}
+
+/** A bare number right before a timing line is the next cue's number, even when the blank line between them is missing. */
+function isCueNumberBeforeTiming(lines: string[], index: number): boolean {
+	return /^\s*\d+\s*$/.test(lines[index]) && TIMING_LINE.test(lines[index + 1] ?? '');
+}
+
+/** Turn the captured hours, minutes, seconds and fraction of a timestamp into milliseconds. */
+function timestampMs([hours, minutes, seconds, fraction]: (string | undefined)[]): number {
+	const wholeSeconds = Number.parseInt(hours ?? '0') * 3600 + Number(minutes) * 60 + Number(seconds);
+	// `,5` and `,50` both mean half a second
+	const milliseconds = Number((fraction ?? '').padEnd(3, '0'));
+	return wholeSeconds * 1000 + milliseconds;
 }
 
 // Style-name words that mark songs, signs and credits in fansub/TV ASS files.
@@ -111,9 +144,12 @@ export function stripMarkup(text: string): string {
 		.replace(/\\h/g, ' ')
 		// TV closed captions mark a sentence that continues in the next cue with an arrow
 		.replace(/[➨➡→]\s*$/gm, '')
-		.replace(/&amp;/g, '&')
 		.replace(/&lt;/g, '<')
 		.replace(/&gt;/g, '>')
+		.replace(/&nbsp;/g, ' ')
+		.replace(/&lrm;|&rlm;/g, '')
+		// last, so `&amp;lt;` becomes the text `&lt;`
+		.replace(/&amp;/g, '&')
 		.split('\n')
 		.map((line) => line.trim())
 		.filter(Boolean)
