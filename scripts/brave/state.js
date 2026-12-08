@@ -14,4 +14,4 @@ async (page) =>
 				}))
 				.catch((error) => String(error).slice(0, 80)),
 		]),
-	);
+	)

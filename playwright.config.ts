@@ -1,9 +1,34 @@
-import { existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
 import { defineConfig, devices } from '@playwright/test';
 
 // Brave is the browser on the development machine; any Chromium works (set BROWSER_PATH).
 const BRAVE = 'C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe';
 const executablePath = process.env.BROWSER_PATH ?? (existsSync(BRAVE) ? BRAVE : undefined);
+
+/** A setting from the environment, or else from .env, so per-machine settings such as the window position stick. */
+function setting(name: string): string | undefined {
+	if (process.env[name]) return process.env[name];
+	if (!existsSync('.env')) return undefined;
+	return new RegExp(`^${name}=(.+)$`, 'm').exec(readFileSync('.env', 'utf8'))?.[1]?.trim();
+}
+/**
+ * True when a connected screen contains the point, so a window placed on a monitor that is switched off
+ * doesn't open out of sight. Only checked on Windows; elsewhere the position is used as given.
+ */
+function isOnScreen(position: string): boolean {
+	if (process.platform !== 'win32') return true;
+	const [x, y] = position.split(',').map(Number);
+	const script = `Add-Type -AssemblyName System.Windows.Forms; [bool]([System.Windows.Forms.Screen]::AllScreens | Where-Object { $_.Bounds.Contains(${x}, ${y}) })`;
+	try {
+		return execFileSync('powershell', ['-NoProfile', '-Command', script], { encoding: 'utf8' }).trim() === 'True';
+	} catch {
+		return false;
+	}
+}
+
+const wantedPosition = setting('WINDOW_POSITION');
+const windowPosition = wantedPosition && isOnScreen(wantedPosition) ? wantedPosition : undefined;
 
 const browser = {
 	headless: !process.env.HEADED,
@@ -12,8 +37,8 @@ const browser = {
 		args: [
 			'--mute-audio',
 			'--autoplay-policy=no-user-gesture-required',
-			// WINDOW_POSITION=x,y opens headed windows there, e.g. on a second monitor
-			...(process.env.WINDOW_POSITION ? [`--window-position=${process.env.WINDOW_POSITION}`] : []),
+			// WINDOW_POSITION=x,y (environment or .env) opens headed windows there, e.g. on a second monitor
+			...(windowPosition ? [`--window-position=${windowPosition}`] : []),
 		],
 	},
 };

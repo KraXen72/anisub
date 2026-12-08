@@ -74,7 +74,7 @@ More detail, and a checklist for trying it on a new tablet: [SETUP-GUIDE.md](./S
 | `pnpm exec web-ext lint --source-dir dist/extension` | Mozilla's add-on check on the Firefox build |
 | `node test/device/firefox-android.mjs <command>` | Drive Firefox for Android on a USB-connected phone ([docs/development.md](./docs/development.md#testing-on-a-phone)) |
 
-The browser tests use Brave if it is installed, otherwise set `BROWSER_PATH` to any Chromium. `WINDOW_POSITION=x,y` opens their visible windows at that screen position, for example on a second monitor. They need `ffmpeg` once, to create the test clips: `node scripts/make-test-media.mjs`.
+The browser tests use Brave if it is installed, otherwise set `BROWSER_PATH` to any Chromium. `WINDOW_POSITION=x,y`, in the environment or in `.env`, opens their visible windows at that screen position, for example on a second monitor. They need `ffmpeg` once, to create the test clips: `node scripts/make-test-media.mjs`.
 
 Keys, publishing, phone testing and the code layout: [docs/development.md](./docs/development.md).
 

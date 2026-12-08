@@ -11,14 +11,30 @@ param(
 	[string]$Url = 'about:blank',
 	# build the extension first
 	[switch]$Build,
-	# Brave profile folder; save the Jimaku API key once on the AniSub options page of this profile
-	[string]$ProfileDir = ($env:ANISUB_BRAVE_PROFILE ?? "$env:LOCALAPPDATA\AniSub\brave-profile"),
-	# window position "x,y", for example a second monitor left of the main one: -1780,60
-	[string]$Position = ($env:WINDOW_POSITION ?? '60,60'),
+	# Brave profile folder (default: ANISUB_BRAVE_PROFILE); save the Jimaku API key once on the AniSub options page of this profile
+	[string]$ProfileDir,
+	# window position "x,y" (default: WINDOW_POSITION), for example a second monitor left of the main one: -1780,60
+	[string]$Position,
 	[string]$Brave = 'C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe'
 )
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path "$PSScriptRoot\..\.."
+
+# a setting from the environment, or else from .env
+function Get-Setting([string]$Name) {
+	$value = [Environment]::GetEnvironmentVariable($Name)
+	if ($value) { return $value }
+	$line = Get-Content "$root\.env" -ErrorAction SilentlyContinue | Where-Object { $_ -match "^$Name=" } | Select-Object -First 1
+	if ($line) { return ($line -replace "^$Name=", '').Trim() }
+}
+if (-not $ProfileDir) { $ProfileDir = (Get-Setting 'ANISUB_BRAVE_PROFILE') ?? "$env:LOCALAPPDATA\AniSub\brave-profile" }
+if (-not $Position) { $Position = (Get-Setting 'WINDOW_POSITION') ?? '60,60' }
+
+# a position on a monitor that is switched off would open the window out of sight
+Add-Type -AssemblyName System.Windows.Forms
+$x, $y = $Position.Split(',') | ForEach-Object { [int]$_ }
+$onScreen = [System.Windows.Forms.Screen]::AllScreens | Where-Object { $_.Bounds.Contains($x, $y) }
+if (-not $onScreen) { $Position = '60,60' }
 
 if ($Build) {
 	Push-Location $root

@@ -48,7 +48,7 @@ For AMO reviewers: with Node.js 22.12 or later and pnpm 12 (the version in `pack
 | `pwsh scripts/brave/play.ps1 [-Url <url>] [-Click <selector>] [-Seek <s>] [-Samples <n>]` | Open an episode, click the site's poster, seek, and print AniSub's Japanese and English lines next to the site's own cues every 2 seconds |
 | `playwright-cli -s=brave run-code --filename=scripts/brave/state.js` | For each frame: its videos, whether AniSub's overlay is there, and its status, Japanese and English lines |
 
-`ANISUB_BRAVE_PROFILE` sets the profile folder and `WINDOW_POSITION` (`x,y`) where the window opens.
+`ANISUB_BRAVE_PROFILE` sets the profile folder and `WINDOW_POSITION` (`x,y`) where the window opens. Both can also be set in `.env`.
 
 ## Code layout
 
