@@ -83,11 +83,15 @@ async function downloadLikeThePlayer(url: string, http: HttpGet): Promise<Uint8A
  * A Firefox content script's own fetch() doesn't send the page's Origin and Referer, and hosts such as
  * reanime's answer it with 404. `content.fetch` (Firefox content scripts, so the extension build) sends the
  * request as the page does; elsewhere the script runs in the page and fetch() already does.
+ *
+ * Cookies go along to the page's own host only, as with the player's own requests: sites that keep their
+ * subtitles behind a login or a Cloudflare check need them, and other hosts often answer CORS with `*`,
+ * which refuses requests that carry cookies.
  */
 function fetchAsPage(url: string): Promise<Response> {
 	const content = (globalThis as { content?: { fetch?: typeof fetch } }).content;
-	if (typeof content?.fetch === 'function') return content.fetch(url, { credentials: 'omit' });
-	return fetch(url, { credentials: 'omit' });
+	if (typeof content?.fetch === 'function') return content.fetch(url, { credentials: 'same-origin' });
+	return fetch(url, { credentials: 'same-origin' });
 }
 
 /**

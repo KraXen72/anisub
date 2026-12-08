@@ -230,6 +230,13 @@ test('a player that loads a signs-only English file before the full one: the ful
 	await expect(scope.locator('.anisub-english')).toHaveText('English line 0', { timeout: 30_000 });
 });
 
+test('a site whose subtitle file needs its session cookie: the English line still loads', async ({ page, context }) => {
+	await setup(context);
+	await page.goto(`${SITE}/site/session?ep=3`);
+	await seek(page.mainFrame(), 4);
+	await expect(page.locator('.anisub-english')).toHaveText('English line 0', { timeout: 30_000 });
+});
+
 test('tapping the video outside the subtitle text still reaches the player', async ({ page, context }) => {
 	await setup(context);
 	await page.goto(`${SITE}/site/iframe?player=native&ep=3`);

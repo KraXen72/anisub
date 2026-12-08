@@ -15,6 +15,7 @@
  *   /site/preroll?ep=3           embed plays a 15 s ad before the episode
  *   /site/multi?ep=3             a muted 15 s preview video next to the main player
  *   /site/title?t=…              video page with a custom <title>
+ *   /site/session?ep=3           video in the page; its English file at /media/en_session.vtt needs the site's session cookie
  *
  * Usage: node test/serve.mjs  (or import { startServer })
  */
@@ -116,6 +117,11 @@ function site(path, query) {
 <button id="fs" style="position:absolute;right:8px;bottom:40px;z-index:5">⛶</button></div>
 <script>document.getElementById('fs').onclick=()=>document.getElementById('${query.get('fs') === 'video' ? 'video' : 'player'}').requestFullscreen()</script>`);
 	}
+	if (path === '/site/session') {
+		// like a site behind a login or a Cloudflare check: its own subtitle file needs the session cookie
+		return page(episodeTitle(ep), `<h1>Sousou no Frieren Episode ${ep}</h1><div class="player" id="player"><video id="video" controls muted playsinline src="/media/clip.mp4"></video></div>
+<script>document.cookie = 'session=ok; path=/'; fetch('/media/en_session.vtt');</script>`);
+	}
 	if (path === '/site/title') {
 		return page(query.get('t') ?? '', `<div class="player"><video id="video" controls muted playsinline src="/media/clip.mp4"></video></div>`);
 	}
@@ -151,6 +157,11 @@ function serveMedia(name, request, response) {
 	if (name === 'en_signs.vtt') {
 		response.writeHead(200, { 'content-type': 'text/vtt', 'access-control-allow-origin': '*' });
 		return response.end('WEBVTT\n\n00:00:00.000 --> 00:00:20.000\nSIGN: Station\n');
+	}
+	if (name === 'en_session.vtt') {
+		const hasSession = /(?:^|;\s*)session=ok(?:;|$)/.test(request.headers.cookie ?? '');
+		response.writeHead(hasSession ? 200 : 403, { 'content-type': 'text/vtt' });
+		return response.end(hasSession ? englishVtt : 'no session');
 	}
 	if (name === 'en.vtt' || name === 'subtitle') {
 		response.writeHead(200, { 'content-type': 'text/vtt', 'access-control-allow-origin': '*' });
