@@ -11,7 +11,7 @@ How B compares with the success criteria in the spec (§1):
 | Criterion | Result |
 | --- | --- |
 | Taps per episode | 0 once a series is set up; 0 for a new series on all three tested sites (the picker opens only when the match is unclear) |
-| Works on ≥ 70 % of sites, including fullscreen | 4 of 4 sites; mkissa.to sometimes shows a Cloudflare human check first, see [Sites](#sites) |
+| Works on ≥ 70 % of sites, including fullscreen | 4 of 4 sites on the phone, and anikoto.cz and aniwave.by in desktop Brave; mkissa.to sometimes shows a Cloudflare human check first, see [Sites](#sites) |
 | Sync ≤ 300 ms after one adjustment | Auto-sync lines the Japanese file up with the site's English lines. At every time sampled, the Japanese and English lines on screen said the same thing; the error in milliseconds was not measured. Manual steps are ¼ s, and the offset is remembered per series and site |
 | Nothing paid, no accounts | Only the Jimaku API key |
 | Furigana | On by default, over kanji only; can switch to romaji or off |
@@ -47,6 +47,24 @@ Notes:
 - Heroman on mkissa first showed "No Japanese subs". Jimaku's episode filter misses its files, whose names carry the air date (`Heroman_-_02_[04-08_18-00-00]`), and AniSub read that date as episodes 4–8. Both are fixed: AniSub ignores dates in file names and, when the filter finds nothing usable, matches the episode in the entry's full file list. Episode 1 has no file on Jimaku.
 - Heroman's only Japanese files are TV broadcast recordings. At 06:50 the Japanese line didn't match the burned-in English and the site shows no English text for auto-sync, so these need **Sync to a spoken line**.
 - Without English text (mkissa's burned-in English), auto-sync has nothing to compare and leaves the timing as it is; **Sync to a spoken line** still works.
+
+### Desktop Brave
+
+Tested in desktop Brave with the Chromium extension, driven through `scripts/brave/`. "Lines match" means the Japanese and English lines on screen said the same thing at each sampled time.
+
+| Site | Player | Detected | Taps | English | Lines match |
+| --- | --- | --- | --- | --- | --- |
+| anikoto.cz | JW Player in a cross-origin iframe (megaplay.buzz); loads after a click on the poster | SAKAMOTO DAYS, ep 1, 2 and 3 | 0 | in AniSub's block | y |
+| anikoto.cz | (as above) | Solo Leveling Season 2, ep 1 | 0 | in AniSub's block | y |
+| anikoto.cz | (as above) | Re:Zero 3rd Season, ep 5 | 0 | in AniSub's block | y |
+| aniwave.by | ArtPlayer two iframes deep (anihoshi, the default "HOSHI" server); English in a metadata text track | HOTEL INHUMANS Season 2, ep 10 | 0 | in AniSub's block | y |
+| aniwave.by | JW Player (megaplay.su, the "HD" server) | HOTEL INHUMANS Season 2, ep 9 | 0 | burned in | – |
+| aniwave.by | (anihoshi, as above) | Overgeared, ep 11 | – | – | – (Jimaku's Tempal: Item no Chikara has only eps 1–10; AniSub says "No Japanese subs for ep 11 on Jimaku") |
+
+Notes:
+- aniwave's anihoshi player hands ArtPlayer the English file as a blob URL, and ArtPlayer keeps the cues in a hidden `metadata` text track that it draws itself. AniSub now reads metadata tracks labelled English; before, it showed no English there.
+- aniwave's "Fast" server (a Blogger embed) showed a black frame on ep 9; the "HD" server played it.
+- anikoto empties the page and goes to its home page when `navigator.webdriver` is set, which Playwright sets. `pnpm test:live` skips it with that reason; the checks above used a normally started Brave.
 
 ## What is custom and what is reused
 
