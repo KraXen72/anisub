@@ -1,4 +1,4 @@
-import { hasJapanese, hasKanji, toHiragana } from '../japanese.ts';
+import { hasJapanese, hasKanji, KANJI_CHARACTERS, toHiragana } from '../japanese.ts';
 import { alignReading, type Segment } from './align.ts';
 import { toRomaji } from './romaji.ts';
 
@@ -10,8 +10,10 @@ export type Tokenize = (text: string) => Token[];
 export type ReadingStyle = 'kana' | 'romaji';
 
 // ｜漢字《かんじ》 (explicit base) or 漢字（かんじ） / 漢字(かんじ) / 漢字《かんじ》 written right after the kanji
-const EMBEDDED_READING =
-	/[｜|]([^｜|《\n]+)《([\u3041-\u3096\u30fc]+)》|([\u3400-\u4dbf\u4e00-\u9fff々〆ヶ]+)[（(《]([\u3041-\u3096\u30fc]+)[）)》]/g;
+const EMBEDDED_READING = new RegExp(
+	String.raw`[｜|]([^｜|《\n]+)《([\u3041-\u3096\u30fc]+)》|([${KANJI_CHARACTERS}]+)[（(《]([\u3041-\u3096\u30fc]+)[）)》]`,
+	'gu',
+);
 
 /**
  * Split a subtitle line into segments with readings: hiragana over kanji, or romaji over every word.

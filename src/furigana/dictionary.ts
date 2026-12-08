@@ -14,11 +14,15 @@ let tokenizer: Promise<Tokenize> | undefined;
  * Compressed files are cached in this site's IndexedDB; the manager's downloads also hit the HTTP cache.
  */
 export function loadTokenizer(): Promise<Tokenize> {
-	tokenizer ??= createTokenizer(loadDictionaryFile);
-	tokenizer.catch(() => {
-		tokenizer = undefined;
+	if (tokenizer) return tokenizer;
+
+	const loading = createTokenizer(loadDictionaryFile);
+	tokenizer = loading;
+	// after a failed download, the next call tries again
+	loading.catch(() => {
+		if (tokenizer === loading) tokenizer = undefined;
 	});
-	return tokenizer;
+	return loading;
 }
 
 async function loadDictionaryFile(name: DictionaryFile): Promise<ArrayBuffer> {

@@ -1,5 +1,10 @@
-// CJK unified ideographs (+ extension A), the iteration mark 々 and the counter ヶ count as kanji
-const KANJI = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff々〆ヶ]/;
+/**
+ * The characters that count as kanji, for a regex character class with the `u` flag: CJK unified ideographs
+ * (with extension A, and extensions B and later such as 𠮟), compatibility ideographs, the iteration mark 々,
+ * 〆 and the counter ヶ.
+ */
+export const KANJI_CHARACTERS = String.raw`\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u{20000}-\u{3134f}々〆ヶ`;
+const KANJI = new RegExp(`[${KANJI_CHARACTERS}]`, 'u');
 const KANA = /[\u3041-\u3096\u30a1-\u30fa\u30fc]/;
 const HIRAGANA_ONLY = /^[\u3041-\u3096\u30fc]+$/;
 

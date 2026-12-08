@@ -4,7 +4,7 @@ import { controlsTop } from './player-controls.ts';
 
 // Overlay CSS lives in the page (light DOM) so dictionary extensions like Yomitan can scan the text.
 // Class names are prefixed and every property the site might override is set explicitly.
-const CSS = `
+const OVERLAY_CSS = `
 .anisub-root {
 	position: fixed !important; z-index: 2147483646 !important; pointer-events: none !important;
 	margin: 0 !important; padding: 0 !important; border: 0 !important; box-sizing: border-box !important;
@@ -101,7 +101,7 @@ export class Overlay {
 		this.video = video;
 		this.options = options;
 		if (!styleAdded) {
-			addStyle(CSS);
+			addStyle(OVERLAY_CSS);
 			styleAdded = true;
 		}
 

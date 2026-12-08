@@ -39,7 +39,7 @@ export type UiActions = {
 
 // Sized like Android video players (mpvKt): 40 px controls in compact rows, a bottom sheet on tall videos
 // and a side panel on wide, short ones (a phone in landscape), so the sheet fits without much scrolling.
-const CSS = `
+const SHEET_CSS = `
 :host { all: initial; }
 * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans JP", sans-serif; }
 .layer { position: absolute; inset: 0; pointer-events: none; container-type: size; }
@@ -266,7 +266,7 @@ export class Ui {
 
 		this.host.style.cssText = 'position:absolute;inset:0;pointer-events:none;';
 		const layer = h('div', { class: 'layer' }, this.button, this.sheet, this.toastBox);
-		this.shadow.append(h('style', {}, CSS), layer);
+		this.shadow.append(h('style', {}, SHEET_CSS), layer);
 
 		const signal = this.listeners.signal;
 		for (const type of ISOLATED_EVENTS) {

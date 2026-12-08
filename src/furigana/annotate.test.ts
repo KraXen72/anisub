@@ -22,6 +22,11 @@ test('readings sit only over kanji, never over kana', () => {
 	assert.equal(show(alignReading('ひらがな', 'ヒラガナ')), 'ひらがな');
 });
 
+test('kanji outside the basic plane, such as 𠮟, count as kanji', () => {
+	assert.equal(show(alignReading('𠮟る', 'シカル')), '𠮟(しか)る');
+	assert.equal(show(annotate('𠮟（しか）る', null)), '𠮟(しか)る');
+});
+
 test('a word whose kana do not line up gets one reading over the whole word', () => {
 	assert.equal(show(alignReading('今日', 'キョウ')), '今日(きょう)');
 });
