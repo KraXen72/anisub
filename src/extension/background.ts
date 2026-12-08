@@ -10,13 +10,14 @@ extension.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 	return true;
 });
 
-async function get({ url, headers, responseType }: GetRequest): Promise<GetResponse> {
+async function get({ url, headers, responseType, timeoutMs }: GetRequest): Promise<GetResponse> {
+	const signal = timeoutMs ? AbortSignal.timeout(timeoutMs) : undefined;
 	try {
-		const response = await fetch(url, { headers, credentials: 'omit' });
+		const response = await fetch(url, { headers, credentials: 'omit', signal });
 		const headerText = [...response.headers].map(([name, value]) => `${name}: ${value}`).join('\r\n');
 		return { status: response.status, headers: headerText, body: await readBody(response, responseType) };
 	} catch (error) {
-		return { error: String(error) };
+		return { error: String(error), timedOut: signal?.aborted };
 	}
 }
 

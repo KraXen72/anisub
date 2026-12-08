@@ -4,14 +4,17 @@ export type GetRequest = {
 	url: string;
 	headers: Record<string, string>;
 	responseType: 'json' | 'arraybuffer';
+	/** Give up after this long; no limit when missing or 0, as with GM_xmlhttpRequest. */
+	timeoutMs?: number;
 };
 
 /**
- * The background script's answer: the body is parsed JSON (or null) or binary data; error means no response.
+ * The background script's answer: the body is parsed JSON (or null) or binary data; error means no response,
+ * and `timedOut` that the request ran past its `timeoutMs`.
  * Firefox passes an ArrayBuffer through as it is. Chromium turns messages into JSON, which would drop an
  * ArrayBuffer, so the Chromium build sends binary data as base64 text instead.
  */
-export type GetResponse = { status: number; headers: string; body: unknown } | { error: string };
+export type GetResponse = { status: number; headers: string; body: unknown } | { error: string; timedOut?: boolean };
 
 type Base64Body = { base64: string };
 
