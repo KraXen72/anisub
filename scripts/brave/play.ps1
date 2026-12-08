@@ -58,7 +58,7 @@ async (page) => {
 				time: Math.round(video.currentTime),
 				status: document.querySelector('.anisub-status')?.textContent || undefined,
 				japanese: document.querySelector('.anisub-line')?.textContent,
-				english: document.querySelector('.anisub-english')?.textContent,
+				english: [...document.querySelectorAll('.anisub-english')].map((row) => row.textContent).join(' / ') || undefined,
 				site: siteCues.join(' / ') || undefined,
 			};
 		}));

@@ -48,7 +48,21 @@ $running = Get-CimInstance Win32_Process -Filter "Name='brave.exe'" |
 foreach ($process in $running) { Stop-Process -Id $process.ProcessId -Force }
 if ($running) { Start-Sleep -Seconds 3 }
 
-Start-Process $Brave -ArgumentList @(
+<#
+Start a program through the Windows shell. Programs that keep running (Brave, playwright-cli's daemon) would
+otherwise inherit this script's output pipe, and a caller reading the output (`launch.ps1 | Select-Object -Last 2`)
+would wait until they exit.
+#>
+function Start-Detached([string]$File, [string[]]$Arguments, [switch]$Wait, [switch]$Hidden) {
+	$info = [System.Diagnostics.ProcessStartInfo]::new($File)
+	$info.UseShellExecute = $true
+	if ($Hidden) { $info.WindowStyle = 'Hidden' }
+	foreach ($argument in $Arguments) { $info.ArgumentList.Add($argument) }
+	$process = [System.Diagnostics.Process]::Start($info)
+	if ($Wait) { $process.WaitForExit() }
+}
+
+Start-Detached $Brave @(
 	'--remote-debugging-port=9222', "--user-data-dir=$ProfileDir", '--no-first-run', '--no-default-browser-check',
 	'--mute-audio', '--autoplay-policy=no-user-gesture-required', '--hide-crash-restore-bubble',
 	"--window-position=$Position", '--window-size=1600,1000',
@@ -56,8 +70,9 @@ Start-Process $Brave -ArgumentList @(
 )
 Start-Sleep -Seconds 5
 
-playwright-cli -s=brave close 2>&1 | Out-Null
-playwright-cli -s=brave attach --cdp=http://127.0.0.1:9222 | Out-Null
+$cli = (Get-Command playwright-cli -CommandType Application | Where-Object Source -like '*.cmd' | Select-Object -First 1).Source
+Start-Detached $cli @('-s=brave', 'close') -Wait -Hidden
+Start-Detached $cli @('-s=brave', 'attach', '--cdp=http://127.0.0.1:9222') -Wait -Hidden
 
 # Brave reopens the tabs of the closed window too; keep only the new one, in front (videos in background tabs don't load)
 $keepNewest = 'async (page) => { const pages = page.context().pages(); for (const old of pages.slice(0, -1)) await old.close(); await pages.at(-1).bringToFront(); return pages.at(-1).url(); }'
