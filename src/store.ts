@@ -142,12 +142,12 @@ export class Store {
 		this.kv.set(`greeted:${seriesKey}`, true);
 	}
 
-	/** Jimaku response cache with a 7-day expiry, capped so storage stays small. */
+	/** Jimaku response cache with a 7-day expiry (or shorter, per read), capped so storage stays small. */
 	responseCache(): ResponseCache {
 		return {
-			get: (key) => {
+			get: (key, maxAgeMs = CACHE_TTL_MS) => {
 				const record = this.kv.get<CacheRecord>('cache', {})[key];
-				if (!record || this.now() - record.at > CACHE_TTL_MS) return undefined;
+				if (!record || this.now() - record.at > Math.min(maxAgeMs, CACHE_TTL_MS)) return undefined;
 				return record.data;
 			},
 			set: (key, data) => {

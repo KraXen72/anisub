@@ -20,9 +20,13 @@ export type HttpGet = (
 
 /** Key-value cache with expiry; the userscript stores it in GM storage. */
 export type ResponseCache = {
-	get(key: string): unknown | undefined;
+	/** The value stored under `key`, unless it is older than `maxAgeMs` (or the cache's own limit). */
+	get(key: string, maxAgeMs?: number): unknown | undefined;
 	set(key: string, value: unknown): void;
 };
+
+// file lists change when someone uploads subtitles for a new episode, so they expire sooner than searches
+const FILE_LIST_MAX_AGE_MS = 3600 * 1000;
 
 export type JimakuErrorKind = 'no-key' | 'bad-key' | 'rate-limited' | 'offline' | 'http';
 
@@ -57,20 +61,21 @@ export class JimakuClient {
 	/** Search anime entries by title. */
 	async search(query: string): Promise<JimakuEntry[]> {
 		const url = `${API}/entries/search?anime=true&query=${encodeURIComponent(query)}`;
-		const entries = await this.getJson<JimakuEntry[]>(url);
+		const entries = await this.getList<JimakuEntry>(url);
 		return entries.map(pickEntryFields);
 	}
 
 	/** Find the entries linked to an AniList anime id. */
 	async searchByAnilistId(anilistId: number): Promise<JimakuEntry[]> {
-		const entries = await this.getJson<JimakuEntry[]>(`${API}/entries/search?anilist_id=${anilistId}`);
+		const entries = await this.getList<JimakuEntry>(`${API}/entries/search?anilist_id=${anilistId}`);
 		return entries.map(pickEntryFields);
 	}
 
 	/** List an entry's files; with `episode`, Jimaku returns files for that episode plus batch files. */
 	async files(entryId: number, episode?: number): Promise<JimakuFile[]> {
 		const episodeQuery = episode === undefined ? '' : `?episode=${episode}`;
-		const files = await this.getJson<JimakuFile[]>(`${API}/entries/${entryId}/files${episodeQuery}`);
+		const url = `${API}/entries/${entryId}/files${episodeQuery}`;
+		const files = await this.getList<JimakuFile>(url, FILE_LIST_MAX_AGE_MS);
 		return files.map((file) => ({ name: file.name, url: file.url, size: file.size }));
 	}
 
@@ -80,13 +85,18 @@ export class JimakuClient {
 		return new Uint8Array(response.body as ArrayBuffer);
 	}
 
-	private async getJson<T>(url: string): Promise<T> {
-		const cached = this.cache.get(url);
-		if (cached !== undefined) return cached as T;
+	/**
+	 * GET a JSON list. Empty lists aren't cached, so a series or episode uploaded later shows up on the next
+	 * visit. A body that isn't a list (an error page answered with 200) throws.
+	 */
+	private async getList<T>(url: string, maxAgeMs?: number): Promise<T[]> {
+		const cached = this.cache.get(url, maxAgeMs);
+		if (Array.isArray(cached)) return cached as T[];
 
-		const response = await this.request(url, 'json', true);
-		this.cache.set(url, response.body);
-		return response.body as T;
+		const { body } = await this.request(url, 'json', true);
+		if (!Array.isArray(body)) throw new JimakuError('http', 'Jimaku sent an unexpected response: try again later');
+		if (body.length > 0) this.cache.set(url, body);
+		return body as T[];
 	}
 
 	/** Run requests one after another with a small gap so a page never fires a burst at Jimaku. */

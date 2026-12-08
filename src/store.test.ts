@@ -41,6 +41,16 @@ test('cached responses expire after 7 days', () => {
 	assert.equal(cache.get('https://jimaku.cc/api/x'), undefined);
 });
 
+test('a read can ask for a shorter maximum age', () => {
+	let now = 0;
+	const store = new Store(memory(), () => now);
+	const cache = store.responseCache();
+	cache.set('files', [1]);
+	now = 2 * 3600 * 1000;
+	assert.equal(cache.get('files', 3600 * 1000), undefined);
+	assert.deepEqual(cache.get('files'), [1]);
+});
+
 test('the cache keeps only the newest 40 responses', () => {
 	let now = 0;
 	const store = new Store(memory(), () => now);
