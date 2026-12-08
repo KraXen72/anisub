@@ -30,6 +30,8 @@ type Site = {
 	episode: number;
 	/** The site has its own English subtitles, which AniSub shows above the Japanese. */
 	english?: boolean;
+	/** The site's poster or play button, for players that load only after a click. */
+	start?: string;
 };
 
 // Recorded December 2026; replace entries whose tests start skipping.
@@ -62,6 +64,21 @@ const SITES: Site[] = [
 		episode: 10,
 	},
 	{
+		name: 'anikoto.cz (JW Player in a cross-origin iframe, loads after a click on the poster)',
+		url: 'https://anikoto.cz/watch/sakamoto-days-sfdxz/ep-2',
+		jimakuEntry: 'SAKAMOTO DAYS',
+		episode: 2,
+		english: true,
+		start: '#player .play',
+	},
+	{
+		name: 'aniwave.by (ArtPlayer two iframes deep, English subtitles in a metadata text track)',
+		url: 'https://aniwave.by/hotel-inhumans-season-2-episode-10-english-subbed/',
+		jimakuEntry: 'Hotel Inhumans 2nd Season',
+		episode: 10,
+		english: true,
+	},
+	{
 		name: 'mkissa.to (Cloudflare check, several embed sources)',
 		url: 'https://mkissa.to/anime/3Y5YdwDQrGBsYdKNp/p-1-sub',
 		jimakuEntry: 'Mezametara Saikyou Soubi to Uchuusen-mochi datta node, Ikkodate Mezashite Youhei to shite Jiyuu ni Ikitai',
@@ -85,9 +102,13 @@ async function openOrSkip(page: Page, url: string) {
 }
 
 /** The frame with an episode-length video, or skip when the site no longer plays one. */
-async function videoFrameOrSkip(page: Page): Promise<Frame> {
+async function videoFrameOrSkip(page: Page, url: string): Promise<Frame> {
 	const deadline = Date.now() + 45_000;
 	while (Date.now() < deadline) {
+		// anikoto.cz, for one, empties the page and goes to its home page when navigator.webdriver is set
+		const sentHome = new URL(page.url()).pathname === '/' && new URL(url).pathname !== '/';
+		test.skip(sentHome, 'site sends automated browsers to its home page; check it by hand with scripts/brave');
+
 		for (const frame of page.frames()) {
 			const playable = await frame
 				.evaluate(() => [...document.querySelectorAll('video')].some((video) => video.duration > 60))
@@ -125,7 +146,9 @@ for (const site of SITES) {
 		});
 
 		await openOrSkip(page, site.url);
-		const frame = await videoFrameOrSkip(page);
+		// without the button the player never loads, and videoFrameOrSkip skips the test
+		if (site.start) await page.locator(site.start).first().click({ timeout: 15_000 }).catch(() => {});
+		const frame = await videoFrameOrSkip(page, site.url);
 
 		// from here on, everything is AniSub's job
 		const loadedSeries = () =>
