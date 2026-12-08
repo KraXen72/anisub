@@ -183,7 +183,7 @@ export class Controller {
 		this.entry = undefined;
 
 		if (!this.store.settings().enabled) return this.setStatus('off', 'Subtitles are turned off.');
-		if (!detection.title) return this.setStatus('choose', 'Couldn’t tell which anime this is: tap 字 → Change series');
+		if (!detection.title) return this.setStatus('choose', 'Couldn’t tell which anime this is: tap 字 → Series');
 
 		this.setStatus('loading', `Looking for ${detection.title}…`);
 		const saved = this.store.series(this.key);
@@ -192,7 +192,7 @@ export class Controller {
 		} else {
 			const { entry } = await resolveEntry(this.client, detection.title, detection.anilistId);
 			if (!isCurrent()) return;
-			if (!entry) return this.setStatus('choose', `Which anime is “${detection.title}”? Tap 字 → Change series`);
+			if (!entry) return this.setStatus('choose', `Which anime is “${detection.title}”? Tap 字 → Series`);
 			this.entry = entry;
 			// only remember automatic matches when the page was unambiguous
 			if (detection.confident) this.store.setSeries(this.key, { entryId: entry.id, entryName: entry.name });

@@ -39,7 +39,7 @@ If both are installed, AniSub runs once: the extension takes over and the usersc
 Open any episode on the viewer's usual site and start playing. The first time, the furigana dictionary downloads (about 17 MB), so readings appear after about 20 seconds; later episodes are quicker.
 
 - If the right series loads, a short message says so, for example "Japanese subs: Frieren ep 3 ✓".
-- If AniSub isn't sure which series it is, it opens the 字 sheet with a search box. Pick the series once; AniSub remembers it for every later episode, also on other sites.
+- If AniSub isn't sure which series it is, it asks over the video and marks the 字 button yellow. Tap **字**, then **Series**, and pick the series once; AniSub remembers it for every later episode, also on other sites.
 
 ## Part 2: for the viewer
 

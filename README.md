@@ -14,7 +14,7 @@ Japanese subtitles with furigana on top of anime streaming sites, next to the si
 - Lines up the timing with the site's English subtitles automatically. If it's off anyway, tap the line when you hear it.
 - Works in fullscreen and after turning the tablet.
 - The subtitle text can be selected, so [Yomitan](https://addons.mozilla.org/firefox/addon/yomitan/) can look words up.
-- Remembers the series, timing and look per series and site.
+- Remembers the series for every site, the timing per series and site, and the look everywhere.
 
 ## Install
 
