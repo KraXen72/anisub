@@ -31,7 +31,8 @@ export type UiActions = {
 	shiftOffset(deltaMs: number): void;
 	/** Cues and the index of the line due now, for "Sync to line". */
 	syncLines(): { cues: Cue[]; current: number };
-	syncToLine(index: number): void;
+	/** Set the timing so `cue`, one of the cues `syncLines` returned, starts now. */
+	syncToLine(cue: Cue): void;
 	updateSettings(change: Partial<Settings>): void;
 	setApiKey(key: string): void;
 };
@@ -538,7 +539,7 @@ export class Ui {
 		const { cues, current } = this.actions.syncLines();
 		const list = h('div', { class: 'list sync-lines' });
 		const buttons = cues.map((cue, index) =>
-			h('button', { class: index === current ? 'current' : '', onclick: () => this.tapLine(index) },
+			h('button', { class: index === current ? 'current' : '', onclick: () => this.tapLine(cue) },
 				cue.text.replace(/\n/g, ' '),
 				h('small', {}, formatTime(cue.start)),
 			),
@@ -554,8 +555,8 @@ export class Ui {
 		return [h('p', { class: 'message' }, 'Play the video and tap a line the moment you hear it.'), list];
 	}
 
-	private tapLine(index: number) {
-		this.actions.syncToLine(index);
+	private tapLine(cue: Cue) {
+		this.actions.syncToLine(cue);
 		this.panel = 'main';
 		this.renderSheet();
 	}

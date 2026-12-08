@@ -89,7 +89,7 @@ export class Controller {
 			previous.pageKey === page.pageKey;
 		if (sameEpisode) return;
 		if (previous) this.episodeStartedAt = performance.now();
-		void this.guard(() => this.load());
+		this.run((isCurrent) => this.load(isCurrent));
 	}
 
 	/**
@@ -98,17 +98,28 @@ export class Controller {
 	 */
 	reloadForNewSource(replacedSource: boolean) {
 		if (replacedSource) this.episodeStartedAt = performance.now();
-		if (this.page) void this.guard(() => this.load());
+		if (this.page) this.run((isCurrent) => this.load(isCurrent));
 	}
 
+	/** Use changed settings, from this tab's sheet or from another tab or the options page. */
 	applySettings(settings: Settings) {
 		const romajiChanged = (settings.readings === 'romaji') !== (this.settings.readings === 'romaji');
+		const enabledChanged = settings.enabled !== this.settings.enabled;
 		this.settings = settings;
 		this.overlay.setOptions(displayOptions(settings));
 		this.updateEnglish();
 		this.renderNow(true);
 		this.refreshUi();
 		if (romajiChanged && this.cues.length > 0) void this.addFurigana(this.cues);
+
+		if (!enabledChanged) return;
+		if (settings.enabled) {
+			this.run((isCurrent) => this.load(isCurrent));
+			return;
+		}
+		this.loadRun++; // stops a load in progress
+		this.clearSubtitles();
+		this.setStatus('off', 'Subtitles are turned off.');
 	}
 
 	destroy() {
@@ -123,17 +134,28 @@ export class Controller {
 
 	/** Show the site's English lines in our block (hiding the site's own) only while Japanese lines are loaded. */
 	private updateEnglish() {
-		const shown = this.settings.english && this.englishCues.length > 0 && this.cues.length > 0;
+		const shown = this.settings.enabled && this.settings.english && this.englishCues.length > 0 && this.cues.length > 0;
 		this.overlay.setEnglishShown(shown);
 		if (shown) this.hider.hide();
 		else this.hider.show();
 	}
 
-	/** Any unexpected error removes AniSub from the page instead of risking the player. */
-	private async guard(work: () => Promise<void>) {
+	/**
+	 * Start loading something new (a series, episode or file) and cancel the load in progress: `work` checks
+	 * `isCurrent()` after each wait and stops once a newer load has started. Errors of cancelled loads are ignored.
+	 */
+	private run(work: (isCurrent: () => boolean) => Promise<void>) {
+		const run = ++this.loadRun;
+		const isCurrent = () => run === this.loadRun && !this.destroyed;
+		void this.guard(() => work(isCurrent), isCurrent);
+	}
+
+	/** Show errors as a status in the sheet; unexpected ones are also logged. */
+	private async guard(work: () => Promise<void>, isCurrent = () => !this.destroyed) {
 		try {
 			await work();
 		} catch (error) {
+			if (!isCurrent()) return;
 			if (error instanceof JimakuError) {
 				this.needsKey = error.kind === 'no-key' || error.kind === 'bad-key';
 				this.setStatus('error', error.message);
@@ -144,18 +166,20 @@ export class Controller {
 		}
 	}
 
-	/** Work out series and episode, then load the matching subtitle file without any UI if possible. */
-	private async load() {
+	/**
+	 * Work out series and episode, then load the matching subtitle file without any UI if possible.
+	 * `episode` replaces the detected one, when the viewer set it in the sheet.
+	 */
+	private async load(isCurrent: () => boolean, episode?: number) {
 		const page = this.page;
 		if (!page) return;
-		const run = ++this.loadRun;
-		const isCurrent = () => run === this.loadRun && !this.destroyed;
 
 		this.clearSubtitles();
 		const { detection } = page;
 		const aliasKey = this.store.alias(page.pageKey);
 		this.key = aliasKey ?? seriesKey(detection.title);
-		this.episode = detection.episode === undefined ? undefined : detection.episode + this.store.episodeShift(this.key, page.host);
+		const detectedEpisode = detection.episode === undefined ? undefined : detection.episode + this.store.episodeShift(this.key, page.host);
+		this.episode = episode ?? detectedEpisode;
 		this.entry = undefined;
 
 		if (!this.store.settings().enabled) return this.setStatus('off', 'Subtitles are turned off.');
@@ -383,7 +407,7 @@ export class Controller {
 			this.store.setAlias(page.pageKey, chosenKey);
 			this.store.setSeries(chosenKey, { entryId: entry.id, entryName: entry.name });
 			this.store.setSeries(seriesKey(page.detection.title), { entryId: entry.id, entryName: entry.name });
-			void this.guard(() => this.load());
+			this.run((isCurrent) => this.load(isCurrent));
 		},
 
 		listFiles: async () => {
@@ -392,25 +416,29 @@ export class Controller {
 		},
 
 		chooseFile: (file: JimakuFile) => {
-			void this.guard(async () => {
-				if (!this.entry) return;
+			const entry = this.entry;
+			if (!entry) return;
+			this.run(async (isCurrent) => {
 				this.setStatus('loading', `Loading ${file.name}…`);
-				const loaded = await downloadFile(this.client, file, this.episode, this.store.signature(this.entry.id));
-				if (!loaded) return this.setStatus('not-found', `${file.name} has no subtitle for ep ${this.episode}`);
-				this.store.setSignature(this.entry.id, loaded.signature);
+				const loaded = await downloadFile(this.client, file, this.episode, this.store.signature(entry.id));
+				if (!isCurrent()) return;
+				if (!loaded) return this.setStatus('not-found', `${file.name} has no subtitle for ep ${this.episode ?? '?'}`);
+				this.store.setSignature(entry.id, loaded.signature);
 				await this.useFile(loaded);
 			});
 		},
 
 		loadLocalFile: (file: File) => {
-			void this.guard(async () => {
+			this.run(async (isCurrent) => {
 				const bytes = new Uint8Array(await file.arrayBuffer());
-				if (fileKind(file.name) === 'zip') {
-					const inner = subtitleFromZip(bytes, this.episode);
-					if (!inner) return this.setStatus('not-found', `${file.name} has no subtitle for ep ${this.episode}`);
-					return this.useFile({ name: inner.name, text: decodeSubtitle(inner.bytes), signature: sourceSignature(inner.name) });
+				if (!isCurrent()) return;
+				if (fileKind(file.name) !== 'zip') {
+					return this.useFile({ name: file.name, text: decodeSubtitle(bytes), signature: sourceSignature(file.name) });
 				}
-				await this.useFile({ name: file.name, text: decodeSubtitle(bytes), signature: sourceSignature(file.name) });
+
+				const inner = subtitleFromZip(bytes, this.episode);
+				if (!inner) return this.setStatus('not-found', `${file.name} has no subtitle for ep ${this.episode ?? '?'}`);
+				await this.useFile({ name: inner.name, text: decodeSubtitle(inner.bytes), signature: sourceSignature(inner.name) });
 			});
 		},
 
@@ -420,10 +448,7 @@ export class Controller {
 			const detected = page.detection.episode;
 			const next = Math.max(1, (this.episode ?? detected ?? 0) + delta);
 			if (detected !== undefined) this.store.setEpisodeShift(this.key, page.host, next - detected);
-			this.episode = next;
-			const run = ++this.loadRun;
-			this.clearSubtitles();
-			void this.guard(() => this.loadEpisodeFile(() => run === this.loadRun && !this.destroyed));
+			this.run((isCurrent) => this.load(isCurrent, next));
 		},
 
 		shiftOffset: (deltaMs) => this.saveOffset(this.offsetMs + deltaMs),
@@ -433,27 +458,17 @@ export class Controller {
 			return { cues: this.cues, current: Math.max(0, lastStartedIndex(this.cues, time) + 1) };
 		},
 
-		syncToLine: (index) => {
-			const cue = this.cues[index];
-			if (cue) this.saveOffset(offsetFromTap(cue, this.video.currentTime));
+		syncToLine: (cue) => {
+			// a new file may have loaded while the list was open
+			if (this.cues.includes(cue)) this.saveOffset(offsetFromTap(cue, this.video.currentTime));
 		},
 
-		updateSettings: (change) => {
-			const settings = this.store.updateSettings(change);
-			this.applySettings(settings);
-			if ('enabled' in change) {
-				if (settings.enabled) void this.guard(() => this.load());
-				else {
-					this.clearSubtitles();
-					this.setStatus('off', 'Subtitles are turned off.');
-				}
-			}
-		},
+		updateSettings: (change) => this.applySettings(this.store.updateSettings(change)),
 
 		setApiKey: (key) => {
 			this.store.setApiKey(key);
 			this.needsKey = false;
-			void this.guard(() => this.load());
+			this.run((isCurrent) => this.load(isCurrent));
 		},
 	};
 }

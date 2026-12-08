@@ -66,13 +66,13 @@ export async function resolveFile(
 	if (usable.length === 0) {
 		const archiveOnly = choices.length > 0 && choices.every((choice) => fileKind(choice.file.name) === 'unsupported-archive');
 		const message = archiveOnly
-			? `Only .rar/.7z files for ep ${episode}: not supported, pick another file or load one`
+			? `Only .rar/.7z files for ep ${episode ?? '?'}: not supported, pick another file or load one`
 			: `No Japanese subs for ep ${episode ?? '?'} on Jimaku`;
 		return { status: 'none', message, choices };
 	}
 
 	const file = await downloadFile(client, usable[0].file, episode, signature);
-	if (!file) return { status: 'none', message: `The zip has no subtitle for ep ${episode}`, choices };
+	if (!file) return { status: 'none', message: `The zip has no subtitle for ep ${episode ?? '?'}`, choices };
 	return { status: 'found', file, choices };
 }
 

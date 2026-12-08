@@ -359,6 +359,45 @@ test('episode correction: − / + switches the file and is remembered as a shift
 	await expect.poll(() => harness.values.get(`episodeShift:${FRIEREN_KEY}@127.0.0.1`)).toBe(1);
 });
 
+test('changing the episode while the series lookup runs loads the chosen episode', async ({ page, context }) => {
+	const slowSearch: Mock = async (url) => {
+		if (url.includes('/entries/search')) await new Promise((resolve) => setTimeout(resolve, 3000));
+		return undefined;
+	};
+	const jimaku = jimakuMock();
+	await installAniSub(context, { values: { apiKey: 'test-key' }, mocks: [slowSearch, jimaku, localDictionary] });
+	await page.goto(`${SITE}/site/iframe?player=native&ep=3`);
+	const frame = await playerFrame(page);
+	const scope = frameLocator(page, true);
+
+	await openSheet(scope);
+	await expect(sheet(scope).locator('.message')).toContainText('Looking for');
+	await sheet(scope).getByRole('button', { name: 'Next episode' }).click();
+
+	await seek(frame, 6);
+	await expect.poll(() => lineText(scope), { timeout: 20_000 }).toBe(clipCue(4, 0).text);
+	await expect(sheet(scope).locator('.chip')).toHaveText('loaded');
+});
+
+test('turning subs off and on in another tab applies here too', async ({ page, context }) => {
+	await setup(context);
+	await page.goto(`${SITE}/site/iframe?player=native&ep=3`);
+	const frame = await playerFrame(page);
+	const scope = frameLocator(page, true);
+	await seek(frame, 6);
+	await expect.poll(() => lineText(scope)).toBe(clipCue(3, 0).text);
+
+	const other = await context.newPage();
+	await other.goto(`${SITE}/site/iframe?player=native&ep=3`);
+	const otherScope = frameLocator(other, true);
+	await openSheet(otherScope);
+	await sheet(otherScope).getByRole('button', { name: 'Subs on' }).click();
+	await expect(scope.locator('.anisub-line')).toHaveCount(0);
+
+	await sheet(otherScope).getByRole('button', { name: 'Subs on' }).click();
+	await expect.poll(() => lineText(scope)).toBe(clipCue(3, 0).text);
+});
+
 test('display settings: top position, readings off and romaji', async ({ page, context }) => {
 	await setup(context);
 	await page.goto(`${SITE}/site/iframe?player=native&ep=3`);
