@@ -103,7 +103,11 @@ function signatureOverlap(a: string, b: string): number {
 const BILINGUAL = /\b(?:chs|cht|sc|tc|jpsc|jptc|chs_jp|jpn?_chs|ja-en|en-ja|eng|en)\b|[简繁]|中日|日中|双语/i;
 const STREAMING_SOURCE = /\b(?:web|webrip|web-dl|netflix|amazon|crunchyroll|cr|hidive|subsplease|erai|abema|bilibili|b-global)\b/i;
 
-export type RankedFile<F> = { file: F; score: number; reason?: string };
+/**
+ * A file with its score for one episode. Files that don't fit have a negative score and a `reason`;
+ * `unsupported` files (archives AniSub can't open, other file types) can't be chosen by hand either.
+ */
+export type RankedFile<F> = { file: F; score: number; reason?: string; unsupported?: boolean };
 
 /**
  * Score files for one episode: right episode first, then format (.srt > .ass > .vtt), plain over zip,
@@ -118,8 +122,8 @@ export function rankFiles<F extends { name: string }>(files: F[], episode: numbe
 
 function scoreFile<F extends { name: string }>(file: F, episode: number | undefined, signature?: string): RankedFile<F> {
 	const kind = fileKind(file.name);
-	if (kind === 'unsupported-archive') return { file, score: -1, reason: '.rar/.7z archives are not supported' };
-	if (kind === 'other') return { file, score: -1, reason: 'not a text subtitle file' };
+	if (kind === 'unsupported-archive') return { file, score: -1, reason: '.rar/.7z archives are not supported', unsupported: true };
+	if (kind === 'other') return { file, score: -1, reason: 'not a text subtitle file', unsupported: true };
 
 	const episodes = episodesInName(file.name);
 	let score = { srt: 30, ass: 20, vtt: 10, zip: 0 }[kind];

@@ -379,6 +379,22 @@ test('changing the episode while the series lookup runs loads the chosen episode
 	await expect(sheet(scope).locator('.chip')).toHaveText('loaded');
 });
 
+test('a search typed in the series panel survives the load finishing meanwhile', async ({ page, context }) => {
+	const slowSearch: Mock = async (url) => {
+		if (url.includes('/entries/search')) await new Promise((resolve) => setTimeout(resolve, 3000));
+		return undefined;
+	};
+	await installAniSub(context, { values: { apiKey: 'test-key' }, mocks: [slowSearch, jimakuMock(), localDictionary] });
+	await page.goto(`${SITE}/site/iframe?player=native&ep=3`);
+	const scope = frameLocator(page, true);
+
+	await openSheet(scope);
+	await sheet(scope).getByRole('button', { name: 'Change series' }).click();
+	await sheet(scope).locator('input[type=search]').fill('typed by the viewer');
+	await expect(sheet(scope).locator('.chip')).toHaveText('loaded', { timeout: 20_000 });
+	await expect(sheet(scope).locator('input[type=search]')).toHaveValue('typed by the viewer');
+});
+
 test('turning subs off and on in another tab applies here too', async ({ page, context }) => {
 	await setup(context);
 	await page.goto(`${SITE}/site/iframe?player=native&ep=3`);

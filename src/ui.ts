@@ -113,9 +113,10 @@ button.action.on, .group > button.on { background: #24837b; border-color: #24837
 .group.narrow { flex: 0 0 88px; }
 /* separate on/off buttons, equal width */
 .toggles { display: flex; flex: 1 1 0; min-width: 0; gap: 6px; }
+.toggles > button { flex: 1 1 0; padding: 0 4px; font-size: 13px; }
 /* a search box or field with its button */
 .bar { display: flex; gap: 8px; padding: 3px 0; }
-.toggles > button { flex: 1 1 0; padding: 0 4px; font-size: 13px; }button.icon {
+button.icon {
 	width: 40px; height: 40px; flex: 0 0 40px; display: grid; place-items: center; padding: 0; border: 0;
 	border-radius: 50%; background: transparent; color: #f2f0e5; cursor: pointer;
 }
@@ -202,6 +203,7 @@ function group(buttons: HTMLButtonElement[], narrow = false): HTMLDivElement {
 function readout(text: string): HTMLButtonElement {
 	return h('button', { class: 'readout', tabindex: '-1', 'aria-disabled': 'true' }, text);
 }
+
 /** `label` is the accessible name when the visible text is abbreviated. */
 function button(content: string | Node, onclick: () => void, options: { on?: boolean; label?: string } = {}): HTMLButtonElement {
 	return h('button', { class: options.on ? 'action on' : 'action', 'aria-label': options.label, onclick }, content);
@@ -244,6 +246,11 @@ export class Ui {
 	private panel: Panel = 'main';
 	private seriesResults: ScoredEntry[] | undefined;
 	private fileResults: RankedFile<JimakuFile>[] | undefined;
+	// numbers of the latest search and file-list request; answers to older ones are dropped
+	private seriesRequest = 0;
+	private filesRequest = 0;
+	private head: HTMLElement | undefined;
+	private readonly statusMessage = h('p', { class: 'message' });
 	private lastActivity = 0;
 	private toastTimer = 0;
 	private rect: DOMRect | undefined;
@@ -251,15 +258,6 @@ export class Ui {
 	private controlsShown = false;
 
 	private onControlsShown: (shown: boolean) => void = () => {};
-
-	/**
-	 * Report when the 字 button appears or hides, starting now. It shows at the same moments players show their
-	 * controls (pause, a touch on the video), so the subtitles can move above the control bar meanwhile.
-	 */
-	watchControls(callback: (shown: boolean) => void) {
-		this.onControlsShown = callback;
-		callback(this.controlsShown);
-	}
 
 	constructor(video: HTMLVideoElement, actions: UiActions, state: UiState) {
 		this.video = video;
@@ -286,17 +284,40 @@ export class Ui {
 		this.render(state);
 	}
 
+	/**
+	 * Report when the 字 button appears or hides, starting now. It shows at the same moments players show their
+	 * controls (pause, a touch on the video), so the subtitles can move above the control bar meanwhile.
+	 */
+	watchControls(callback: (shown: boolean) => void) {
+		this.onControlsShown = callback;
+		callback(this.controlsShown);
+	}
+
 	/** Called by the overlay after layout so pointer activity can be matched against the video box. */
 	setRect(rect: DOMRect) {
 		this.rect = rect;
 	}
 
+	/**
+	 * Show a new state. The main panel is redrawn; the other panels keep what the viewer typed and the
+	 * results shown, and only their head and message change, unless their results no longer apply.
+	 */
 	render(state: UiState) {
+		const previous = this.state;
 		this.state = state;
 		const problem = state.status === 'error' || state.status === 'not-found' || state.status === 'choose';
 		this.button.classList.toggle('problem', problem);
 		this.updateButton();
-		if (!this.sheet.hidden && this.panel !== 'sync') this.renderSheet();
+
+		const seriesStale = state.title !== previous.title;
+		const filesStale = state.entryName !== previous.entryName || state.episode !== previous.episode;
+		if (seriesStale) this.seriesResults = undefined;
+		if (filesStale) this.fileResults = undefined;
+
+		if (this.sheet.hidden) return;
+		const panelStale = (this.panel === 'series' && seriesStale) || (this.panel === 'files' && filesStale);
+		if (this.panel === 'main' || panelStale) this.renderSheet();
+		else this.head?.replaceWith(this.renderHead());
 	}
 
 	toast(message: string) {
@@ -354,13 +375,24 @@ export class Ui {
 	}
 
 	private renderSheet() {
+		const body = {
+			main: () => this.mainPanel(),
+			series: () => this.seriesPanel(),
+			files: () => this.filesPanel(),
+			sync: () => this.syncPanel(),
+		}[this.panel]();
+		this.sheet.replaceChildren(this.renderHead(), this.statusMessage, ...body);
+	}
+
+	/** The sticky head (title, episode, status) and the status message under it. */
+	private renderHead(): HTMLElement {
 		const state = this.state;
 		const episode = state.episode === undefined ? '' : ` — Ep ${state.episode}`;
 		const back =
 			this.panel === 'main'
 				? null
 				: h('button', { class: 'icon', 'aria-label': 'Back', onclick: () => this.openPanel('main') }, icon('back'));
-		const head = h(
+		this.head = h(
 			'div',
 			{ class: 'head' },
 			back,
@@ -368,15 +400,9 @@ export class Ui {
 			h('span', { class: `chip ${state.status}` }, STATUS_LABEL[state.status]),
 			h('button', { class: 'icon', 'aria-label': 'Close', onclick: () => this.toggleSheet() }, icon('close')),
 		);
-		const message = state.message ? h('p', { class: 'message' }, state.message) : null;
-
-		const body = {
-			main: () => this.mainPanel(),
-			series: () => this.seriesPanel(),
-			files: () => this.filesPanel(),
-			sync: () => this.syncPanel(),
-		}[this.panel]();
-		this.sheet.replaceChildren(head, message ?? '', ...body);
+		this.statusMessage.textContent = state.message;
+		this.statusMessage.hidden = !state.message;
+		return this.head;
 	}
 
 	private mainPanel(): Node[] {
@@ -470,11 +496,13 @@ export class Ui {
 			); // fmt: skip
 		};
 		const search = async () => {
+			const request = ++this.seriesRequest;
 			list.replaceChildren(h('p', { class: 'message' }, 'Searching…'));
 			try {
-				showResults(await this.actions.searchSeries(input.value.trim()));
+				const results = await this.actions.searchSeries(input.value.trim());
+				if (request === this.seriesRequest) showResults(results);
 			} catch (error) {
-				list.replaceChildren(h('p', { class: 'message' }, String((error as Error).message)));
+				if (request === this.seriesRequest) list.replaceChildren(h('p', { class: 'message' }, String((error as Error).message)));
 			}
 		};
 		input.addEventListener('keydown', (event) => {
@@ -502,10 +530,10 @@ export class Ui {
 				return;
 			}
 			list.replaceChildren(
-				...files.map(({ file, reason }) =>
+				...files.map(({ file, reason, unsupported }) =>
 					h('button', {
 						class: file.name === this.state.fileName ? 'current' : '',
-						disabled: reason === '.rar/.7z archives are not supported' || reason === 'not a text subtitle file',
+						disabled: unsupported,
 						onclick: () => this.pickFile(file),
 					}, file.name, reason ? h('small', {}, reason) : null),
 				),
@@ -513,9 +541,15 @@ export class Ui {
 		};
 		if (this.fileResults) showFiles(this.fileResults);
 		else {
-			this.actions.listFiles().then(showFiles, (error: Error) => {
-				list.replaceChildren(h('p', { class: 'message' }, error.message));
-			});
+			const request = ++this.filesRequest;
+			this.actions.listFiles().then(
+				(files) => {
+					if (request === this.filesRequest) showFiles(files);
+				},
+				(error: Error) => {
+					if (request === this.filesRequest) list.replaceChildren(h('p', { class: 'message' }, error.message));
+				},
+			);
 		}
 
 		const picker = h('input', { type: 'file', accept: '.srt,.ass,.ssa,.vtt,.zip', style: 'display:none' });
@@ -546,10 +580,10 @@ export class Ui {
 		); // fmt: skip
 		list.append(...buttons);
 
-		// scroll the list (not the page) so the line due now is near the top
+		// scroll the sheet (the list grows to its full height) so the line before the one due now sits under the head
 		requestAnimationFrame(() => {
 			const target = buttons[Math.max(0, current - 1)];
-			if (target) list.scrollTop = target.offsetTop - list.offsetTop;
+			if (target) this.sheet.scrollTop = target.offsetTop - (this.head?.offsetHeight ?? 0);
 		});
 
 		return [h('p', { class: 'message' }, 'Play the video and tap a line the moment you hear it.'), list];
