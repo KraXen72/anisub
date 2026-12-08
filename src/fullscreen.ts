@@ -1,5 +1,5 @@
 import { unsafeWindow } from '$';
-import { withRootElement } from './root-element.ts';
+import { addStyle, withRootElement } from './root-element.ts';
 
 /** Set on <html> while AniSub shows subtitles in this frame; the fullscreen patch only acts then. */
 export const ACTIVE_ATTRIBUTE = 'data-anisub-active';
@@ -97,11 +97,4 @@ function patchFromFirefoxContentScript(pageWindow: Window & typeof globalThis) {
 		};
 		exportFunction(replacement, proto, { defineAs: name });
 	}
-}
-
-/** Add CSS to the document as early as possible, even before <head> exists. */
-export function addStyle(css: string) {
-	const style = document.createElement('style');
-	style.textContent = css;
-	withRootElement((root) => (document.head ?? root).append(style));
 }

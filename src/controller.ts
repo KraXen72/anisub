@@ -13,12 +13,14 @@ import type { Settings, Store } from './store.ts';
 import { decodeSubtitle } from './subtitles/decode.ts';
 import { parseSubtitle, type Cue } from './subtitles/parse.ts';
 import { activeCueIndices, estimateOffset, lastStartedIndex, offsetFromTap, subtitleTime } from './timing.ts';
-import { englishSubtitleUrls, loadSiteSubtitles, SiteSubtitleHider } from './site-subtitles.ts';
+import { englishSubtitleUrls, loadedResourceUrls, loadSiteSubtitles, SiteSubtitleHider } from './site-subtitles.ts';
 import { Ui, type Status, type UiActions, type UiState } from './ui.ts';
 import { alignToJapanese } from './align.ts';
 
 // Share of the site's lines that must have a Japanese line starting within 400 ms after shifting.
 const AUTO_SYNC_MIN_CONFIDENCE = 0.4;
+// the player may fetch the new episode's subtitles shortly before AniSub hears about the switch
+const SOURCE_SWITCH_MARGIN_MS = 10_000;
 
 /** Runs in the frame that holds the episode video: loads subtitles, renders them and owns the UI. */
 export class Controller {
@@ -38,6 +40,8 @@ export class Controller {
 	private segments: Segment[][] = [];
 	/** The site's own subtitle lines (video time), shown above the Japanese and used for auto-sync. */
 	private englishCues: Cue[] = [];
+	/** When the page or player last switched episodes (`performance.now()`); site subtitle files from before belong to the old one. */
+	private episodeStartedAt = 0;
 	private settings: Settings;
 	private readonly hider: SiteSubtitleHider;
 	private offsetMs = 0;
@@ -84,11 +88,16 @@ export class Controller {
 			previous.detection.episode === page.detection.episode &&
 			previous.pageKey === page.pageKey;
 		if (sameEpisode) return;
+		if (previous) this.episodeStartedAt = performance.now();
 		void this.guard(() => this.load());
 	}
 
-	/** The video started playing a different source (next episode in the same player). */
-	reloadForNewSource() {
+	/**
+	 * The video started playing a different source: usually the next episode in the same player, when it
+	 * `replacedSource`; otherwise the video's first source, which arrived after AniSub started.
+	 */
+	reloadForNewSource(replacedSource: boolean) {
+		if (replacedSource) this.episodeStartedAt = performance.now();
 		if (this.page) void this.guard(() => this.load());
 	}
 
@@ -256,9 +265,10 @@ export class Controller {
 			await new Promise((resolve) => setTimeout(resolve, delayMs));
 			if (this.cues !== cues || this.destroyed) return;
 
-			const files = englishSubtitleUrls().join(' ');
+			const urls = englishSubtitleUrls(loadedResourceUrls(this.episodeStartedAt - SOURCE_SWITCH_MARGIN_MS));
+			const files = urls.join(' ');
 			if (files === filesRead) continue;
-			const siteCues = await loadSiteSubtitles(this.video, gmHttp).catch(() => []);
+			const siteCues = await loadSiteSubtitles(this.video, gmHttp, urls).catch(() => []);
 			if (siteCues.length <= linesRead || this.cues !== cues) continue;
 
 			filesRead = files;

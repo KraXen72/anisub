@@ -37,8 +37,9 @@ export function startAniSub(store: Store, build: Build) {
 			let source = video.currentSrc;
 			video.addEventListener('loadedmetadata', () => {
 				if (video.currentSrc === source || controller !== current) return;
+				const replacedSource = source !== '';
 				source = video.currentSrc;
-				current.reloadForNewSource();
+				current.reloadForNewSource(replacedSource);
 			});
 		} catch (error) {
 			console.error('[AniSub] could not start; leaving the page untouched', error);

@@ -1,5 +1,5 @@
 import type { Segment } from './furigana/align.ts';
-import { addStyle } from './fullscreen.ts';
+import { addStyle } from './root-element.ts';
 import { controlsTop } from './player-controls.ts';
 
 // Overlay CSS lives in the page (light DOM) so dictionary extensions like Yomitan can scan the text.

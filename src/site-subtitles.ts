@@ -1,7 +1,8 @@
-import { addStyle } from './fullscreen.ts';
+import { addStyle } from './root-element.ts';
 import type { HttpGet } from './jimaku/api.ts';
 import { decodeSubtitle } from './subtitles/decode.ts';
 import { parseSubtitle, stripMarkup, type Cue } from './subtitles/parse.ts';
+import { safeDecodeUri } from './url.ts';
 
 const SUBTITLE_FILE = /\.(?:vtt|srt|ass|ssa)(?:[?#]|$)/i;
 const NOT_SUBTITLES = /thumb|sprite|preview|storyboard/i;
@@ -14,14 +15,15 @@ const OTHER_LANGUAGE = /(?:^|[^a-z])(?:ara|ar|spa|es|por|pt|fre|fra|fr|ger|deu|d
  * The site's own (usually English) subtitles, in video time.
  * Read from the player's text tracks, or else by re-downloading the subtitle file the player fetched
  * (players that draw subtitles on a canvas, such as libass-based ones, expose no text otherwise).
+ * `subtitleUrls` are the English files the frame loaded for the current episode, newest first.
  */
-export async function loadSiteSubtitles(video: HTMLVideoElement, http: HttpGet): Promise<Cue[]> {
+export async function loadSiteSubtitles(video: HTMLVideoElement, http: HttpGet, subtitleUrls: string[]): Promise<Cue[]> {
 	const fromTracks = textTrackCues(video);
 	if (fromTracks.length > 0) return fromTracks;
 
 	// some players load a signs-only file next to the full one; keep the file with the most dialogue
 	let best: Cue[] = [];
-	for (const url of englishSubtitleUrls().slice(0, MAX_SUBTITLE_FILES)) {
+	for (const url of subtitleUrls.slice(0, MAX_SUBTITLE_FILES)) {
 		const bytes = await downloadLikeThePlayer(url, http);
 		if (!bytes) continue;
 		const cues = parseOrSkip(bytes);
@@ -88,10 +90,14 @@ function fetchAsPage(url: string): Promise<Response> {
 	return fetch(url, { credentials: 'omit' });
 }
 
-/** The English subtitle files this frame downloaded, judged by their URLs; or its one unlabelled subtitle file. */
-export function englishSubtitleUrls(urls = loadedResourceUrls()): string[] {
-	const candidates = [...new Set(urls.filter((url) => SUBTITLE_FILE.test(url) && !NOT_SUBTITLES.test(url)))];
-	const fileName = (url: string) => decodeURIComponent(url.split(/[?#]/)[0].split('/').pop() ?? '');
+/**
+ * The English subtitle files among `urls` (given in load order), judged by their URLs; or the one unlabelled
+ * subtitle file. Newest first: after the player switches episodes, the previous episode's files are older.
+ */
+export function englishSubtitleUrls(urls: string[]): string[] {
+	const subtitleFiles = urls.filter((url) => SUBTITLE_FILE.test(url) && !NOT_SUBTITLES.test(url));
+	const candidates = [...new Set(subtitleFiles.reverse())];
+	const fileName = (url: string) => safeDecodeUri(url.split(/[?#]/)[0].split('/').pop() ?? '');
 	const english = candidates.filter((url) => ENGLISH.test(fileName(url)));
 	if (english.length > 0) return english;
 
@@ -99,8 +105,12 @@ export function englishSubtitleUrls(urls = loadedResourceUrls()): string[] {
 	return unlabelled.length === 1 ? unlabelled : [];
 }
 
-function loadedResourceUrls(): string[] {
-	return performance.getEntriesByType('resource').map((entry) => entry.name);
+/** URLs this frame fetched since `sinceMs` (a `performance.now()` time), in load order. */
+export function loadedResourceUrls(sinceMs: number): string[] {
+	return performance
+		.getEntriesByType('resource')
+		.filter((entry) => entry.startTime >= sinceMs)
+		.map((entry) => entry.name);
 }
 
 const HIDE_CLASS = 'anisub-hide-site-subs';
@@ -122,6 +132,8 @@ let cssAdded = false;
 export class SiteSubtitleHider {
 	private readonly video: HTMLVideoElement;
 	private hiddenCanvases: HTMLCanvasElement[] = [];
+	/** Caption boxes without a class, found by `hideElementsShowing`; kept so `show()` can restore them. */
+	private readonly hiddenBoxes: HTMLElement[] = [];
 	private active = false;
 	private readonly learnedStyle = document.createElement('style');
 	private readonly learnedSelectors = new Set<string>();
@@ -161,7 +173,9 @@ export class SiteSubtitleHider {
 		const className = [...box.classList].find((name) => !name.startsWith('anisub'));
 		const selector = className ? `.${CSS.escape(className)}` : undefined;
 		if (!selector) {
-			box.style.setProperty('visibility', 'hidden', 'important');
+			// without a class to hide through the stylesheet, the box itself is hidden while AniSub is
+			this.hiddenBoxes.push(box);
+			hideElement(box);
 			return;
 		}
 		this.learnedSelectors.add(selector);
@@ -176,6 +190,7 @@ export class SiteSubtitleHider {
 		}
 		document.documentElement.classList.add(HIDE_CLASS);
 		this.active = true;
+		for (const box of this.hiddenBoxes) hideElement(box);
 		this.hideSubtitleCanvases();
 	}
 
@@ -187,7 +202,7 @@ export class SiteSubtitleHider {
 	show() {
 		this.active = false;
 		document.documentElement.classList.remove(HIDE_CLASS);
-		for (const canvas of this.hiddenCanvases) canvas.style.removeProperty('visibility');
+		for (const element of [...this.hiddenCanvases, ...this.hiddenBoxes]) element.style.removeProperty('visibility');
 		this.hiddenCanvases = [];
 	}
 
@@ -200,11 +215,13 @@ export class SiteSubtitleHider {
 		for (const canvas of document.querySelectorAll('canvas')) {
 			if (this.hiddenCanvases.includes(canvas)) continue;
 			if (!isKnownRenderer(canvas) && !liesOverVideo(canvas.getBoundingClientRect(), video)) continue;
-			canvas.style.setProperty('visibility', 'hidden', 'important');
+			hideElement(canvas);
 			this.hiddenCanvases.push(canvas);
 		}
 	}
 }
+
+const hideElement = (element: HTMLElement) => element.style.setProperty('visibility', 'hidden', 'important');
 
 // libass-wasm / JASSUB, used by ArtPlayer's libass plugin and others
 const isKnownRenderer = (canvas: HTMLCanvasElement) =>

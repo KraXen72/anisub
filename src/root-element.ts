@@ -11,3 +11,10 @@ export function withRootElement(callback: (root: HTMLElement) => void) {
 	});
 	observer.observe(document, { childList: true });
 }
+
+/** Add CSS to the document as early as possible, even before <head> exists. */
+export function addStyle(css: string) {
+	const style = document.createElement('style');
+	style.textContent = css;
+	withRootElement((root) => (document.head ?? root).append(style));
+}
