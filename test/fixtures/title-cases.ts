@@ -221,4 +221,46 @@ export const TITLE_CASES: TitleCase[] = [
 		title: 'Sousou no Frieren',
 		episode: 4,
 	},
+	// titles that contain site wording or a spaced dash
+	{
+		facts: page('https://example.cc/watch/x', 'Sword Art Online Episode 3 | AnimeSite'),
+		title: 'Sword Art Online',
+		episode: 3,
+	},
+	{
+		facts: page('https://example.cc/watch/x', 'Free! - Episode 3 | AnimeSite'),
+		title: 'Free!',
+		episode: 3,
+	},
+	{
+		facts: page('https://example.cc/watch/x', 'Dandadan Episode 3 Free Online | AnimeSite'),
+		title: 'Dandadan',
+		episode: 3,
+	},
+	{
+		facts: page('https://example.cc/watch/x', 'Kaguya-sama: Love Is War - Ultra Romantic Episode 5 | AnimeSite'),
+		title: 'Kaguya-sama: Love Is War - Ultra Romantic',
+		episode: 5,
+	},
+	{
+		facts: page('https://example.cc/watch/x', 'Ep 3 - Wind Breaker'),
+		title: 'Wind Breaker',
+		episode: 3,
+	},
+	// URLs with a query or hash after the episode, a stray `%`, and a slug that ends in "online"
+	{
+		facts: page('https://example.cc/anime/sword-art-online/e-4?autoplay=1#player', 'Player'),
+		title: 'sword art online',
+		episode: 4,
+	},
+	{
+		facts: page('https://example.cc/50%off/sousou-no-frieren/ep-2', 'Player'),
+		title: 'sousou no frieren',
+		episode: 2,
+	},
+	{
+		facts: page('https://example.cc/watch/overlord-iv/ep-3', 'Overlord IV Episode 3 | AnimeSite', { seasonHint: 4 }),
+		title: 'Overlord IV',
+		episode: 3,
+	},
 ];

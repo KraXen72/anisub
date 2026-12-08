@@ -1513,5 +1513,1059 @@
 			"english_name": "SPY x FAMILY Season 3",
 			"japanese_name": "SPY×FAMILY Season 3"
 		}
+	],
+	"https://jimaku.cc/api/entries/search?anime=true&query=Sword%20Art%20Online": [
+		{
+			"id": 2193,
+			"name": "Sword Art Online",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-02-13T07:08:08Z",
+			"anilist_id": 11757,
+			"english_name": "Sword Art Online",
+			"japanese_name": "ソードアート・オンライン"
+		},
+		{
+			"id": 1993,
+			"name": "Sword Art Online II",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-02-13T07:25:17Z",
+			"anilist_id": 20594,
+			"english_name": "Sword Art Online II",
+			"japanese_name": "ソードアート・オンライン II"
+		},
+		{
+			"id": 1212,
+			"name": "Sword Art Online: Alicization",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-02-13T08:35:11Z",
+			"anilist_id": 100182,
+			"english_name": "Sword Art Online: Alicization",
+			"japanese_name": "ソードアート・オンライン アリシゼーション"
+		},
+		{
+			"id": 3856,
+			"name": "Sword Art Online: Alicization - War of Underworld",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2024-11-25T19:38:21Z",
+			"creator_id": 15,
+			"anilist_id": 108759,
+			"english_name": "Sword Art Online: Alicization - War of Underworld",
+			"japanese_name": "ソードアート・オンライン アリシゼーション War of Underworld"
+		},
+		{
+			"id": 3857,
+			"name": "Sword Art Online: Alicization - War of Underworld Part 2",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2024-11-25T19:38:35Z",
+			"creator_id": 15,
+			"anilist_id": 114308,
+			"english_name": "Sword Art Online: Alicization - War of Underworld Part 2",
+			"japanese_name": "ソードアート・オンライン アリシゼーション War of Underworld 最終章 (2nd Season)"
+		},
+		{
+			"id": 1339,
+			"name": "Sword Art Online: Ordinal Scale",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2024-05-06T08:18:25Z",
+			"anilist_id": 21403,
+			"english_name": "Sword Art Online the Movie: Ordinal Scale",
+			"japanese_name": "ソードアート・オンライン -オーディナル・スケール-"
+		},
+		{
+			"id": 1374,
+			"name": "Sword Art Online: Progressive - Hoshinaki Yoru no Aria",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2024-11-23T19:59:32Z",
+			"anilist_id": 124140,
+			"english_name": "Sword Art Online the Movie -Progressive- Aria of a Starless Night",
+			"japanese_name": "劇場版 ソードアート・オンライン プログレッシブ 星なき夜のアリア"
+		},
+		{
+			"id": 3686,
+			"name": "Sword Art Online: Progressive - Kuraki Yuuyami no Scherzo",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2025-02-25T00:49:53Z",
+			"creator_id": 37,
+			"anilist_id": 140999,
+			"english_name": "Sword Art Online the Movie -Progressive- Scherzo of Deep Night",
+			"japanese_name": "劇場版 ソードアート・オンライン プログレッシブ 冥き夕闇のスケルツォ"
+		},
+		{
+			"id": 12246,
+			"name": "Unanswered//butterfly: Sword Art Online",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2026-07-11T15:45:24Z",
+			"creator_id": 597,
+			"anilist_id": 208754,
+			"japanese_name": "Unanswered//butterfly: Sword Art Online"
+		},
+		{
+			"id": 1571,
+			"name": "Sword Art Online Alternative: Gun Gale Online",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2024-10-12T16:55:02Z",
+			"anilist_id": 100183,
+			"english_name": "Sword Art Online Alternative: Gun Gale Online",
+			"japanese_name": "ソードアート・オンライン オルタナティブ ガンゲイル・オンライン"
+		},
+		{
+			"id": 7663,
+			"name": "Sword Art Online Alternative: Gun Gale Online II",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2025-04-05T15:02:40Z",
+			"creator_id": 15,
+			"anilist_id": 167141,
+			"english_name": "Sword Art Online Alternative: Gun Gale Online II",
+			"japanese_name": "ソードアート・オンライン オルタナティブ ガンゲイル・オンラインⅡ"
+		},
+		{
+			"id": 3855,
+			"name": "Sword Art Online: Extra Edition",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2024-11-23T03:53:29Z",
+			"creator_id": 15,
+			"anilist_id": 20021,
+			"english_name": "Sword Art Online EXTRA EDITION",
+			"japanese_name": "ソードアート・オンライン Extra Edition"
+		},
+		{
+			"id": 140,
+			"name": "Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka Gaiden: Sword Oratoria",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2025-03-16T23:13:51Z",
+			"anilist_id": 21676,
+			"english_name": "Sword Oratoria: Is it Wrong to Try to Pick Up Girls in a Dungeon? On the Side",
+			"japanese_name": "ダンジョンに出会いを求めるのは間違っているだろうか外伝 ソード・オラトリア"
+		}
+	],
+	"https://jimaku.cc/api/entries/search?anime=true&query=Free!": [
+		{
+			"id": 3000,
+			"name": "FrFr!: Free! short movie",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2025-01-18T23:18:51Z",
+			"creator_id": 37,
+			"anilist_id": 19671,
+			"english_name": "FrFr! ~Free! short movie~",
+			"japanese_name": "FrFr! ~Free! short movie~"
+		},
+		{
+			"id": 314,
+			"name": "Free!",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-07-30T20:35:00Z",
+			"anilist_id": 18507,
+			"english_name": "Free! -Iwatobi Swim Club-",
+			"japanese_name": "Free!"
+		},
+		{
+			"id": 1069,
+			"name": "Free!: Dive to the Future",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-07-30T20:36:52Z",
+			"anilist_id": 101117,
+			"english_name": "Free! -Dive to the Future-",
+			"japanese_name": "Free!-Dive to the Future-"
+		},
+		{
+			"id": 1133,
+			"name": "Free!: Eternal Summer",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-07-30T20:35:19Z",
+			"anilist_id": 20614,
+			"english_name": "Free! -Eternal Summer-",
+			"japanese_name": "Free!-Eternal Summer-"
+		},
+		{
+			"id": 8348,
+			"name": "Free!: Eternal Summer - Kindan no All Hard!",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2024-11-25T07:50:14Z",
+			"creator_id": 37,
+			"anilist_id": 21091,
+			"english_name": "Free! -Eternal Summer-: Forbidden All-Hard!",
+			"japanese_name": "Free!-Eternal Summer- 禁断のオールハード！"
+		},
+		{
+			"id": 6970,
+			"name": "Free!: Road to the World - Yume",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2026-07-30T20:42:42Z",
+			"creator_id": 15,
+			"anilist_id": 107202,
+			"english_name": "Free! -Road to the World- the Dream",
+			"japanese_name": "Free!-Road to the World-夢"
+		},
+		{
+			"id": 1673,
+			"name": "Free!: Take Your Marks",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2026-07-30T20:36:08Z",
+			"anilist_id": 98497,
+			"english_name": "Free! -Take Your Marks-",
+			"japanese_name": "特別版 Free!-Take Your Marks-"
+		},
+		{
+			"id": 6972,
+			"name": "Free!: Timeless Medley - Kizuna",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2026-07-30T20:20:30Z",
+			"creator_id": 15,
+			"anilist_id": 98495,
+			"english_name": "Free! -Timeless Medley- The Bond",
+			"japanese_name": "劇場版 Free!-Timeless Medley- 絆"
+		},
+		{
+			"id": 6971,
+			"name": "Free!: Timeless Medley - Yakusoku",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2026-07-30T20:19:43Z",
+			"creator_id": 15,
+			"anilist_id": 98496,
+			"english_name": "Free! -Timeless Medley- The Promise",
+			"japanese_name": "劇場版 Free!-Timeless Medley- 約束"
+		},
+		{
+			"id": 6922,
+			"name": "Free!: the Final Stroke - Kouhen",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2026-07-30T20:40:49Z",
+			"creator_id": 15,
+			"anilist_id": 133124,
+			"english_name": "Free! the Final Stroke: The Second Volume",
+			"japanese_name": "劇場版 Free!–the Final Stroke– 後編"
+		},
+		{
+			"id": 3714,
+			"name": "Free!: the Final Stroke - Zenpen",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2026-07-30T20:40:45Z",
+			"creator_id": 37,
+			"anilist_id": 107203,
+			"english_name": "Free! the Final Stroke: The First Volume",
+			"japanese_name": "劇場版 Free!–the Final Stroke– 前編"
+		},
+		{
+			"id": 891,
+			"name": "High☆Speed!: Free! Starting Days",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2025-02-12T19:50:55Z",
+			"anilist_id": 21158,
+			"english_name": "High Speed! -Free! Starting Days-",
+			"japanese_name": "映画ハイ☆スピード！ -Free! Starting Days-"
+		},
+		{
+			"id": 10500,
+			"name": "Shinjiteita Nakamatachi ni Dungeon Okuchi de Korosarekaketa ga Gift \"Mugen Gacha\" de Level 9999 no Nakamatachi wo Te ni Irete Moto Party Member to Sekai ni Fukushuu & \"Zamaa!\" Shimasu!",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-03-14T05:06:10Z",
+			"creator_id": 1211,
+			"anilist_id": 184322,
+			"english_name": "My Gift Lvl 9999 Unlimited Gacha: Backstabbed in a Backwater Dungeon, I'm Out for Revenge!",
+			"japanese_name": "信じていた仲間達にダンジョン奥地で殺されかけたがギフト『無限ガチャ』でレベル9999の仲間達を手に入れて元パーティーメンバーと世界に復讐＆『ざまぁ！』します！"
+		}
+	],
+	"https://jimaku.cc/api/entries/search?anime=true&query=Dandadan": [
+		{
+			"id": 7618,
+			"name": "Dandadan",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2025-03-31T04:32:42Z",
+			"creator_id": 37,
+			"anilist_id": 171018,
+			"english_name": "DAN DA DAN",
+			"japanese_name": "ダンダダン"
+		},
+		{
+			"id": 9816,
+			"name": "Dandadan 2nd Season",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-08-09T01:32:00Z",
+			"creator_id": 24,
+			"anilist_id": 185660,
+			"english_name": "DAN DA DAN Season 2",
+			"japanese_name": "ダンダダン 第2期"
+		},
+		{
+			"id": 1448,
+			"name": "Dance Dance Danseur",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2024-10-26T00:46:21Z",
+			"anilist_id": 132171,
+			"english_name": "Dance Dance Danseur",
+			"japanese_name": "ダンス・ダンス・ダンスール"
+		},
+		{
+			"id": 12249,
+			"name": "Youkai Watch: Soratobu Kujira to Double Sekai no Daibouken da Nyan!",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2026-07-12T02:11:56Z",
+			"creator_id": 37,
+			"anilist_id": 121663,
+			"english_name": "YO-KAI WATCH The Movie: A Whale of Two Worlds",
+			"japanese_name": "妖怪ウォッチ 空飛ぶクジラとダブル世界の大冒険だニャン!"
+		},
+		{
+			"id": 3561,
+			"name": "Doraemon: Nobita and the Miracle Island - Animal Adventure",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2024-04-22T22:04:59Z",
+			"creator_id": 37,
+			"anilist_id": 11053,
+			"japanese_name": "ドラえもん のび太と奇跡の島 ～アニマル アドベンチャー～"
+		},
+		{
+			"id": 1136,
+			"name": "Dragon Quest: Dai no Daibouken",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2024-05-02T01:05:03Z",
+			"anilist_id": 2229,
+			"japanese_name": "ドラゴンクエスト ダイの大冒険"
+		},
+		{
+			"id": 8860,
+			"name": "Dragon Quest: Dai no Daibouken (1991)",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2025-03-09T20:19:14Z",
+			"creator_id": 37,
+			"anilist_id": 7435,
+			"japanese_name": "ドラゴンクエスト ダイの大冒険"
+		},
+		{
+			"id": 520,
+			"name": "Dragon Quest: Dai no Daibouken (2020)",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2024-11-24T02:06:55Z",
+			"anilist_id": 114099,
+			"english_name": "Dragon Quest: The Adventure of Dai",
+			"japanese_name": "ドラゴンクエスト ダイの大冒険"
+		},
+		{
+			"id": 10140,
+			"name": "Hakumei to Mikochi: Neji to Bed to Irori to Bakuchi",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2025-09-14T09:45:46Z",
+			"creator_id": 1211,
+			"anilist_id": 101696,
+			"english_name": "Hakumei and Mikochi: A Screw and a Bed / The Fireside and Gambling",
+			"japanese_name": "ハクメイとミコチ 「ネジとベッド と 囲炉裏と博打」"
+		},
+		{
+			"id": 2271,
+			"name": "Tensei Shitara Dai Nana Ouji Dattanode, Kimamani Majutsu wo Kiwamemasu",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2025-07-27T21:34:37Z",
+			"anilist_id": 156415,
+			"english_name": "I Was Reincarnated as the 7th Prince So I Can Take My Time Perfecting My Magical Ability",
+			"japanese_name": "転生したら第七王子だったので、気ままに魔術を極めます"
+		},
+		{
+			"id": 9914,
+			"name": "Tensei Shitara Dai Nana Ouji Dattanode, Kimamani Majutsu wo Kiwamemasu 2nd Season",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-01-29T22:40:49Z",
+			"creator_id": 1211,
+			"anilist_id": 178090,
+			"english_name": "I Was Reincarnated as the 7th Prince so I Can Take My Time Perfecting My Magical Ability Season 2",
+			"japanese_name": "転生したら第七王子だったので、気ままに魔術を極めます 第2期"
+		},
+		{
+			"id": 2859,
+			"name": "Shinigami Bocchan to Kuro Maid 2nd Season",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2024-09-15T04:21:59Z",
+			"creator_id": 37,
+			"anilist_id": 139435,
+			"english_name": "The Duke of Death and His Maid Season 2",
+			"japanese_name": "死神坊ちゃんと黒メイド 第2期"
+		},
+		{
+			"id": 2860,
+			"name": "Shinigami Bocchan to Kuro Maid 3rd Season",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2024-09-15T04:22:10Z",
+			"anilist_id": 169584,
+			"english_name": "The Duke of Death and His Maid Season 3",
+			"japanese_name": "死神坊ちゃんと黒メイド 第3期"
+		},
+		{
+			"id": 11473,
+			"name": "Kobayashi-san Chi no Maidragon Samishii Gariya no Ryuu",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2026-04-21T19:14:23Z",
+			"creator_id": 15,
+			"anilist_id": 181839,
+			"english_name": "Miss Kobayashi's Dragon Maid: A lonely dragon wants to be loved",
+			"japanese_name": "小林さんちのメイドラゴン さみしがりやの竜"
+		},
+		{
+			"id": 2662,
+			"name": "Jii-san Baa-san Wakagaeru",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2024-07-15T02:19:22Z",
+			"anilist_id": 168138,
+			"english_name": "Grandpa and Grandma Turn Young Again",
+			"japanese_name": "じいさんばあさん若返る"
+		},
+		{
+			"id": 11813,
+			"name": "Diamond no Ace act II: Second Season",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-07-06T21:08:23Z",
+			"creator_id": 15,
+			"anilist_id": 177634,
+			"english_name": "Ace of the Diamond act II -Second Season-",
+			"japanese_name": "ダイヤのA actII -Second Season-"
+		},
+		{
+			"id": 12746,
+			"name": "Diamond no Ace act II: Second Season Part 2",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-12-07T01:53:20Z",
+			"creator_id": 15,
+			"anilist_id": 213658,
+			"english_name": "Ace of the Diamond act II -Second Season-",
+			"japanese_name": "ダイヤのA actⅡ -Second Season- 第2クール"
+		},
+		{
+			"id": 8771,
+			"name": "Kobayashi-san Chi no Maidragon S: Nippon no Omotenashi (Attend wa Dragon desu)",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2025-05-05T12:00:13Z",
+			"creator_id": 37,
+			"anilist_id": 136436,
+			"english_name": "Miss Kobayashi’s Dragon Maid S: Japanese Hospitality (The Attendant Is a Dragon)",
+			"japanese_name": "小林さんちのメイドラゴンＳ ニッポンのおもてなし（アテンドはドラゴンです）"
+		},
+		{
+			"id": 2967,
+			"name": "Diamond no Ace: Second Season",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-07-02T23:25:24Z",
+			"creator_id": 37,
+			"anilist_id": 21085,
+			"english_name": "Ace of the Diamond Second Season",
+			"japanese_name": "ダイヤのA～Second Season～"
+		},
+		{
+			"id": 1481,
+			"name": "JoJo no Kimyou na Bouken: Diamond wa Kudakenai",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2025-02-25T11:24:20Z",
+			"anilist_id": 21450,
+			"notes": "Part 4 is Season 3 on Netflix",
+			"english_name": "JoJo's Bizarre Adventure: Diamond is Unbreakable",
+			"japanese_name": "ジョジョの奇妙な冒険 ダイヤモンドは砕けない"
+		},
+		{
+			"id": 8375,
+			"name": "Kobayashi-san Chi no Maidragon S: Mini Dra",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2024-11-29T23:09:23Z",
+			"creator_id": 37,
+			"anilist_id": 132096,
+			"english_name": "Miss Kobayashi's Dragon Maid S: Miniature Dragon",
+			"japanese_name": "小林さんちのメイドラゴンＳミニドラ"
+		},
+		{
+			"id": 8376,
+			"name": "Kobayashi-san Chi no Maidragon S: Mini Dra EX",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2024-11-29T23:10:31Z",
+			"creator_id": 37,
+			"anilist_id": 137804,
+			"english_name": "Miss Kobayashi's Dragon Maid S: Miniature Dragon EX",
+			"japanese_name": "小林さんちのメイドラゴンＳミニドラEX"
+		},
+		{
+			"id": 12806,
+			"name": "Tenkousaki no Seiso Karen na Bishoujo ga, Mukashi Danshi to Omotte Issho ni Asonda Osananajimi datta Ken",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-10-26T12:53:52Z",
+			"creator_id": 640,
+			"anilist_id": 169583,
+			"english_name": "Oh Boy, Was I Wrong About Her",
+			"japanese_name": "転校先の清楚可憐な美少女が、昔男子と思って一緒に遊んだ幼馴染だった件"
+		}
+	],
+	"https://jimaku.cc/api/entries/search?anime=true&query=Kaguya-sama%3A%20Love%20Is%20War%20-%20Ultra%20Romantic": [
+		{
+			"id": 3557,
+			"name": "Kaguya-sama wa Kokurasetai: Ultra Romantic",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2025-02-25T23:48:12Z",
+			"creator_id": 15,
+			"anilist_id": 125367,
+			"english_name": "Kaguya-sama: Love is War -Ultra Romantic-",
+			"japanese_name": "かぐや様は告らせたい-ウルトラロマンティック-"
+		}
+	],
+	"https://jimaku.cc/api/entries/search?anime=true&query=Wind%20Breaker": [
+		{
+			"id": 2459,
+			"name": "WIND BREAKER",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2025-04-07T19:13:49Z",
+			"anilist_id": 163270,
+			"english_name": "WIND BREAKER",
+			"japanese_name": "WIND BREAKER"
+		},
+		{
+			"id": 9379,
+			"name": "WIND BREAKER Season 2",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2025-06-26T17:53:54Z",
+			"creator_id": 24,
+			"anilist_id": 178680,
+			"english_name": "WIND BREAKER Season 2",
+			"japanese_name": "WIND BREAKER Season 2"
+		}
+	],
+	"https://jimaku.cc/api/entries/search?anime=true&query=sword%20art%20online": [
+		{
+			"id": 2193,
+			"name": "Sword Art Online",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-02-13T07:08:08Z",
+			"anilist_id": 11757,
+			"english_name": "Sword Art Online",
+			"japanese_name": "ソードアート・オンライン"
+		},
+		{
+			"id": 1993,
+			"name": "Sword Art Online II",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-02-13T07:25:17Z",
+			"anilist_id": 20594,
+			"english_name": "Sword Art Online II",
+			"japanese_name": "ソードアート・オンライン II"
+		},
+		{
+			"id": 1212,
+			"name": "Sword Art Online: Alicization",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-02-13T08:35:11Z",
+			"anilist_id": 100182,
+			"english_name": "Sword Art Online: Alicization",
+			"japanese_name": "ソードアート・オンライン アリシゼーション"
+		},
+		{
+			"id": 3856,
+			"name": "Sword Art Online: Alicization - War of Underworld",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2024-11-25T19:38:21Z",
+			"creator_id": 15,
+			"anilist_id": 108759,
+			"english_name": "Sword Art Online: Alicization - War of Underworld",
+			"japanese_name": "ソードアート・オンライン アリシゼーション War of Underworld"
+		},
+		{
+			"id": 3857,
+			"name": "Sword Art Online: Alicization - War of Underworld Part 2",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2024-11-25T19:38:35Z",
+			"creator_id": 15,
+			"anilist_id": 114308,
+			"english_name": "Sword Art Online: Alicization - War of Underworld Part 2",
+			"japanese_name": "ソードアート・オンライン アリシゼーション War of Underworld 最終章 (2nd Season)"
+		},
+		{
+			"id": 1339,
+			"name": "Sword Art Online: Ordinal Scale",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2024-05-06T08:18:25Z",
+			"anilist_id": 21403,
+			"english_name": "Sword Art Online the Movie: Ordinal Scale",
+			"japanese_name": "ソードアート・オンライン -オーディナル・スケール-"
+		},
+		{
+			"id": 1374,
+			"name": "Sword Art Online: Progressive - Hoshinaki Yoru no Aria",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2024-11-23T19:59:32Z",
+			"anilist_id": 124140,
+			"english_name": "Sword Art Online the Movie -Progressive- Aria of a Starless Night",
+			"japanese_name": "劇場版 ソードアート・オンライン プログレッシブ 星なき夜のアリア"
+		},
+		{
+			"id": 3686,
+			"name": "Sword Art Online: Progressive - Kuraki Yuuyami no Scherzo",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2025-02-25T00:49:53Z",
+			"creator_id": 37,
+			"anilist_id": 140999,
+			"english_name": "Sword Art Online the Movie -Progressive- Scherzo of Deep Night",
+			"japanese_name": "劇場版 ソードアート・オンライン プログレッシブ 冥き夕闇のスケルツォ"
+		},
+		{
+			"id": 12246,
+			"name": "Unanswered//butterfly: Sword Art Online",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": true,
+				"adult": false
+			},
+			"last_modified": "2026-07-11T15:45:24Z",
+			"creator_id": 597,
+			"anilist_id": 208754,
+			"japanese_name": "Unanswered//butterfly: Sword Art Online"
+		},
+		{
+			"id": 1571,
+			"name": "Sword Art Online Alternative: Gun Gale Online",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2024-10-12T16:55:02Z",
+			"anilist_id": 100183,
+			"english_name": "Sword Art Online Alternative: Gun Gale Online",
+			"japanese_name": "ソードアート・オンライン オルタナティブ ガンゲイル・オンライン"
+		},
+		{
+			"id": 7663,
+			"name": "Sword Art Online Alternative: Gun Gale Online II",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2025-04-05T15:02:40Z",
+			"creator_id": 15,
+			"anilist_id": 167141,
+			"english_name": "Sword Art Online Alternative: Gun Gale Online II",
+			"japanese_name": "ソードアート・オンライン オルタナティブ ガンゲイル・オンラインⅡ"
+		},
+		{
+			"id": 3855,
+			"name": "Sword Art Online: Extra Edition",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2024-11-23T03:53:29Z",
+			"creator_id": 15,
+			"anilist_id": 20021,
+			"english_name": "Sword Art Online EXTRA EDITION",
+			"japanese_name": "ソードアート・オンライン Extra Edition"
+		},
+		{
+			"id": 140,
+			"name": "Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka Gaiden: Sword Oratoria",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2025-03-16T23:13:51Z",
+			"anilist_id": 21676,
+			"english_name": "Sword Oratoria: Is it Wrong to Try to Pick Up Girls in a Dungeon? On the Side",
+			"japanese_name": "ダンジョンに出会いを求めるのは間違っているだろうか外伝 ソード・オラトリア"
+		}
+	],
+	"https://jimaku.cc/api/entries/search?anime=true&query=Overlord%20IV": [
+		{
+			"id": 1743,
+			"name": "Overlord IV",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": true,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2024-04-20T22:50:45Z",
+			"anilist_id": 133844,
+			"english_name": "Overlord IV",
+			"japanese_name": "オーバーロードⅣ"
+		},
+		{
+			"id": 11339,
+			"name": "\"Omae Gotoki ga Maou ni Kateru to Omou na\" to Yuusha Party wo Tsuihou Sareta node, Outo de Kimama ni Kurashitai",
+			"flags": {
+				"anime": true,
+				"unverified": false,
+				"external": false,
+				"movie": false,
+				"adult": false
+			},
+			"last_modified": "2026-06-29T10:22:15Z",
+			"creator_id": 24,
+			"anilist_id": 191718,
+			"english_name": "ROLL OVER AND DIE: I Will Fight for an Ordinary Life with My Love and Cursed Sword!",
+			"japanese_name": "「お前ごときが魔王に勝てると思うな」と勇者パーティを追放されたので、王都で気ままに暮らしたい"
+		}
 	]
 }

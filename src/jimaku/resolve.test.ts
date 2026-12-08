@@ -47,6 +47,13 @@ const EXPECTED_ENTRY: Record<string, number> = {
 	'Kaiju No. 8 Season 2': 9876,
 	'推しの子 3rd Season': 11429,
 	'Attack on Titan': 1435,
+	'Sword Art Online': 2193,
+	'sword art online': 2193,
+	'Free!': 314,
+	Dandadan: 7618,
+	'Kaguya-sama: Love Is War - Ultra Romantic': 3557,
+	'Wind Breaker': 2459,
+	'Overlord IV': 1743,
 };
 
 for (const { facts } of TITLE_CASES) {

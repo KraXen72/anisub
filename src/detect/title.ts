@@ -1,4 +1,5 @@
 import { parseNumber } from '../japanese.ts';
+import { safeDecodeUri } from '../url.ts';
 
 /** What the top page tells us about the episode being watched. */
 export type PageFacts = {
@@ -41,13 +42,14 @@ export function episodeFromText(text: string): number | undefined {
 	return undefined;
 }
 
-// Episode markers in URLs, most specific first.
-const URL_EPISODE_PATTERNS = [
-	/[?&#]ep(?:isode)?=e?(\d+)(?:\b|_|\.)/i,
-	/[/_-]episode[-_]?(\d+)(?:\b|_)/i,
-	/[/_-]ep[-_]?(\d+)(?:\b|_)/i,
-	/\/(?:e|p)-?(\d+)(?:-(?:sub|dub|raw))?\/?$/i,
-	/\/[a-z0-9]+-[a-z0-9-]+\/(\d{1,4})\/?$/i,
+// Episode markers in URLs, most specific first. Patterns anchored with `$` look at the path alone,
+// so a query or hash after it doesn't hide them.
+const URL_EPISODE_PATTERNS: { pattern: RegExp; pathOnly?: boolean }[] = [
+	{ pattern: /[?&#]ep(?:isode)?=e?(\d+)(?:\b|_|\.)/i },
+	{ pattern: /[/_-]episode[-_]?(\d+)(?:\b|_)/i },
+	{ pattern: /[/_-]ep[-_]?(\d+)(?:\b|_)/i },
+	{ pattern: /\/(?:e|p)-?(\d+)(?:-(?:sub|dub|raw))?\/?$/i, pathOnly: true },
+	{ pattern: /\/[a-z0-9]+-[a-z0-9-]+\/(\d{1,4})\/?$/i, pathOnly: true },
 ];
 
 /**
@@ -55,8 +57,9 @@ const URL_EPISODE_PATTERNS = [
  * Numbers above 2000 are site-internal ids (`?ep=107257`), not episodes.
  */
 export function episodeFromUrl(url: string): number | undefined {
-	for (const pattern of URL_EPISODE_PATTERNS) {
-		const match = pattern.exec(url);
+	const { pathname } = new URL(url);
+	for (const { pattern, pathOnly } of URL_EPISODE_PATTERNS) {
+		const match = pattern.exec(pathOnly ? pathname : url);
 		if (match && Number(match[1]) <= 2000) return Number(match[1]);
 	}
 	return undefined;
@@ -64,12 +67,13 @@ export function episodeFromUrl(url: string): number | undefined {
 
 // Words streaming sites wrap around the series title.
 const TITLE_FLUFF = [
-	/\b(?:watch|stream(?:ing)?)\b(?:\s+(?:now|online))?/gi,
+	/\b(?:watch|stream(?:ing)?)\b(?:\s+(?:now|online|free))*/gi,
 	/\b(?:english|eng)\s+(?:sub(?:bed)?|dub(?:bed)?)(?:\s*(?:&|and|\/)\s*(?:dub(?:bed)?|sub(?:bed)?))?/gi,
 	/\b(?:sub(?:bed)?|dub(?:bed)?)\s*(?:&|and|\/)\s*(?:dub(?:bed)?|sub(?:bed)?)\b/gi,
 	/\(?\b(?:sub|dub|raw)\)?\s*$/gi,
-	/\bonline\b/gi,
-	/\bfor\s+free\b|\bfree\b/gi,
+	// "online" and "free" only next to other site wording: "Sword Art Online" and "Free!" are titles
+	/\bonline\s+(?:for\s+)?free\b|\bfree\s+online\b|\bfor\s+free\b/gi,
+	/\b(?:(?:episode|ep)\.?\s*\d+|sub(?:bed)?|dub(?:bed)?)\s+online\b/gi,
 	/\b(?:in\s+)?(?:full\s+)?hd\b|\b(?:1080|720|480)p\b/gi,
 	/\b(?:all\s+)?episodes?\s*[:#.]?\s*\d*\b/gi,
 	/\beps?\.?\s*\d+\b/gi,
@@ -93,19 +97,36 @@ export function cleanTitle(raw: string): string {
 
 // Page titles that name the page type, not the show.
 const GENERIC_TITLES = /^(?:player|video|embed|home|watch|stream|loading|untitled|anime|just a moment\.*)$/i;
-const SEPARATORS = /\s+[|｜·•–—-]\s+|\s*[|｜·•]\s*|\s*::\s*/;
+// `|` and `·` always separate the title from site wording; a spaced dash may also sit inside a title
+const SECTION_SEPARATORS = /\s*[|｜·•]\s*|\s*::\s*/;
+const DASH_SEPARATORS = /\s+[–—-]\s+/;
 
-/** Split a page title into parts and keep the one that names the series. */
+type TitlePart = { raw: string; clean: string };
+
+/**
+ * Split a page title into parts and keep the ones that name the series.
+ * The part that carries the episode marker ends the title, together with the dash parts before it:
+ * `Kaguya-sama: Love Is War - Ultra Romantic Episode 5 | Site` → `Kaguya-sama: Love Is War - Ultra Romantic`.
+ */
 function titleFromPageTitle(raw: string, siteNames: string[]): string {
-	const parts = raw
-		.split(SEPARATORS)
-		.map((part) => ({ raw: part, clean: cleanTitle(part) }))
-		.filter((part) => part.clean && !GENERIC_TITLES.test(part.clean) && !isSiteName(part.clean, siteNames));
-	if (parts.length === 0) return '';
+	const namesSeries = (part: TitlePart) =>
+		Boolean(part.clean) && !GENERIC_TITLES.test(part.clean) && !isSiteName(part.clean, siteNames);
 
-	// a part that carried the episode marker is the series title itself, e.g. "Frieren Episode 3"
-	const withEpisode = parts.find((part) => episodeFromText(part.raw) !== undefined && part.clean);
-	return (withEpisode ?? parts[0]).clean;
+	let firstNamed: TitlePart | undefined;
+	for (const section of raw.split(SECTION_SEPARATORS)) {
+		const parts = section.split(DASH_SEPARATORS).map((part) => ({ raw: part, clean: cleanTitle(part) }));
+		firstNamed ??= parts.find(namesSeries);
+
+		const markerIndex = parts.findIndex((part) => episodeFromText(part.raw) !== undefined);
+		if (markerIndex < 0) continue;
+		const throughMarker = parts.slice(0, markerIndex + 1).filter(namesSeries);
+		if (throughMarker.length > 0) return throughMarker.map((part) => part.clean).join(' - ');
+
+		// `Ep 3 - Wind Breaker`: the marker part holds nothing else, so the title follows it
+		const afterMarker = parts.slice(markerIndex + 1).find(namesSeries);
+		if (afterMarker) return afterMarker.clean;
+	}
+	return firstNamed?.clean ?? '';
 }
 
 function compact(text: string): string {
@@ -132,19 +153,26 @@ function siteNamesFor(facts: PageFacts): string[] {
 export function titleFromUrl(url: string): string {
 	const segments = new URL(url).pathname.split('/').filter(Boolean);
 	const slug = segments
-		.map((segment) => decodeURIComponent(segment))
+		.map((segment) => safeDecodeUri(segment))
 		.filter((segment) => /^[a-z0-9]+(?:-[a-z0-9]+)+$/i.test(segment) && !/^(?:episode|ep|e|p)-?\d+/i.test(segment))
 		.at(-1);
 	if (!slug) return '';
 
-	const words = slug
-		.replace(/-(?:episode|ep)-\d+.*$/i, '')
-		.split('-')
-		.filter((word) => !/^(?:watch|anime|sub|dub|online|free)$/i.test(word));
+	const slugWords = slug.replace(/-(?:episode|ep)-\d+.*$/i, '').split('-');
+	const words = slugWords.filter((word, i) => !isSlugFluff(word, slugWords[i - 1], slugWords[i + 1]));
 
 	// drop trailing site ids such as `33x8zs` or `1103-abbskt`
 	while (words.length > 1 && isIdWord(words.at(-1)!)) words.pop();
 	return words.join(' ');
+}
+
+const SITE_WORD = /^(?:watch|anime|sub|dub|online|free)$/i;
+
+/** Site wording in a slug; "online" and "free" only next to other site wording, as in `sword-art-online`. */
+function isSlugFluff(word: string, previous = '', next = ''): boolean {
+	if (!SITE_WORD.test(word)) return false;
+	if (!/^(?:online|free)$/i.test(word)) return true;
+	return SITE_WORD.test(previous) || SITE_WORD.test(next);
 }
 
 function isIdWord(word: string): boolean {
@@ -177,7 +205,10 @@ export function detect(facts: PageFacts): Detection {
 	if (!title) title = urlTitle;
 
 	// some sites keep all seasons under one title and show the season only as a label
-	const hasSeason = /season\s*\d|\d+(?:st|nd|rd|th)\s+season|\bs\d{1,2}\b|第\s*\d+\s*期|\bpart\s*\d/i.test(title);
+	const hasSeason =
+		/season\s*\d|\d+(?:st|nd|rd|th)\s+season|\bs\d{1,2}\b|第\s*\d+\s*期|\bpart\s*\d/i.test(title) ||
+		// a roman numeral at the end, as in `Overlord IV`
+		/\s(?:II|III|IV|VI|VII|VIII|IX)$/.test(title);
 	if (title && !hasSeason && facts.seasonHint && facts.seasonHint > 1) title = `${title} Season ${facts.seasonHint}`;
 
 	const episodeFromPage = [...titleSources, facts.activeEpisodeText ?? '']
