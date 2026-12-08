@@ -175,9 +175,10 @@ export class Store {
  */
 export function pageKey(url: string): string {
 	const { hostname, pathname } = new URL(url);
-	const path = pathname
-		.replace(/[/-](?:episode|ep|e|p)-?\d+(?:-(?:sub|dub|raw))?\/?$/i, '')
-		.replace(/\/\d+\/?$/, '')
-		.replace(/\/$/, '');
-	return `${hostname.replace(/^www\./, '')}${path}`;
+	const withoutEpisodePart = pathname.replace(/[/-](?:episode|ep|e|p)-?\d+(?:-(?:sub|dub|raw))?\/?$/i, '');
+	// `/series-slug/12` ends in a bare episode number, but in `/anime/21/episode-5` the 21 is the series id
+	const path = withoutEpisodePart === pathname
+		? pathname.replace(/(\/[a-z0-9]+-[a-z0-9-]+)\/\d{1,4}\/?$/i, '$1')
+		: withoutEpisodePart;
+	return `${hostname.replace(/^www\./, '')}${path.replace(/\/$/, '')}`;
 }

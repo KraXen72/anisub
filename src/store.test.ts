@@ -68,4 +68,11 @@ test('page keys drop the episode part of the URL', () => {
 	assert.equal(pageKey('https://mkissa.to/anime/3Y5YdwDQrGBsYdKNp/p-12-sub'), 'mkissa.to/anime/3Y5YdwDQrGBsYdKNp');
 	assert.equal(pageKey('https://www.example.cc/anime/frieren/episode-7'), 'example.cc/anime/frieren');
 	assert.equal(pageKey('https://example.cc/watch/frieren-episode-7'), 'example.cc/watch/frieren');
+	assert.equal(pageKey('https://example.cc/watch/solo-leveling-s2/4'), 'example.cc/watch/solo-leveling-s2');
+});
+
+test('page keys keep a series id that comes before the episode part', () => {
+	assert.equal(pageKey('https://site.tv/anime/21/episode-5'), 'site.tv/anime/21');
+	assert.equal(pageKey('https://site.tv/anime/1535/episode-2'), 'site.tv/anime/1535');
+	assert.equal(pageKey('https://site.tv/anime/12345?ep=3'), 'site.tv/anime/12345');
 });
