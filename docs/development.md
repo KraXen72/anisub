@@ -38,6 +38,18 @@ For AMO reviewers: with Node.js 22.12 or later and pnpm 12 (the version in `pack
 
 `test/device/player.mjs` holds the steps these checks share: open an episode, play from a time, enter fullscreen, pause on a kanji word and tap its first character.
 
+## Trying the extension on real sites in Brave
+
+`scripts/brave/` drives a real Brave with the Chromium build of AniSub loaded, through [playwright-cli](https://github.com/microsoft/playwright-cli) over remote debugging. A real browser profile gets through site checks that the Playwright browser of `pnpm test:live` does not. Save the Jimaku API key once on AniSub's options page in that profile.
+
+| Command | What it does |
+| --- | --- |
+| `pwsh scripts/brave/launch.ps1 [-Build] [-Url <url>]` | (Re)start Brave muted with `dist/extension-chromium`, and attach the playwright-cli session `brave`. Restart it after each build: Brave doesn't reload an extension loaded from the command line. |
+| `pwsh scripts/brave/play.ps1 [-Url <url>] [-Click <selector>] [-Seek <s>] [-Samples <n>]` | Open an episode, click the site's poster, seek, and print AniSub's Japanese and English lines next to the site's own cues every 2 seconds |
+| `playwright-cli -s=brave run-code --filename=scripts/brave/state.js` | For each frame: its videos, whether AniSub's overlay is there, and its status, Japanese and English lines |
+
+`ANISUB_BRAVE_PROFILE` sets the profile folder and `WINDOW_POSITION` (`x,y`) where the window opens.
+
 ## Code layout
 
 | Path | What it does |

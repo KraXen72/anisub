@@ -1,0 +1,49 @@
+<#
+.SYNOPSIS
+Start Brave with the Chromium build of AniSub loaded, muted, with remote debugging on port 9222, and attach the
+playwright-cli session "brave" to it. A Brave already running on that profile is closed first, so this also
+loads a fresh build.
+
+.EXAMPLE
+pwsh scripts/brave/launch.ps1 -Build -Url https://aniwave.by/
+#>
+param(
+	[string]$Url = 'about:blank',
+	# build the extension first
+	[switch]$Build,
+	# Brave profile folder; save the Jimaku API key once on the AniSub options page of this profile
+	[string]$ProfileDir = ($env:ANISUB_BRAVE_PROFILE ?? "$env:LOCALAPPDATA\AniSub\brave-profile"),
+	# window position "x,y", for example a second monitor left of the main one: -1780,60
+	[string]$Position = ($env:WINDOW_POSITION ?? '60,60'),
+	[string]$Brave = 'C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe'
+)
+$ErrorActionPreference = 'Stop'
+$root = Resolve-Path "$PSScriptRoot\..\.."
+
+if ($Build) {
+	Push-Location $root
+	pnpm build:extension
+	Pop-Location
+}
+
+# closing the browser process (the one without --type=) closes all of its windows and helpers
+$running = Get-CimInstance Win32_Process -Filter "Name='brave.exe'" |
+	Where-Object { $_.CommandLine -like "*$ProfileDir*" -and $_.CommandLine -notmatch '--type=' }
+foreach ($process in $running) { Stop-Process -Id $process.ProcessId -Force }
+if ($running) { Start-Sleep -Seconds 3 }
+
+Start-Process $Brave -ArgumentList @(
+	'--remote-debugging-port=9222', "--user-data-dir=$ProfileDir", '--no-first-run', '--no-default-browser-check',
+	'--mute-audio', '--autoplay-policy=no-user-gesture-required', '--hide-crash-restore-bubble',
+	"--window-position=$Position", '--window-size=1600,1000',
+	"--load-extension=$root\dist\extension-chromium", $Url
+)
+Start-Sleep -Seconds 5
+
+playwright-cli -s=brave close 2>&1 | Out-Null
+playwright-cli -s=brave attach --cdp=http://127.0.0.1:9222 | Out-Null
+
+# Brave reopens the tabs of the closed window too; keep only the new one, in front (videos in background tabs don't load)
+$keepNewest = 'async (page) => { const pages = page.context().pages(); for (const old of pages.slice(0, -1)) await old.close(); await pages.at(-1).bringToFront(); return pages.at(-1).url(); }'
+playwright-cli -s=brave run-code $keepNewest | Out-Null
+playwright-cli -s=brave tab-select 0
