@@ -19,7 +19,8 @@ export default defineConfig({
 				description: 'Japanese subtitles with furigana from Jimaku on top of any anime site',
 				match: ['*://*/*'],
 				'run-at': 'document-start',
-				connect: ['jimaku.cc', 'cdn.jsdelivr.net'],
+				// '*': the site's own subtitle files come from whatever host its player uses
+				connect: ['jimaku.cc', 'cdn.jsdelivr.net', '*'],
 				grant: [
 					'GM_xmlhttpRequest',
 					'GM_getValue',

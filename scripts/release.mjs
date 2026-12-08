@@ -65,12 +65,23 @@ function readVersion() {
 	return JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
 }
 
-function bumpVersion() {
+function nextVersion() {
 	const [major, minor, patch] = readVersion().split('.').map(Number);
-	const next = flags.has('--major') ? `${major + 1}.0.0` : flags.has('--patch') ? `${major}.${minor}.${patch + 1}` : `${major}.${minor + 1}.0`;
+	if (flags.has('--major')) return `${major + 1}.0.0`;
+	if (flags.has('--patch')) return `${major}.${minor}.${patch + 1}`;
+	return `${major}.${minor + 1}.0`;
+}
+
+function writeVersion(version) {
 	const path = join(root, 'package.json');
-	writeFileSync(path, readFileSync(path, 'utf8').replace(/"version": "[^"]+"/, `"version": "${next}"`));
-	return next;
+	writeFileSync(path, readFileSync(path, 'utf8').replace(/"version": "[^"]+"/, `"version": "${version}"`));
+}
+
+/** Stop before bumping when the tag is taken here or on GitHub, e.g. by a release made on another machine. */
+function requireFreeTag(tag) {
+	const takenHere = succeeds('git', ['rev-parse', '--verify', '--quiet', `refs/tags/${tag}`]);
+	const takenRemotely = run('git', ['ls-remote', '--tags', 'origin', `refs/tags/${tag}`], { capture: true }) !== '';
+	if (takenHere || takenRemotely) throw new Error(`tag ${tag} already exists; pull, or pick another version with --patch or --major`);
 }
 
 const notesPath = (tag) => join(root, 'dist', `release-notes-${tag}.md`);
@@ -175,17 +186,28 @@ async function release() {
 	if (run('git', ['status', '--porcelain'], { capture: true })) throw new Error('commit or stash your changes first');
 
 	run('pnpm', ['test']);
-	const version = bumpVersion();
+	const version = nextVersion();
 	const tag = `v${version}`;
+	requireFreeTag(tag);
 	console.log(`releasing ${tag}`);
-	run('pnpm', ['build'], { env: { ANISUB_UPDATE_URL: UPDATE_URL } });
-	run('pnpm', ['build:extension']);
-	run('pnpm', ['exec', 'web-ext', 'lint', '--source-dir', 'dist/extension', '--warnings-as-errors']);
-	await writeReleaseNotes(tag);
-
-	run('git', ['commit', '--quiet', '-m', `Release ${tag}`, '--', 'package.json']);
-	run('git', ['tag', '-a', tag, '-F', notesPath(tag)]);
+	await buildAndCommit(version, tag);
 	await publish(tag, version);
+}
+
+/** Bump, build, write the notes, commit and tag; a failure before the commit puts package.json back. */
+async function buildAndCommit(version, tag) {
+	writeVersion(version);
+	try {
+		run('pnpm', ['build'], { env: { ANISUB_UPDATE_URL: UPDATE_URL } });
+		run('pnpm', ['build:extension']);
+		run('pnpm', ['exec', 'web-ext', 'lint', '--source-dir', 'dist/extension', '--warnings-as-errors']);
+		await writeReleaseNotes(tag);
+		run('git', ['commit', '--quiet', '-m', `Release ${tag}`, '--', 'package.json']);
+	} catch (error) {
+		run('git', ['checkout', '--', 'package.json']);
+		throw error;
+	}
+	run('git', ['tag', '-a', tag, '-F', notesPath(tag)]);
 }
 
 if (flags.has('--help')) {
