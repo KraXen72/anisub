@@ -6,7 +6,9 @@ import type { Cue } from './subtitles/parse.ts';
 const MAX_DISTANCE_MS = 1500;
 // a cut may move this many words so that it lands after punctuation
 const PUNCTUATION_REACH = 2;
-const ENDS_CLAUSE = /[.,!?;:…\-—)\]»"]$/;
+// consecutive lines often overlap by a few frames; only longer overlaps mean two lines shown together
+const MIN_OVERLAP_MS = 500;
+const ENDS_CLAUSE =/[.,!?;:…\-—)\]»"]$/;
 
 type TimedWord = { text: string; start: number; end: number; source: Cue };
 
@@ -15,14 +17,21 @@ type TimedWord = { text: string; start: number; end: number; source: Cue };
  * Each English word gets a time inside its cue (by its share of the cue's letters) and joins the Japanese line
  * playing at that time. Cuts then move to nearby punctuation, so a sentence isn't split one word early or late.
  * The text is only re-split, never rewritten. Both tracks must be in the same (video) time.
+ *
+ * English lines that overlap another English line (a sign during dialogue, two speakers at once) stay as they
+ * are: re-splitting both would mix their words into one line.
  */
 export function alignToJapanese(english: Cue[], japanese: Cue[]): Cue[] {
 	const spans = japanese.map((cue) => [cue.start, cue.end] as const).sort((a, b) => a[0] - b[0]);
 	if (spans.length === 0 || english.length === 0) return english;
 
+	const sorted = [...english].sort((a, b) => a.start - b.start);
+	const simultaneous = overlappingCues(sorted);
+	const single = sorted.filter((cue) => !simultaneous.has(cue));
+
 	const groups = new Map<number, TimedWord[]>();
 	const unplaced = new Map<Cue, TimedWord[]>();
-	for (const word of timedWords([...english].sort((a, b) => a.start - b.start))) {
+	for (const word of timedWords(single)) {
 		const index = nearestSpan(spans, (word.start + word.end) / 2);
 		if (index === undefined) unplaced.set(word.source, [...(unplaced.get(word.source) ?? []), word]);
 		else groups.set(index, [...(groups.get(index) ?? []), word]);
@@ -37,7 +46,22 @@ export function alignToJapanese(english: Cue[], japanese: Cue[]): Cue[] {
 	for (const words of unplaced.values()) {
 		aligned.push({ start: words[0].start, end: words.at(-1)!.end, text: joinWords(words) });
 	}
+	aligned.push(...simultaneous);
 	return aligned.sort((a, b) => a.start - b.start);
+}
+
+/** The cues that play at the same time as another cue; `cues` must be sorted by start. */
+function overlappingCues(cues: Cue[]): Set<Cue> {
+	const overlapping = new Set<Cue>();
+	let latest: Cue | undefined; // the cue that ends last among those seen so far
+	for (const cue of cues) {
+		if (latest && latest.end - cue.start > MIN_OVERLAP_MS) {
+			overlapping.add(cue);
+			overlapping.add(latest);
+		}
+		if (!latest || cue.end > latest.end) latest = cue;
+	}
+	return overlapping;
 }
 
 const joinWords = (words: TimedWord[]) => words.map((word) => word.text).join(' ');

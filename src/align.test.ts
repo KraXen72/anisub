@@ -29,6 +29,23 @@ test('lines far from any Japanese line keep their own timing', () => {
 	assert.deepEqual(alignToJapanese(english, japanese), [cue(1000, 3000, '[music]'), cue(10_000, 12_000, 'Hello.')]);
 });
 
+test('English lines shown at the same time, such as a sign during dialogue, stay whole and keep their timing', () => {
+	// aniwave.by, HOTEL INHUMANS Season 2 ep 10 at 5:26
+	const japanese = [cue(325_300, 328_500, 'えっ？ 結構いるんだ'), cue(328_500, 331_000, '寄付の依頼をする殺し屋様。')];
+	const sign = cue(326_470, 330_980, 'Social Services Corp.');
+	const dialogue = cue(326_760, 330_640, 'There are quite a few hired killers who donate.');
+	const english = [cue(325_320, 326_170, 'Huh?'), sign, dialogue];
+
+	const aligned = alignToJapanese(english, japanese);
+	assert.deepEqual(aligned, [cue(325_300, 328_500, 'Huh?'), sign, dialogue]);
+});
+
+test('lines that overlap by a few frames are still re-split', () => {
+	const japanese = [cue(0, 3000, 'あ'), cue(3000, 6000, 'い')];
+	const english = [cue(0, 3100, 'one two three.'), cue(3050, 6000, 'four five six.')];
+	assert.deepEqual(alignToJapanese(english, japanese), [cue(0, 3000, 'one two three.'), cue(3000, 6000, 'four five six.')]);
+});
+
 test('a cut moves to nearby punctuation, so a sentence ends in the right line', () => {
 	const japanese = [cue(0, 2000, 'あ'), cue(2000, 4000, 'い')];
 	// by time alone the cut would fall one word before the full stop
